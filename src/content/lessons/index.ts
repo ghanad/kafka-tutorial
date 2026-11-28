@@ -284,8 +284,14 @@ export const lessonContents: Record<string, LessonContent> = {
   },
   'cilium-cni-overview': {
     Content: lazyLesson(
-      () => import('./ciliumCniOverview'),
-      'CiliumCniOverviewContent',
+      () => import('./ciliumCniBasics'),
+      'CiliumCniBasicsContent',
+    ),
+  },
+  'cilium-cni-comparison': {
+    Content: lazyLesson(
+      () => import('./ciliumCniComparison'),
+      'CiliumCniComparisonContent',
     ),
   },
   'cilium-architecture': {

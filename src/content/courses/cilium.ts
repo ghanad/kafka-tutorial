@@ -10,10 +10,20 @@ const ciliumSectionsInput: CourseSectionInput[] = [
       {
         id: 'cilium-cni-overview',
         slug: 'cilium-cni-overview',
-        title: 'CNI چیست و Cilium در برابر سایر CNIها',
+        title: 'CNI چیست؟',
         description:
-          'مروری بر مفهوم CNI، کاری که واقعاً انجام می‌دهد و مقایسهٔ Cilium با Calico، Flannel و Antrea برای انتخاب درست.',
-        readingTime: 11,
+          'مفهوم CNI، مدل شبکهٔ کوبرنتیز، کاری که افزونه انجام می‌دهد، مرز آن با kube-proxy و تفاوت overlay با native routing.',
+        readingTime: 9,
+        sectionId: 'cilium-foundations',
+        status: 'published',
+      },
+      {
+        id: 'cilium-cni-comparison',
+        slug: 'cilium-cni-comparison',
+        title: 'Cilium در برابر سایر CNIها',
+        description:
+          'تفاوت datapathها، جایگزینی kube-proxy توسط Cilium، مقایسهٔ Calico، Flannel و Antrea و معیارهای انتخاب CNI.',
+        readingTime: 8,
         sectionId: 'cilium-foundations',
         status: 'published',
       },

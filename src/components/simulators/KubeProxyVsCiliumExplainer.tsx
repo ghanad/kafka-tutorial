@@ -16,8 +16,8 @@ interface BoxDef {
 const NODES: Record<string, BoxDef> = {
   web: { x: 24, y: 78, w: 140, h: 62, title: 'Pod web', sub: '10.0.2.9' },
   dp: { x: 204, y: 62, w: 196, h: 94, title: 'datapath', sub: 'node-2' },
-  shop: { x: 440, y: 78, w: 156, h: 62, title: 'Pod shop-api', sub: '10.0.1.5:8080' },
-  vip: { x: 204, y: 206, w: 196, h: 60, title: 'Service shop-api', sub: '10.96.0.10:80' },
+  shop: { x: 440, y: 78, w: 156, h: 62, title: 'Pod database', sub: '10.0.1.5:8080' },
+  vip: { x: 204, y: 206, w: 196, h: 60, title: 'Service database', sub: '10.96.0.10:80' },
 }
 
 const EDGES: Record<string, string> = {
@@ -36,8 +36,8 @@ interface StageDef {
 const STAGES: StageDef[] = [
   {
     label: 'مسیر kube-proxy',
-    dpTitle: 'iptables',
-    dpSub: 'kube-proxy · node-2',
+    dpTitle: 'iptables (kernel)',
+    dpSub: 'rules from kube-proxy',
     backend: '10.0.1.5:8080',
   },
   {
@@ -66,7 +66,7 @@ const STEPS: Step[] = [
     dst: '10.96.0.10:80',
     caption: (
       <>
-        <Ltr>Pod web</Ltr> می‌خواهد به Service <Ltr>shop-api</Ltr> وصل شود.{' '}
+        <Ltr>Pod web</Ltr> می‌خواهد به Service <Ltr>database</Ltr> وصل شود.{' '}
         <Ltr>DNS</Ltr> فقط یک نام را به آدرس تبدیل کرد؛ چیزی که برنامه می‌بیند{' '}
         <Ltr>ClusterIP</Ltr> است: <Ltr className="font-mono">10.96.0.10:80</Ltr>.
         بسته با همین مقصد از Pod خارج می‌شود.
@@ -199,10 +199,11 @@ const STEPS: Step[] = [
     dst: null,
     caption: (
       <>
-        قاعدهٔ کلی: <Ltr>kube-proxy</Ltr> آدرس Service را با زنجیره‌های{' '}
-        <Ltr>iptables</Ltr> به Pod ترجمه می‌کند؛ Cilium همان ترجمه و توزیع بار
-        را با lookup در mapهای <Ltr>eBPF</Ltr> درون هسته انجام می‌دهد و می‌تواند
-        جای <Ltr>kube-proxy</Ltr> را کامل بگیرد.
+        قاعدهٔ کلی: قواعدی که <Ltr>kube-proxy</Ltr> در زنجیره‌های{' '}
+        <Ltr>iptables</Ltr> می‌نویسد، آدرس Service را به Pod ترجمه می‌کنند؛
+        Cilium همان ترجمه و توزیع بار را با lookup در mapهای <Ltr>eBPF</Ltr>{' '}
+        درون هسته انجام می‌دهد و می‌تواند جای <Ltr>kube-proxy</Ltr> را کامل
+        بگیرد.
       </>
     ),
   },
@@ -280,7 +281,7 @@ export function KubeProxyVsCiliumExplainer() {
       }))}
       context={
         <span>
-          service: shop-api · vip: 10.96.0.10:80 · backends: 10.0.1.5:8080,
+          service: database · vip: 10.96.0.10:80 · backends: 10.0.1.5:8080,
           10.0.2.7:8080
         </span>
       }

@@ -15,7 +15,7 @@ export function ServiceRequestFlowDiagram() {
         <svg
           viewBox="0 0 900 552"
           role="img"
-          aria-label="مسیر کامل یک درخواست سرویس: پرس‌وجوی DNS از Pod A، پاسخ CoreDNS، ترجمهٔ ClusterIP به آدرس Pod توسط kube-proxy و رساندن بسته به Pod B روی نود دیگر"
+          aria-label="مسیر کامل یک درخواست سرویس: پرس‌وجوی DNS از پاد web، پاسخ CoreDNS، قواعدی که kube-proxy برنامه‌ریزی می‌کند و kernel با DNAT اعمال می‌کند، و رساندن بسته به پاد database روی نود دیگر"
           className="h-auto w-full select-none"
           style={{ minWidth: 640 }}
         >
@@ -76,7 +76,7 @@ export function ServiceRequestFlowDiagram() {
             textAnchor="middle"
             className="fill-indigo-600 text-[14px] dark:fill-indigo-300"
           >
-            my-svc = 10.96.0.50
+            database = 10.96.0.50
           </text>
 
           {/* Node 1 */}
@@ -98,7 +98,7 @@ export function ServiceRequestFlowDiagram() {
             Node 1
           </text>
 
-          {/* Pod A */}
+          {/* Pod web */}
           <rect
             x="60"
             y="86"
@@ -114,7 +114,7 @@ export function ServiceRequestFlowDiagram() {
             textAnchor="middle"
             className="fill-slate-800 text-[19px] font-extrabold dark:fill-slate-100"
           >
-            Pod A
+            Pod web
           </text>
           <text
             x="230"
@@ -122,10 +122,10 @@ export function ServiceRequestFlowDiagram() {
             textAnchor="middle"
             className="fill-slate-500 text-[14px] dark:fill-slate-400"
           >
-            knows only my-svc:80
+            knows only database:80
           </text>
 
-          {/* kube-proxy rules */}
+          {/* kube-proxy controller */}
           <rect
             x="60"
             y="248"
@@ -141,7 +141,7 @@ export function ServiceRequestFlowDiagram() {
             textAnchor="middle"
             className="fill-rose-800 text-[19px] font-extrabold dark:fill-rose-200"
           >
-            kube-proxy rules
+            kube-proxy (controller)
           </text>
           <text
             x="230"
@@ -149,7 +149,7 @@ export function ServiceRequestFlowDiagram() {
             textAnchor="middle"
             className="fill-rose-600 text-[14px] dark:fill-rose-300"
           >
-            ClusterIP to Pod IP
+            writes rules; kernel applies
           </text>
 
           {/* CNI plugin on node 1 */}
@@ -176,7 +176,7 @@ export function ServiceRequestFlowDiagram() {
             textAnchor="middle"
             className="fill-emerald-600 text-[14px] dark:fill-emerald-300"
           >
-            routes to Pod B
+            routes to database
           </text>
 
           {/* Node 2 */}
@@ -198,7 +198,7 @@ export function ServiceRequestFlowDiagram() {
             Node 2
           </text>
 
-          {/* Pod B */}
+          {/* Pod database */}
           <rect
             x="592"
             y="312"
@@ -214,7 +214,7 @@ export function ServiceRequestFlowDiagram() {
             textAnchor="middle"
             className="fill-slate-800 text-[19px] font-extrabold dark:fill-slate-100"
           >
-            Pod B
+            Pod database
           </text>
           <text
             x="718"
@@ -268,7 +268,7 @@ export function ServiceRequestFlowDiagram() {
             textAnchor="middle"
             className="fill-slate-500 text-[13.5px] font-semibold dark:fill-slate-400"
           >
-            1 who is my-svc?
+            1 who is database?
           </text>
 
           {/* Step 2: DNS answer */}
@@ -308,7 +308,7 @@ export function ServiceRequestFlowDiagram() {
             3 to ClusterIP
           </text>
 
-          {/* Step 4: DNAT to Pod IP */}
+          {/* Step 4: kernel DNAT */}
           <line
             x1="230"
             y1="338"
@@ -323,7 +323,7 @@ export function ServiceRequestFlowDiagram() {
             y="376"
             className="fill-slate-500 text-[13.5px] font-semibold dark:fill-slate-400"
           >
-            4 DNAT to Pod IP
+            4 kernel DNATs
           </text>
 
           {/* Step 5: overlay transport between nodes */}
