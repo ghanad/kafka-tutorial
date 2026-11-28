@@ -181,7 +181,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'FROM، RUN، COPY، ADD، WORKDIR، ENV، ARG و EXPOSE؛ هر دستور چه لایه‌ای می‌سازد و چه زمانی اجرا می‌شود.',
         readingTime: 11,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-cmd-entrypoint',
@@ -191,7 +191,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'تفاوت CMD و ENTRYPOINT، رفتار فرم shell و exec و اینکه چرا سیگنال‌ها به PID 1 نمی‌رسند.',
         readingTime: 10,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-build-context',
@@ -201,7 +201,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'Build Context چیست، چرا حجم آن مهم است و .dockerignore چگونه سرعت و امنیت build را بهتر می‌کند.',
         readingTime: 8,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-layer-caching',
@@ -211,7 +211,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'چگونه Docker کش را می‌شکند، چرا COPY وابستگی‌ها باید پیش از COPY کد بیاید و اثر آن بر زمان build.',
         readingTime: 9,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-multistage',
@@ -221,7 +221,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'جدا کردن مرحلهٔ build از مرحلهٔ اجرا برای کوچک‌تر و امن‌تر شدن ایمیج نهایی.',
         readingTime: 9,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-base-images',
@@ -231,7 +231,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'مزایا و معایب هر خانواده Base Image و معیارهای انتخاب بر اساس زبان، امنیت و اندازه.',
         readingTime: 10,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-arg-env',
@@ -241,7 +241,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'دامنهٔ دید ARG و ENV، اولویت‌ها و اینکه چرا نباید رمز را در ARG نگه داشت.',
         readingTime: 9,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-instruction-extras',
@@ -251,7 +251,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'دستورهای تکمیلی Dockerfile و اثری که بر امنیت، سلامت و رفتار خاموش‌شدن کانتینر دارند.',
         readingTime: 9,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-best-practices',
@@ -261,7 +261,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'قواعد عملی برای Dockerfile تمیز و قابل نگهداری، به‌همراه lint خودکار با Hadolint.',
         readingTime: 10,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-build-languages',
@@ -271,7 +271,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'الگوهای عملی Dockerfile برای پنج اکوسیستم رایج، از کش وابستگی تا ایمیج نهایی کم‌حجم.',
         readingTime: 12,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-buildkit',
@@ -281,7 +281,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'قابلیت‌های BuildKit برای build سریع‌تر و امن‌تر بدون نشت رمز به لایه‌های ایمیج.',
         readingTime: 10,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-buildx',
@@ -291,7 +291,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'ساخت ایمیج برای چند معماری با buildx، نقش QEMU و ثبت manifest چندمعماری.',
         readingTime: 10,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-tagging',
@@ -301,7 +301,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'استراتژی تگ‌گذاری پایدار، معنای Semantic Versioning و ریسک‌های استفاده از latest.',
         readingTime: 9,
         sectionId: 'docker-dockerfile',
-        status: 'planned',
+        status: 'published',
       },
     ],
   },

@@ -423,6 +423,69 @@ export const lessonContents: Record<string, LessonContent> = {
   'docker-prune': {
     Content: lazyLesson(() => import('./dockerPrune'), 'DockerPruneContent'),
   },
+  'docker-dockerfile-basics': {
+    Content: lazyLesson(
+      () => import('./dockerDockerfileBasics'),
+      'DockerDockerfileBasicsContent',
+    ),
+  },
+  'docker-cmd-entrypoint': {
+    Content: lazyLesson(
+      () => import('./dockerCmdEntrypoint'),
+      'DockerCmdEntrypointContent',
+    ),
+  },
+  'docker-build-context': {
+    Content: lazyLesson(
+      () => import('./dockerBuildContext'),
+      'DockerBuildContextContent',
+    ),
+  },
+  'docker-layer-caching': {
+    Content: lazyLesson(
+      () => import('./dockerLayerCaching'),
+      'DockerLayerCachingContent',
+    ),
+  },
+  'docker-multistage': {
+    Content: lazyLesson(() => import('./dockerMultistage'), 'DockerMultistageContent'),
+  },
+  'docker-base-images': {
+    Content: lazyLesson(
+      () => import('./dockerBaseImages'),
+      'DockerBaseImagesContent',
+    ),
+  },
+  'docker-arg-env': {
+    Content: lazyLesson(() => import('./dockerArgEnv'), 'DockerArgEnvContent'),
+  },
+  'docker-instruction-extras': {
+    Content: lazyLesson(
+      () => import('./dockerInstructionExtras'),
+      'DockerInstructionExtrasContent',
+    ),
+  },
+  'docker-best-practices': {
+    Content: lazyLesson(
+      () => import('./dockerBestPractices'),
+      'DockerBestPracticesContent',
+    ),
+  },
+  'docker-build-languages': {
+    Content: lazyLesson(
+      () => import('./dockerBuildLanguages'),
+      'DockerBuildLanguagesContent',
+    ),
+  },
+  'docker-buildkit': {
+    Content: lazyLesson(() => import('./dockerBuildkit'), 'DockerBuildkitContent'),
+  },
+  'docker-buildx': {
+    Content: lazyLesson(() => import('./dockerBuildx'), 'DockerBuildxContent'),
+  },
+  'docker-tagging': {
+    Content: lazyLesson(() => import('./dockerTagging'), 'DockerTaggingContent'),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
