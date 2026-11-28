@@ -8,6 +8,16 @@ const ciliumSectionsInput: CourseSectionInput[] = [
       'اجزای اصلی Cilium چگونه کنار هم قرار می‌گیرند و eBPF چه چیزی را ممکن می‌کند.',
     lessons: [
       {
+        id: 'cilium-cni-overview',
+        slug: 'cilium-cni-overview',
+        title: 'CNI چیست و Cilium در برابر سایر CNIها',
+        description:
+          'مروری بر مفهوم CNI، کاری که واقعاً انجام می‌دهد و مقایسهٔ Cilium با Calico، Flannel و Antrea برای انتخاب درست.',
+        readingTime: 11,
+        sectionId: 'cilium-foundations',
+        status: 'published',
+      },
+      {
         id: 'cilium-architecture',
         slug: 'cilium-architecture',
         title: 'معماری Cilium: Agent، Operator، Envoy و Hubble',

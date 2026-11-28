@@ -270,6 +270,12 @@ export const lessonContents: Record<string, LessonContent> = {
       'KubernetesCiliumPolicyContent',
     ),
   },
+  'cilium-cni-overview': {
+    Content: lazyLesson(
+      () => import('./ciliumCniOverview'),
+      'CiliumCniOverviewContent',
+    ),
+  },
   'cilium-architecture': {
     Content: lazyLesson(
       () => import('./ciliumArchitecture'),
