@@ -53,6 +53,19 @@ const sectionIcons: Record<string, LucideIcon> = {
   'k8s-basics': BookOpen,
   'k8s-workloads': Layers,
   'k8s-operations': Activity,
+  'docker-basics': BookOpen,
+  'docker-images-containers': Layers,
+  'docker-dockerfile': Terminal,
+  'docker-storage': Layers,
+  'docker-networking': Network,
+  'docker-compose': Puzzle,
+  'docker-security': ShieldCheck,
+  'docker-registry-distribution': Send,
+  'docker-observability': Activity,
+  'docker-cicd': Terminal,
+  'docker-swarm': Users,
+  'docker-to-kubernetes': Network,
+  'docker-appendices': ListChecks,
 }
 
 const features = [

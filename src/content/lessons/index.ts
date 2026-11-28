@@ -345,6 +345,78 @@ export const lessonContents: Record<string, LessonContent> = {
       'CiliumTroubleshootingContent',
     ),
   },
+  'docker-why-containers': {
+    Content: lazyLesson(
+      () => import('./dockerWhyContainers'),
+      'DockerWhyContainersContent',
+    ),
+  },
+  'docker-vm-vs-container': {
+    Content: lazyLesson(
+      () => import('./dockerVmVsContainer'),
+      'DockerVmVsContainerContent',
+    ),
+  },
+  'docker-linux-primitives': {
+    Content: lazyLesson(
+      () => import('./dockerLinuxPrimitives'),
+      'DockerLinuxPrimitivesContent',
+    ),
+  },
+  'docker-architecture': {
+    Content: lazyLesson(
+      () => import('./dockerArchitecture'),
+      'DockerArchitectureContent',
+    ),
+  },
+  'docker-oci-standards': {
+    Content: lazyLesson(
+      () => import('./dockerOciStandards'),
+      'DockerOciStandardsContent',
+    ),
+  },
+  'docker-install': {
+    Content: lazyLesson(() => import('./dockerInstall'), 'DockerInstallContent'),
+  },
+  'docker-first-container': {
+    Content: lazyLesson(
+      () => import('./dockerFirstContainer'),
+      'DockerFirstContainerContent',
+    ),
+  },
+  'docker-images-layers': {
+    Content: lazyLesson(
+      () => import('./dockerImagesLayers'),
+      'DockerImagesLayersContent',
+    ),
+  },
+  'docker-registry': {
+    Content: lazyLesson(() => import('./dockerRegistry'), 'DockerRegistryContent'),
+  },
+  'docker-container-lifecycle': {
+    Content: lazyLesson(
+      () => import('./dockerContainerLifecycle'),
+      'DockerContainerLifecycleContent',
+    ),
+  },
+  'docker-run-options': {
+    Content: lazyLesson(() => import('./dockerRunOptions'), 'DockerRunOptionsContent'),
+  },
+  'docker-inspect-debug': {
+    Content: lazyLesson(
+      () => import('./dockerInspectDebug'),
+      'DockerInspectDebugContent',
+    ),
+  },
+  'docker-cp-commit': {
+    Content: lazyLesson(() => import('./dockerCpCommit'), 'DockerCpCommitContent'),
+  },
+  'docker-save-load': {
+    Content: lazyLesson(() => import('./dockerSaveLoad'), 'DockerSaveLoadContent'),
+  },
+  'docker-prune': {
+    Content: lazyLesson(() => import('./dockerPrune'), 'DockerPruneContent'),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
