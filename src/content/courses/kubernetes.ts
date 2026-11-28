@@ -35,7 +35,7 @@ const kubernetesSectionsInput: CourseSectionInput[] = [
           'مدل اعلانی، desired state و حلقه reconciliation؛ چرا Kubernetes وضعیت واقعی را مدام با وضعیت مطلوب هم‌تراز می‌کند.',
         readingTime: 9,
         sectionId: 'k8s-basics',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'k8s-request-path',
@@ -55,7 +55,7 @@ const kubernetesSectionsInput: CourseSectionInput[] = [
           'تفاوت RKE2، kubeadm، K3s و سرویس‌های مدیریت‌شده و معیارهای انتخاب بستر تمرین و production.',
         readingTime: 9,
         sectionId: 'k8s-basics',
-        status: 'planned',
+        status: 'published',
       },
     ],
   },

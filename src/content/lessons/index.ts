@@ -192,10 +192,22 @@ export const lessonContents: Record<string, LessonContent> = {
       'KubernetesClusterAnatomyContent',
     ),
   },
+  'k8s-declarative-reconciliation': {
+    Content: lazyLesson(
+      () => import('./kubernetesDeclarativeReconciliation'),
+      'KubernetesDeclarativeReconciliationContent',
+    ),
+  },
   'k8s-request-path': {
     Content: lazyLesson(
       () => import('./kubernetesRequestPath'),
       'KubernetesRequestPathContent',
+    ),
+  },
+  'k8s-distributions': {
+    Content: lazyLesson(
+      () => import('./kubernetesDistributions'),
+      'KubernetesDistributionsContent',
     ),
   },
   'k8s-kubectl-yaml': {
@@ -485,6 +497,48 @@ export const lessonContents: Record<string, LessonContent> = {
   },
   'docker-tagging': {
     Content: lazyLesson(() => import('./dockerTagging'), 'DockerTaggingContent'),
+  },
+  'docker-filesystem-ephemeral': {
+    Content: lazyLesson(
+      () => import('./dockerFilesystemEphemeral'),
+      'DockerFilesystemEphemeralContent',
+    ),
+  },
+  'docker-volumes-binds': {
+    Content: lazyLesson(
+      () => import('./dockerVolumesBinds'),
+      'DockerVolumesBindsContent',
+    ),
+  },
+  'docker-volume-management': {
+    Content: lazyLesson(
+      () => import('./dockerVolumeManagement'),
+      'DockerVolumeManagementContent',
+    ),
+  },
+  'docker-volume-drivers': {
+    Content: lazyLesson(
+      () => import('./dockerVolumeDrivers'),
+      'DockerVolumeDriversContent',
+    ),
+  },
+  'docker-volume-backup': {
+    Content: lazyLesson(
+      () => import('./dockerVolumeBackup'),
+      'DockerVolumeBackupContent',
+    ),
+  },
+  'docker-permissions': {
+    Content: lazyLesson(
+      () => import('./dockerPermissions'),
+      'DockerPermissionsContent',
+    ),
+  },
+  'docker-storage-drivers': {
+    Content: lazyLesson(
+      () => import('./dockerStorageDrivers'),
+      'DockerStorageDriversContent',
+    ),
   },
 }
 
