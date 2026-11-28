@@ -2,6 +2,7 @@ import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
+import { ServiceRequestFlowDiagram } from '../../components/diagrams/ServiceRequestFlowDiagram'
 import { KubeProxyVsCiliumExplainer } from '../../components/simulators/KubeProxyVsCiliumExplainer'
 
 const cniConfig = `# /etc/cni/net.d/10-cilium.conflist (نمونهٔ ساده‌شده)
@@ -210,6 +211,15 @@ export function CiliumCniOverviewContent() {
         را به IP یک Pod تبدیل می‌کند و <Ltr>CNI</Ltr> آن بسته را به همان Pod
         می‌رساند. به همین دلیل در یک کلاستر معمولی هر دو را دارید.
       </p>
+      <p>
+        شکل زیر همین مسیر را برای یک درخواست، گام‌به‌گام نشان می‌دهد: یک Pod فقط
+        نام سرویس را می‌شناسد، <Ltr>CoreDNS</Ltr> آدرس <Ltr>ClusterIP</Ltr> را
+        برمی‌گرداند، <Ltr>kube-proxy</Ltr> آن را با <Ltr>DNAT</Ltr> به IP یک Pod
+        تبدیل می‌کند و در پایان <Ltr>CNI</Ltr> بسته را به همان Pod می‌رساند. به
+        شماره‌های روی فلش‌ها دقت کنید؛ ترتیب همان ترتیبی است که در یک درخواست
+        واقعی رخ می‌دهد.
+      </p>
+      <ServiceRequestFlowDiagram />
       <p>
         نکتهٔ اصلی دربارهٔ Cilium همین‌جاست: Cilium یک <Ltr>CNI</Ltr> است (لایهٔ
         اتصال را انجام می‌دهد)، اما منطق لایهٔ سرویس را هم داخل همان{' '}
