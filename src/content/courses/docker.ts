@@ -319,7 +319,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'لایهٔ قابل نوشتن کانتینر چه می‌شود وقتی کانتینر حذف می‌شود و چرا داده باید بیرون از آن نگه‌داری شود.',
         readingTime: 8,
         sectionId: 'docker-storage',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-volumes-binds',
@@ -329,7 +329,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'سه روش اتصال ذخیره‌سازی، محل نگه‌داری داده و انتخاب درست برای هر سناریو.',
         readingTime: 10,
         sectionId: 'docker-storage',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-volume-management',
@@ -339,7 +339,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'تفاوت حجم نام‌دار و بی‌نام، چگونگی اتصال و اینکه چرا حجم‌های بی‌نام به‌سرعت زیاد می‌شوند.',
         readingTime: 9,
         sectionId: 'docker-storage',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-volume-drivers',
@@ -349,7 +349,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'اتصال Volume به ذخیره‌سازی شبکه‌ای و ماندگاری داده فراتر از یک ماشین.',
         readingTime: 9,
         sectionId: 'docker-storage',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-volume-backup',
@@ -359,7 +359,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'الگوی پشتیبان‌گیری از Volume با یک کانتینر کمکی و بازگردانی مطمئن داده.',
         readingTime: 9,
         sectionId: 'docker-storage',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-permissions',
@@ -369,7 +369,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'ریشهٔ خطای Permission Denied بین میزبان و کانتینر و راه‌حل‌های درست با UID/GID.',
         readingTime: 10,
         sectionId: 'docker-storage',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'docker-storage-drivers',
@@ -379,7 +379,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
           'نحوهٔ ساخت تصویر نهایی از لایه‌ها با overlay2 و اثر آن بر کارایی و فضای دیسک.',
         readingTime: 9,
         sectionId: 'docker-storage',
-        status: 'planned',
+        status: 'published',
       },
     ],
   },
