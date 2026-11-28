@@ -8,6 +8,7 @@ import { cn } from '../../utils/cn'
 interface StageTab {
   label: string
   active: boolean
+  onSelect?: () => void
 }
 
 interface ExplainerFrameProps {
@@ -15,7 +16,7 @@ interface ExplainerFrameProps {
   eyebrow?: string
   step: number
   total: number
-  caption: string
+  caption: ReactNode
   onPrev: () => void
   onNext: () => void
   onReset: () => void
@@ -81,19 +82,37 @@ export function ExplainerFrame({
 
       {stages && stages.length > 0 ? (
         <div className="mt-4 flex gap-2">
-          {stages.map((stage) => (
-            <div
-              key={stage.label}
-              className={cn(
-                'flex-1 rounded-lg border px-2 py-2 text-center text-[13px] transition-colors motion-reduce:transition-none',
-                stage.active
-                  ? 'border-primary-400 bg-primary-50 text-primary-700 dark:border-primary-600 dark:bg-primary-950/50 dark:text-primary-200'
-                  : 'border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400',
-              )}
-            >
-              {stage.label}
-            </div>
-          ))}
+          {stages.map((stage) => {
+            const className = cn(
+              'flex-1 rounded-lg border px-2 py-2 text-center text-[13px] transition-colors motion-reduce:transition-none',
+              stage.active
+                ? 'border-primary-400 bg-primary-50 text-primary-700 dark:border-primary-600 dark:bg-primary-950/50 dark:text-primary-200'
+                : 'border-slate-200 text-slate-500 dark:border-slate-800 dark:text-slate-400',
+              stage.onSelect
+                ? 'cursor-pointer hover:border-primary-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:hover:border-primary-700'
+                : '',
+            )
+
+            if (stage.onSelect) {
+              return (
+                <button
+                  key={stage.label}
+                  type="button"
+                  onClick={stage.onSelect}
+                  aria-current={stage.active ? 'step' : undefined}
+                  className={className}
+                >
+                  {stage.label}
+                </button>
+              )
+            }
+
+            return (
+              <div key={stage.label} className={className}>
+                {stage.label}
+              </div>
+            )
+          })}
         </div>
       ) : null}
 

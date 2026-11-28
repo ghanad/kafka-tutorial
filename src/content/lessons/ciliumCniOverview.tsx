@@ -2,6 +2,7 @@ import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
+import { KubeProxyVsCiliumExplainer } from '../../components/simulators/KubeProxyVsCiliumExplainer'
 
 const cniConfig = `# /etc/cni/net.d/10-cilium.conflist (نمونهٔ ساده‌شده)
 {
@@ -33,9 +34,10 @@ export function CiliumCniOverviewContent() {
         قبل از این‌که وارد معماری Cilium شویم، باید بدانیم Cilium اصلاً چه نقشی
         در کلاستر دارد. Cilium یک <Ltr>CNI</Ltr> است؛ اما این عبارت برای خیلی‌ها
         مبهم است. در این درس اول یادآوری می‌کنیم <Ltr>CNI</Ltr> چیست و دقیقاً چه
-        کاری انجام می‌دهد، بعد Cilium را با <Ltr>Calico</Ltr>،{' '}
-        <Ltr>Flannel</Ltr> و <Ltr>Antrea</Ltr> مقایسه می‌کنیم تا بدانید چرا این
-        دوره روی Cilium تمرکز دارد و کجا انتخاب‌های دیگر منطقی‌ترند.
+        کاری انجام می‌دهد، تفاوتش با <Ltr>kube-proxy</Ltr> را روشن می‌کنیم، بعد
+        Cilium را با <Ltr>Calico</Ltr>، <Ltr>Flannel</Ltr> و <Ltr>Antrea</Ltr>{' '}
+        مقایسه می‌کنیم تا بدانید چرا این دوره روی Cilium تمرکز دارد و کجا
+        انتخاب‌های دیگر منطقی‌ترند.
       </p>
 
       <Callout variant="info" title="CNI یک محصول نیست، یک قرارداد است">
@@ -174,7 +176,82 @@ export function CiliumCniOverviewContent() {
         جزو معیار انتخاب بررسی کنید، نه یک قابلیت بدیهی.
       </Callout>
 
-      <h2>۴. چرا CNIها این‌قدر متفاوت‌اند؟</h2>
+      <h2>۴. تفاوت Cilium با kube-proxy در یک جمله</h2>
+      <p className="text-base font-medium leading-8 text-slate-800 dark:text-slate-200">
+        اگر فقط یک جمله از این درس یادتان بماند، همین باشد:{' '}
+        <strong>
+          <Ltr>kube-proxy</Ltr> آدرس مجازی <Ltr>Service</Ltr> را به آدرس یک{' '}
+          <Ltr>Pod</Ltr> ترجمه می‌کند و بار را بین آن‌ها پخش می‌کند؛ Cilium
+          همین کار را هم انجام می‌دهد و می‌تواند جای <Ltr>kube-proxy</Ltr> را
+          بگیرد.
+        </strong>
+      </p>
+      <p>
+        این جمله کوتاه است، اما دو نکتهٔ مهم پشتش هست. اول این‌که این دو ابزار
+        لزوماً رقیب هم نیستند؛ کارشان هم‌پوشانی دارد:
+      </p>
+      <ul>
+        <li>
+          <strong>کار مشترک:</strong> وقتی یک Pod به <Ltr>ClusterIP</Ltr> یک{' '}
+          <Ltr>Service</Ltr> وصل می‌شود، مقصد بسته باید به یکی از Podهای پشت آن
+          سرویس تغییر کند (<Ltr>DNAT</Ltr>) و پاسخ هم باید به همان{' '}
+          <Ltr>ClusterIP</Ltr> برگردد. هم <Ltr>kube-proxy</Ltr> و هم Cilium این
+          ترجمه و توزیع بار را انجام می‌دهند.
+        </li>
+        <li>
+          <strong>تفاوت بنیادی:</strong> <Ltr>kube-proxy</Ltr> این کار را با
+          نوشتن زنجیره‌های <Ltr>iptables</Ltr> (یا <Ltr>IPVS</Ltr>) انجام
+          می‌دهد؛ یعنی قاعده‌ها جدا از مسیر بسته نوشته می‌شوند و هر بسته باید
+          آن‌ها را پیمایش کند. Cilium همان تصمیم را با یک lookup در mapهای{' '}
+          <Ltr>eBPF</Ltr> و در همان نقطه‌ای که بسته عبور می‌کند می‌گیرد.
+        </li>
+        <li>
+          <strong>نتیجهٔ عملی:</strong> با Cilium می‌توانید <Ltr>kube-proxy</Ltr>{' '}
+          را کامل حذف کنید (<Ltr>kubeProxyReplacement</Ltr>)؛ یک جزء کمتر برای
+          عیب‌یابی و یک مسیر واحد برای شبکه، سیاست و توزیع بار.
+        </li>
+      </ul>
+      <Callout variant="info" title="اگر kube-proxy را حذف نکنید چه می‌شود؟">
+        Cilium بدون <Ltr>kubeProxyReplacement</Ltr> هم کار می‌کند؛ در این حالت{' '}
+        <Ltr>kube-proxy</Ltr> همان نقش قبلی را دارد و Cilium فقط شبکهٔ پاد و
+        سیاست را بر عهده می‌گیرد. این ترکیب اشکالی ندارد، اما دو مسیر موازی برای
+        یک کار دارید و عیب‌یابی سخت‌تر می‌شود.
+      </Callout>
+      <p>
+        شکل زیر همان یک درخواست را دو بار دنبال می‌کند: یک بار روی مسیر{' '}
+        <Ltr>kube-proxy</Ltr> و یک بار روی مسیر Cilium. با دکمه‌های گام جلو
+        بروید و ببینید مقصد بسته دقیقاً کجا عوض می‌شود.
+      </p>
+      <KubeProxyVsCiliumExplainer />
+      <DeepDive title="iptables، IPVS یا eBPF؛ تفاوت کجا ظاهر می‌شود؟">
+        <DeepDiveSection title="iptables">
+          <p>
+            <Ltr>kube-proxy</Ltr> برای هر <Ltr>Service</Ltr> چند زنجیرهٔ پشت سر
+            هم می‌سازد: یکی برای خود سرویس، یکی برای انتخاب backend و یکی برای هر
+            endpoint. هر بستهٔ جدید باید این زنجیره‌ها را از بالا به پایین پیمایش
+            کند؛ پس زمان تصمیم با تعداد <Ltr>Service</Ltr>ها خطی رشد می‌کند و هر
+            تغییر endpoint باعث بازنویسی بخشی از قاعده‌ها می‌شود.
+          </p>
+        </DeepDiveSection>
+        <DeepDiveSection title="IPVS">
+          <p>
+            در حالت <Ltr>IPVS</Ltr>، <Ltr>kube-proxy</Ltr> به‌جای زنجیره‌های
+            طولانی از جدول هش هسته استفاده می‌کند؛ lookup سریع‌تر و مقیاس‌پذیرتر
+            است. اما همچنان یک جزء جدا با قواعد خودش است و بخشی از کارها (مثل{' '}
+            <Ltr>masquerade</Ltr>) هنوز از <Ltr>iptables</Ltr> استفاده می‌کند.
+          </p>
+        </DeepDiveSection>
+        <DeepDiveSection title="eBPF">
+          <p>
+            Cilium قاعده‌ها را به map تبدیل می‌کند و برنامهٔ <Ltr>eBPF</Ltr> در
+            همان نقطه‌ای که بسته عبور می‌کند تصمیم می‌گیرد. به‌روزرسانی map
+            افزایشی است و برای مسیرهای رایج نیازی به پیمایش زنجیره نیست؛ همین
+            تفاوت است که جایگزینی <Ltr>kube-proxy</Ltr> را ممکن می‌کند.
+          </p>
+        </DeepDiveSection>
+      </DeepDive>
+
+      <h2>۵. چرا CNIها این‌قدر متفاوت‌اند؟</h2>
       <p>
         مشخصهٔ <Ltr>CNI</Ltr> فقط رابط را تعریف می‌کند، نه نحوهٔ انتقال بسته. به
         همین دلیل هر افزونه می‌تواند <Ltr>datapath</Ltr> خودش را بسازد: یکی
@@ -184,7 +261,7 @@ export function CiliumCniOverviewContent() {
         کارایی، پیچیدگی عملیاتی و قابلیت‌های امنیتی اثر مستقیم دارند.
       </p>
 
-      <h2>۵. مقایسهٔ Cilium با سایر CNIها</h2>
+      <h2>۶. مقایسهٔ Cilium با سایر CNIها</h2>
       <p>
         جدول زیر خلاصه‌ای است از افزونه‌هایی که بیشتر در کلاسترهای واقعی دیده
         می‌شوند. ستون‌ها را به‌عنوان «پیش‌فرض رایج» بخوانید، نه قانون مطلق؛
@@ -317,7 +394,7 @@ export function CiliumCniOverviewContent() {
         کوچک‌ترند.
       </p>
 
-      <h2>۶. Cilium چه چیزی را متفاوت می‌کند؟</h2>
+      <h2>۷. Cilium چه چیزی را متفاوت می‌کند؟</h2>
       <p>
         Cilium هم یک <Ltr>CNI</Ltr> است و همان قرارداد را رعایت می‌کند؛ تفاوتش
         در چیزهایی است که روی همان datapath می‌سازد:
@@ -351,7 +428,7 @@ export function CiliumCniOverviewContent() {
         پیدا می‌کند.
       </p>
 
-      <h2>۷. کدام را انتخاب کنیم؟</h2>
+      <h2>۸. کدام را انتخاب کنیم؟</h2>
       <ul>
         <li>
           اگر فقط می‌خواهید پادها به هم برسند و کار تمام است:{' '}
@@ -430,6 +507,11 @@ export function CiliumCniOverviewContent() {
         </li>
         <li>
           کار اصلی آن ساخت رابط، دادن IP و تنظیم مسیر است؛ سرویس و DNS جدا هستند.
+        </li>
+        <li>
+          ترجمهٔ آدرس <Ltr>Service</Ltr> به Pod کار <Ltr>kube-proxy</Ltr> است؛
+          Cilium همین کار را با <Ltr>eBPF</Ltr> انجام می‌دهد و می‌تواند جای آن را
+          بگیرد.
         </li>
         <li>
           تفاوت CNIها در <Ltr>datapath</Ltr>، سیاست، رمزنگاری و مشاهده‌پذیری است.
