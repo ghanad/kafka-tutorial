@@ -34,10 +34,10 @@ export function CiliumCniOverviewContent() {
         قبل از این‌که وارد معماری Cilium شویم، باید بدانیم Cilium اصلاً چه نقشی
         در کلاستر دارد. Cilium یک <Ltr>CNI</Ltr> است؛ اما این عبارت برای خیلی‌ها
         مبهم است. در این درس اول یادآوری می‌کنیم <Ltr>CNI</Ltr> چیست و دقیقاً چه
-        کاری انجام می‌دهد، تفاوتش با <Ltr>kube-proxy</Ltr> را روشن می‌کنیم، بعد
-        Cilium را با <Ltr>Calico</Ltr>، <Ltr>Flannel</Ltr> و <Ltr>Antrea</Ltr>{' '}
-        مقایسه می‌کنیم تا بدانید چرا این دوره روی Cilium تمرکز دارد و کجا
-        انتخاب‌های دیگر منطقی‌ترند.
+        کاری انجام می‌دهد و مرز کارش با <Ltr>kube-proxy</Ltr> کجاست، بعد Cilium
+        را با <Ltr>Calico</Ltr>، <Ltr>Flannel</Ltr> و <Ltr>Antrea</Ltr> مقایسه
+        می‌کنیم تا بدانید چرا این دوره روی Cilium تمرکز دارد و کجا انتخاب‌های
+        دیگر منطقی‌ترند.
       </p>
 
       <Callout variant="info" title="CNI یک محصول نیست، یک قرارداد است">
@@ -176,39 +176,64 @@ export function CiliumCniOverviewContent() {
         جزو معیار انتخاب بررسی کنید، نه یک قابلیت بدیهی.
       </Callout>
 
-      <h2>۴. تفاوت Cilium با kube-proxy در یک جمله</h2>
+      <h2>۴. kube-proxy و CNI چه تفاوتی دارند؟</h2>
       <p className="text-base font-medium leading-8 text-slate-800 dark:text-slate-200">
-        اگر فقط یک جمله از این درس یادتان بماند، همین باشد:{' '}
+        این دو را زیاد با هم اشتباه می‌گیرند، چون هر دو به «شبکه» مربوط‌اند؛ اما
+        دو نقش جدا دارند. اگر فقط یک جمله از این درس یادتان بماند، همین باشد:{' '}
         <strong>
-          <Ltr>kube-proxy</Ltr> آدرس مجازی <Ltr>Service</Ltr> را به آدرس یک{' '}
-          <Ltr>Pod</Ltr> ترجمه می‌کند و بار را بین آن‌ها پخش می‌کند؛ Cilium
-          همین کار را هم انجام می‌دهد و می‌تواند جای <Ltr>kube-proxy</Ltr> را
-          بگیرد.
-        </strong>
+          <Ltr>CNI</Ltr> بسته را به <Ltr>Pod</Ltr> می‌رساند؛{' '}
+          <Ltr>kube-proxy</Ltr> تصمیم می‌گیرد بستهٔ <Ltr>Service</Ltr> به کدام{' '}
+          <Ltr>Pod</Ltr> برسد.
+        </strong>{' '}
+        Cilium هر دو نقش را در یک <Ltr>datapath</Ltr> با <Ltr>eBPF</Ltr> انجام
+        می‌دهد و به همین دلیل می‌تواند جای <Ltr>kube-proxy</Ltr> را بگیرد.
+      </p>
+      <p>برای روشن شدن مرز کار، این دو را جدا ببینید:</p>
+      <ul>
+        <li>
+          <strong>CNI — لایهٔ اتصال:</strong> وقتی Pod ساخته می‌شود، رابط{' '}
+          <Ltr>veth</Ltr> می‌سازد، IP می‌دهد و مسیرها را طوری تنظیم می‌کند که
+          Pod با Podهای دیگر و با نودها بدون <Ltr>NAT</Ltr> حرف بزند. کارش با
+          «رساندن بسته به مقصد واقعی» تمام می‌شود و از <Ltr>Service</Ltr> هیچ
+          نمی‌داند.
+        </li>
+        <li>
+          <strong>kube-proxy — لایهٔ سرویس:</strong> آدرس مجازی{' '}
+          <Ltr>ClusterIP</Ltr> را می‌شناسد، بسته‌های آن را با <Ltr>DNAT</Ltr> به
+          یکی از Podهای پشت سرویس ترجمه می‌کند، بار را بین آن‌ها پخش می‌کند و
+          پاسخ را به همان <Ltr>ClusterIP</Ltr> برمی‌گرداند. <Ltr>NodePort</Ltr>{' '}
+          و <Ltr>LoadBalancer</Ltr> هم کار همین لایه است.
+        </li>
+      </ul>
+      <p>
+        پس این دو رقیب نیستند؛ پشت سر هم کار می‌کنند: <Ltr>kube-proxy</Ltr> بسته
+        را به IP یک Pod تبدیل می‌کند و <Ltr>CNI</Ltr> آن بسته را به همان Pod
+        می‌رساند. به همین دلیل در یک کلاستر معمولی هر دو را دارید.
       </p>
       <p>
-        این جمله کوتاه است، اما دو نکتهٔ مهم پشتش هست. اول این‌که این دو ابزار
-        لزوماً رقیب هم نیستند؛ کارشان هم‌پوشانی دارد:
+        نکتهٔ اصلی دربارهٔ Cilium همین‌جاست: Cilium یک <Ltr>CNI</Ltr> است (لایهٔ
+        اتصال را انجام می‌دهد)، اما منطق لایهٔ سرویس را هم داخل همان{' '}
+        <Ltr>datapath</Ltr> پیاده کرده است. یعنی می‌تواند نقش{' '}
+        <Ltr>kube-proxy</Ltr> را هم بر عهده بگیرد و در حالت{' '}
+        <Ltr>kubeProxyReplacement</Ltr> آن را کامل حذف کند. مزیت این کار:
       </p>
       <ul>
         <li>
-          <strong>کار مشترک:</strong> وقتی یک Pod به <Ltr>ClusterIP</Ltr> یک{' '}
-          <Ltr>Service</Ltr> وصل می‌شود، مقصد بسته باید به یکی از Podهای پشت آن
-          سرویس تغییر کند (<Ltr>DNAT</Ltr>) و پاسخ هم باید به همان{' '}
-          <Ltr>ClusterIP</Ltr> برگردد. هم <Ltr>kube-proxy</Ltr> و هم Cilium این
-          ترجمه و توزیع بار را انجام می‌دهند.
+          <strong>یک datapath به جای دو:</strong> به‌جای زنجیره‌های{' '}
+          <Ltr>iptables</Ltr> (یا <Ltr>IPVS</Ltr>) در کنار مسیریابی CNI، همهٔ
+          تصمیم‌ها در یک برنامهٔ <Ltr>eBPF</Ltr> گرفته می‌شوند.
         </li>
         <li>
-          <strong>تفاوت بنیادی:</strong> <Ltr>kube-proxy</Ltr> این کار را با
-          نوشتن زنجیره‌های <Ltr>iptables</Ltr> (یا <Ltr>IPVS</Ltr>) انجام
-          می‌دهد؛ یعنی قاعده‌ها جدا از مسیر بسته نوشته می‌شوند و هر بسته باید
-          آن‌ها را پیمایش کند. Cilium همان تصمیم را با یک lookup در mapهای{' '}
-          <Ltr>eBPF</Ltr> و در همان نقطه‌ای که بسته عبور می‌کند می‌گیرد.
+          <strong>یک جزء کمتر:</strong> حذف <Ltr>kube-proxy</Ltr> یعنی یک
+          DaemonSet کمتر برای ارتقا، عیب‌یابی و رصد.
         </li>
         <li>
-          <strong>نتیجهٔ عملی:</strong> با Cilium می‌توانید <Ltr>kube-proxy</Ltr>{' '}
-          را کامل حذف کنید (<Ltr>kubeProxyReplacement</Ltr>)؛ یک جزء کمتر برای
-          عیب‌یابی و یک مسیر واحد برای شبکه، سیاست و توزیع بار.
+          <strong>مقیاس‌پذیری بهتر:</strong> تصمیم با lookup در map گرفته می‌شود،
+          نه با پیمایش زنجیره‌ای که با تعداد <Ltr>Service</Ltr>ها بلندتر می‌شود.
+        </li>
+        <li>
+          <strong>یکپارچگی با سیاست:</strong> توزیع بار و سیاست شبکه در همان نقطه
+          اجرا می‌شوند، پس رفتار قابل‌پیش‌بینی‌تر و مشاهده‌پذیرتر است.
         </li>
       </ul>
       <Callout variant="info" title="اگر kube-proxy را حذف نکنید چه می‌شود؟">
