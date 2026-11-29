@@ -76,6 +76,16 @@ const ciliumSectionsInput: CourseSectionInput[] = [
         status: 'published',
       },
       {
+        id: 'cilium-kube-proxy-basics',
+        slug: 'cilium-kube-proxy-basics',
+        title: 'kube-proxy، تلفن‌چیِ سرویس‌ها',
+        description:
+          'چرا Service لازم است، ClusterIP چطور کار می‌کند، مسیر یک درخواست تا پاد و تفاوت حالت‌های iptables، nftables و IPVS.',
+        readingTime: 12,
+        sectionId: 'cilium-networking',
+        status: 'published',
+      },
+      {
         id: 'cilium-kube-proxy-replacement',
         slug: 'cilium-kube-proxy-replacement',
         title: 'جایگزینی کامل kube-proxy، Maglev و DSR',

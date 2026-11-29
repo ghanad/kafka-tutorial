@@ -324,6 +324,12 @@ export const lessonContents: Record<string, LessonContent> = {
       'CiliumIpamRoutingContent',
     ),
   },
+  'cilium-kube-proxy-basics': {
+    Content: lazyLesson(
+      () => import('./ciliumKubeProxyBasics'),
+      'CiliumKubeProxyBasicsContent',
+    ),
+  },
   'cilium-kube-proxy-replacement': {
     Content: lazyLesson(
       () => import('./ciliumKubeProxyReplacement'),
