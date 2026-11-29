@@ -2,6 +2,7 @@ import { Callout } from '../../components/ui/Callout'
 import { DeepDive } from '../../components/ui/DeepDive'
 import { DiagramPlaceholder } from '../../components/ui/DiagramPlaceholder'
 import { Ltr } from '../../components/ui/Ltr'
+import { CniPodVethDiagram } from '../../components/diagrams/CniPodVethDiagram'
 import { ServiceRequestFlowDiagram } from '../../components/diagrams/ServiceRequestFlowDiagram'
 
 export function CiliumCniBasicsContent() {
@@ -176,22 +177,7 @@ export function CiliumCniBasicsContent() {
         پیکربندی را بررسی می‌کند.
       </p>
 
-      <DiagramPlaceholder
-        title="داخل یک نود"
-        description={
-          <>
-            نشان دهد پاد چگونه از طریق جفت <Ltr>veth</Ltr> به نود وصل می‌شود و
-            مسیر بسته از پاد تا رابط نود چگونه است.
-          </>
-        }
-        elements={
-          <>
-            <Ltr>network namespace</Ltr> پاد، رابط <Ltr>eth0</Ltr> داخل پاد، جفت{' '}
-            <Ltr>veth</Ltr>، رابط نود، جدول مسیر نود، فلش بسته از پاد به نود و
-            فلش برگشت.
-          </>
-        }
-      />
+      <CniPodVethDiagram />
 
       <p>
         نکتهٔ مهم این است که کار افزونه با «رساندن بسته به مقصد واقعی» تمام
