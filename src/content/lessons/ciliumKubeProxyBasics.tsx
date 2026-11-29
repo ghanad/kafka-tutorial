@@ -2,6 +2,7 @@ import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
+import { KubeProxyRequestPathExplainer } from '../../components/simulators/KubeProxyRequestPathExplainer'
 
 const endpointsOutput = `$ kubectl get endpointslices -n shop -l kubernetes.io/service-name=shop-db
 NAME            ADDRESSTYPE   PORTS   ENDPOINTS
@@ -95,32 +96,14 @@ export function CiliumKubeProxyBasicsContent() {
 
       <h2>مسیر یک درخواست از اول تا آخر</h2>
       <p>
-        بیایید همان اتصال پاد وب به پایگاه‌داده را گام‌به‌گام دنبال کنیم:
+        بیایید همان اتصال پاد وب به پایگاه‌داده را گام‌به‌گام دنبال کنیم. در
+        توضیح تعاملی زیر یک درخواست را از لحظهٔ پرسیدن نام سرویس تا رسیدن پاسخ
+        دنبال می‌کنیم؛ به گام‌های ۴ و ۵ دقت کنید که همان‌جا مقصد بسته عوض می‌شود
+        و <Ltr>conntrack</Ltr> آن را به یاد می‌سپارد.
       </p>
-      <ol>
-        <li>
-          پاد وب نام سرویس پایگاه‌داده را از <Ltr>CoreDNS</Ltr> می‌پرسد و{' '}
-          <Ltr>ClusterIP</Ltr> را می‌گیرد.
-        </li>
-        <li>
-          پاد وب به <Ltr>ClusterIP</Ltr> درخواست می‌فرستد.
-        </li>
-        <li>
-          بسته به <Ltr>kernel</Ltr> همان نود می‌رسد. <Ltr>kernel</Ltr> قاعدهٔ{' '}
-          <Ltr>kube-proxy</Ltr> را می‌بیند و مقصد را از «آدرس مجازی» به{' '}
-          <Ltr>IP</Ltr> واقعی یکی از پادهای پایگاه‌داده تغییر می‌دهد (مثلاً{' '}
-          <Ltr>db-2</Ltr>).
-        </li>
-        <li>
-          حالا بسته یک مقصد واقعی دارد و <Ltr>CNI</Ltr> آن را به پاد مقصد
-          می‌رساند.
-        </li>
-        <li>
-          پاسخ برمی‌گردد و <Ltr>kernel</Ltr>، که یادش مانده این اتصال تغییر مقصد
-          داده بود، آدرس فرستنده را دوباره به <Ltr>ClusterIP</Ltr> برمی‌گرداند.
-          پاد وب فکر می‌کند همان شمارهٔ مرکزی جواب داده است.
-        </li>
-      </ol>
+
+      <KubeProxyRequestPathExplainer />
+
       <p>
         دو نکتهٔ جالب از این مسیر بیرون می‌آید. اول اینکه تغییر مقصد روی همان
         نودی انجام می‌شود که پاد وب رویش است، پس آدرس مجازی هیچ‌وقت روی شبکهٔ
