@@ -8,12 +8,6 @@ const endpointsOutput = `$ kubectl get endpointslices -n shop -l kubernetes.io/s
 NAME            ADDRESSTYPE   PORTS   ENDPOINTS
 shop-db-2x9kq   IPv4          5432    10.244.1.7,10.244.2.3,10.244.2.9`
 
-const proxyInspect = `# روی یک نود، قواعد ساخته‌شده برای سرویس را ببینید
-sudo iptables-save | grep shop-db
-
-# یا اگر حالت nftables فعال است
-sudo nft list ruleset | grep -A4 shop-db`
-
 export function CiliumKubeProxyBasicsContent() {
   return (
     <>
@@ -177,14 +171,6 @@ export function CiliumKubeProxyBasicsContent() {
           </tr>
         </tbody>
       </table>
-      <p>
-        برای کنجکاوها: همین ساز و کار برای <Ltr>Service</Ltr> از نوع{' '}
-        <Ltr>NodePort</Ltr> هم استفاده می‌شود؛ بسته به پورت نود می‌رسد و{' '}
-        <Ltr>kernel</Ltr> آن را به یکی از پادها می‌فرستد. برای دیدن قواعد واقعی
-        روی یک نود می‌توانید جدول را نگاه کنید:
-      </p>
-      <CodeBlock code={proxyInspect} language="bash" filename="bash" />
-
       <DeepDive title="اگر kube-proxy از کار بیفتد چه می‌شود؟">
         <p>
           چون <Ltr>kernel</Ltr> جدول را اجرا می‌کند، مرگ <Ltr>kube-proxy</Ltr>{' '}
