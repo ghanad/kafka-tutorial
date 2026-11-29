@@ -468,43 +468,6 @@ export function CiliumCniBasicsContent() {
           عیب‌یابی را گمراه کند.
         </li>
       </ul>
-
-      <h2>۱۱. خودسنجی</h2>
-      <p>
-        <strong>
-          ۱. وقتی پاد ساخته می‌شود، چه کسی افزونهٔ <Ltr>CNI</Ltr> را صدا می‌زند
-          و نتیجه کجا برمی‌گردد؟
-        </strong>
-      </p>
-      <p>
-        <Ltr>kubelet</Ltr> از طریق <Ltr>CRI</Ltr> به <Ltr>runtime</Ltr> می‌گوید{' '}
-        <Ltr>sandbox</Ltr> را بسازد؛ خود <Ltr>runtime</Ltr> افزونه را با{' '}
-        <Ltr>ADD</Ltr>/<Ltr>DEL</Ltr>/<Ltr>CHECK</Ltr> صدا می‌زند و{' '}
-        <Ltr>JSON</Ltr> نتیجه به <Ltr>runtime</Ltr> برمی‌گردد، نه مستقیم به{' '}
-        <Ltr>kubelet</Ltr>.
-      </p>
-      <p>
-        <strong>
-          ۲. اگر <Ltr>kube-proxy</Ltr> کرش کند، چرا ممکن است سرویس‌های موجود
-          همچنان کار کنند؟
-        </strong>
-      </p>
-      <p>
-        چون قواعد لازم قبلاً در <Ltr>kernel</Ltr> نوشته شده‌اند. تا وقتی{' '}
-        <Ltr>Service</Ltr> یا endpointها تغییر نکنند، همان قواعد اعمال می‌شوند؛
-        فقط تغییرات جدید اعمال نمی‌شوند.
-      </p>
-      <p>
-        <strong>
-          ۳. اگر <Ltr>NetworkPolicy</Ltr> بسازیم ولی <Ltr>CNI</Ltr> آن را
-          پشتیبانی نکند، چه اتفاقی می‌افتد؟
-        </strong>
-      </p>
-      <p>
-        <Ltr>Policy</Ltr> در <Ltr>API</Ltr> ثبت می‌شود، اما هیچ اثری در{' '}
-        <Ltr>datapath</Ltr> ندارد؛ ترافیک بدون محدودیت رد می‌شود. این یکی از
-        خطرناک‌ترین حالت‌هاست، چون ظاهر امنیت دارد.
-      </p>
     </>
   )
 }
