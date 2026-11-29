@@ -578,12 +578,12 @@ const kubernetesSectionsInput: CourseSectionInput[] = [
       {
         id: 'k8s-kube-proxy',
         slug: 'k8s-kube-proxy',
-        title: 'kube-proxy: حالت‌های iptables، IPVS و nftables',
+        title: 'kube-proxy، تلفن‌چیِ سرویس‌ها',
         description:
-          'چطور قواعد forwarding برای Service ساخته می‌شود و تفاوت کارایی حالت‌های مختلف.',
-        readingTime: 9,
+          'چرا Service لازم است، ClusterIP چطور کار می‌کند، مسیر یک درخواست تا پاد و تفاوت حالت‌های iptables، nftables و IPVS.',
+        readingTime: 12,
         sectionId: 'k8s-networking',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'k8s-cni-vs-kube-proxy',
