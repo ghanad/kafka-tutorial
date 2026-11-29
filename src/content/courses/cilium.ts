@@ -18,6 +18,16 @@ const ciliumSectionsInput: CourseSectionInput[] = [
         status: 'published',
       },
       {
+        id: 'cilium-kube-proxy-basics',
+        slug: 'cilium-kube-proxy-basics',
+        title: 'kube-proxy، تلفن‌چیِ سرویس‌ها',
+        description:
+          'چرا Service لازم است، ClusterIP چطور کار می‌کند، مسیر یک درخواست تا پاد و تفاوت حالت‌های iptables، nftables و IPVS.',
+        readingTime: 12,
+        sectionId: 'cilium-foundations',
+        status: 'published',
+      },
+      {
         id: 'cilium-cni-comparison',
         slug: 'cilium-cni-comparison',
         title: 'Cilium در برابر سایر CNIها',
@@ -72,16 +82,6 @@ const ciliumSectionsInput: CourseSectionInput[] = [
         description:
           'تخصیص IP به endpointها و انتخاب میان overlay و native routing با توجه به توپولوژی شبکه و کارایی.',
         readingTime: 11,
-        sectionId: 'cilium-networking',
-        status: 'published',
-      },
-      {
-        id: 'cilium-kube-proxy-basics',
-        slug: 'cilium-kube-proxy-basics',
-        title: 'kube-proxy، تلفن‌چیِ سرویس‌ها',
-        description:
-          'چرا Service لازم است، ClusterIP چطور کار می‌کند، مسیر یک درخواست تا پاد و تفاوت حالت‌های iptables، nftables و IPVS.',
-        readingTime: 12,
         sectionId: 'cilium-networking',
         status: 'published',
       },
