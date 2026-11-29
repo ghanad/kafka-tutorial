@@ -400,41 +400,6 @@ export function CiliumCniComparisonContent() {
           <Ltr>kernel</Ltr> و محدودیت‌های محیط بستگی دارد، نه به محبوبیت.
         </li>
       </ul>
-
-      <h2>۹. خودسنجی</h2>
-      <p>
-        <strong>
-          ۱. تفاوت اصلی مسیر <Ltr>kube-proxy</Ltr> و <Ltr>Cilium</Ltr> کجاست؟
-        </strong>
-      </p>
-      <p>
-        در <Ltr>kube-proxy</Ltr>، قواعد در <Ltr>kernel</Ltr> (<Ltr>netfilter</Ltr>{' '}
-        یا <Ltr>IPVS</Ltr>) اعمال می‌شوند و بسته از زنجیره‌ها یا جدول عبور می‌کند؛
-        در <Ltr>Cilium</Ltr>، برنامهٔ <Ltr>eBPF</Ltr> در نقطهٔ عبور بسته با{' '}
-        <Ltr>lookup</Ltr> در <Ltr>map</Ltr> تصمیم می‌گیرد.
-      </p>
-      <p>
-        <strong>
-          ۲. چرا تغییر <Ltr>CNI</Ltr> روی کلاستر زنده سخت است؟
-        </strong>
-      </p>
-      <p>
-        چون شبکهٔ پادها در میانهٔ کار عوض می‌شود و به برنامهٔ مهاجرت، پنجرهٔ
-        نگهداری یا بازسازی کلاستر نیاز دارد؛ یک <Ltr>rolling restart</Ltr> ساده
-        کافی نیست.
-      </p>
-      <p>
-        <strong>
-          ۳. در چه شرایطی <Ltr>Calico</Ltr> یا <Ltr>Flannel</Ltr> انتخاب
-          منطقی‌تری از <Ltr>Cilium</Ltr> است؟
-        </strong>
-      </p>
-      <p>
-        اگر تیم با <Ltr>iptables</Ltr> و <Ltr>BGP</Ltr> راحت است و سیاست{' '}
-        <Ltr>L3/L4</Ltr> کافی است، <Ltr>Calico</Ltr> کم‌ریسک‌تر است. اگر فقط
-        اتصال سادهٔ پادها لازم است و امنیت شبکه اولویت نیست، <Ltr>Flannel</Ltr>{' '}
-        ساده‌ترین گزینه است.
-      </p>
     </>
   )
 }
