@@ -3,18 +3,6 @@ import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
 
-const serviceYaml = `apiVersion: v1
-kind: Service
-metadata:
-  name: shop-db
-  namespace: shop
-spec:
-  selector:
-    app: shop-db
-  ports:
-    - port: 5432
-      targetPort: 5432`
-
 const endpointsOutput = `$ kubectl get endpointslices -n shop -l kubernetes.io/service-name=shop-db
 NAME            ADDRESSTYPE   PORTS   ENDPOINTS
 shop-db-2x9kq   IPv4          5432    10.244.1.7,10.244.2.3,10.244.2.9`
@@ -59,7 +47,6 @@ export function CiliumKubeProxyBasicsContent() {
         باشد. تمثیل آن شمارهٔ مرکزی یک شرکت است. مشتری فقط همین یک شماره را
         می‌داند؛ اینکه امروز کدام کارمند پشت خط است، به او مربوط نیست.
       </p>
-      <CodeBlock code={serviceYaml} language="yaml" filename="shop-db-service.yaml" />
       <p>
         نکتهٔ مهم این است که این آدرس هیچ‌جا واقعاً وجود ندارد. هیچ پاد یا کارت
         شبکه‌ای آن را ندارد. مثل شمارهٔ مرکزی است که هیچ گوشی‌ای مال آن نیست،
