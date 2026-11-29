@@ -5,15 +5,15 @@ const kafkaSectionsInput: CourseSectionInput[] = [
     id: 'introduction',
     title: 'مقدمه و مفاهیم پایه',
     description:
-      'چرا به Kafka نیاز داریم، چه تفاوتی با صف‌ها و Orchestratorها دارد و مفاهیم بنیادی مانند Event، Topic، Partition و Offset چگونه کنار هم قرار می‌گیرند.',
+      'Kafka چیست، چه مشکلی را حل می‌کند و مفاهیم بنیادی مانند Topic، Partition و Offset چگونه کنار هم قرار می‌گیرند.',
     lessons: [
       {
         id: 'what-is-kafka',
         slug: 'what-is-kafka',
         title: 'Kafka چیست و چه مشکلی را حل می‌کند؟',
         description:
-          'چرا به Kafka نیاز داریم، چه تفاوتی با صف‌ها و Orchestratorها دارد و چگونه با داستان کلاس و دفترچه جادویی می‌توان آن را ساده فهمید.',
-        readingTime: 9,
+          'کافکا را با داستان کلاس، تشبیه دفترچه جادویی، توضیح تعاملی گام‌به‌گام و شکل‌های متحرک مثل یک کودک ۸ ساله درک کنید.',
+        readingTime: 7,
         sectionId: 'introduction',
         status: 'published',
       },
@@ -34,6 +34,16 @@ const kafkaSectionsInput: CourseSectionInput[] = [
         description:
           'کالبدشکافی پیام، نحوه توزیع کلیدها در پارتیشن‌ها و نقش حیاتی آفست‌ها به همراه توضیح تعاملی گام‌به‌گام.',
         readingTime: 7,
+        sectionId: 'introduction',
+        status: 'published',
+      },
+      {
+        id: 'docker-kraft-setup',
+        slug: 'docker-kraft-setup',
+        title: 'نصب سریع با Docker Compose و KRaft',
+        description:
+          'راه‌اندازی خوشه‌کافکا در حالت مدرن KRaft بدون نیاز به ZooKeeper به همراه شبیه‌ساز گام‌به‌گام ترمینال.',
+        readingTime: 8,
         sectionId: 'introduction',
         status: 'published',
       },
@@ -295,18 +305,8 @@ const kafkaSectionsInput: CourseSectionInput[] = [
     id: 'practice',
     title: 'Kafka در عمل',
     description:
-      'راه‌اندازی خوشه تک‌نود و سه‌گانه KRaft با Docker Compose، ابزارهای CLI و مدیریت Topicها در محیط واقعی.',
+      'ابزارهای CLI، اجرای یک خوشه سه‌گانه KRaft با Docker Compose و مدیریت Topicها در محیط واقعی.',
     lessons: [
-      {
-        id: 'docker-kraft-setup',
-        slug: 'docker-kraft-setup',
-        title: 'نصب سریع با Docker Compose و KRaft',
-        description:
-          'راه‌اندازی خوشه‌کافکا در حالت مدرن KRaft بدون نیاز به ZooKeeper به همراه شبیه‌ساز گام‌به‌گام ترمینال.',
-        readingTime: 8,
-        sectionId: 'practice',
-        status: 'published',
-      },
       {
         id: 'cli-tools',
         slug: 'cli-tools',
