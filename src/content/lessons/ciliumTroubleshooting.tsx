@@ -153,6 +153,13 @@ export function CiliumTroubleshootingContent() {
             </td>
           </tr>
           <tr>
+            <td>سیاستی که قبلاً کار می‌کرد حالا رد می‌کند</td>
+            <td>label تغییر کرده و identity عوض شده است</td>
+            <td>
+              <Ltr>cilium identity list</Ltr> و <Ltr>cilium endpoint list</Ltr>
+            </td>
+          </tr>
+          <tr>
             <td>دانلود بزرگ قطع می‌شود</td>
             <td>MTU در overlay یا رمزنگاری</td>
             <td>بررسی MTU و بسته‌های بزرگ</td>
@@ -233,6 +240,11 @@ export function CiliumTroubleshootingContent() {
       <Callout variant="danger" title="نادیده گرفتن لاگ‌های Agent">
         بسیاری از مشکلات در لاگ Agent نشانه دارند: خطای بارگذاری برنامه، خطای
         verifier یا مشکل map. قبل از حدس زدن، لاگ را بخوانید.
+      </Callout>
+      <Callout variant="warning" title="تغییر label و identity">
+        <Ltr>identity</Ltr> از labelها ساخته می‌شود؛ تغییر label یعنی identity
+        جدید. اگر بعد از تغییر label سیاستی از کار افتاد، اول label و identity
+        فعلی Pod را بررسی کنید، نه فقط IP.
       </Callout>
 
       <h2>جمع‌بندی</h2>

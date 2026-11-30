@@ -131,14 +131,23 @@ export function CiliumArchitectureContent() {
           استخر IPAM به آن IP می‌دهد.
         </li>
         <li>
-          <strong>تعیین identity:</strong> از labelها یک identity می‌سازد. تصمیم
-          امنیتی بر اساس identity است، نه IP؛ چون IPها با ری‌استارت عوض می‌شوند.
+          <strong>تعیین identity:</strong> از مجموعهٔ labelهای امنیتی یک شناسهٔ
+          عددی می‌سازد؛ Podهایی که دقیقاً همان labelها را دارند یک identity
+          مشترک می‌گیرند. تصمیم امنیتی بر اساس identity است، نه IP؛ چون IPها با
+          ری‌استارت عوض می‌شوند.
         </li>
         <li>
           <strong>برنامه‌ریزی datapath:</strong> برنامه‌های eBPF را بارگذاری
           می‌کند و mapها را با endpointها و قواعد سیاست پر می‌کند.
         </li>
       </ul>
+      <Callout variant="info" title="identity دقیقاً چیست؟">
+        <Ltr>identity</Ltr> یک شناسهٔ عددی است که Cilium به مجموعهٔ labelهای
+        مرتبط با امنیت یک Pod اختصاص می‌دهد. همهٔ Podهایی که labelهای یکسان
+        دارند همان identity را به اشتراک می‌گذارند و با تغییر label، identity هم
+        عوض می‌شود. به همین دلیل هنگام عیب‌یابی، هم label فعلی Pod را ببینید و
+        هم <Ltr>identity</Ltr> ثبت‌شده برای آن را.
+      </Callout>
       <p>
         به همین دلیل است که Agent باید روی <em>هر</em> نود باشد. هر نود datapath
         مستقل خودش را دارد و باید قواعد مربوط به Podهای همان نود را بداند. اگر
@@ -210,9 +219,11 @@ export function CiliumArchitectureContent() {
         <DeepDiveSection title="endpoint و identity چه تفاوتی دارند؟">
           <p>
             endpoint نمایندهٔ یک Pod در datapath است و به یک آدرس شبکه گره خورده.
-            identity برچسب پایدار امنیتی است که از labelها می‌آید. یک سیاست
-            می‌تواند به identity اشاره کند، پس با عوض شدن IP یا ساخته شدن Pod جدید
-            با همان labelها، سیاست همچنان درست کار می‌کند.
+            identity یک شناسهٔ عددی و پایدار امنیتی است که از مجموعهٔ labelها
+            ساخته می‌شود. همهٔ Podهایی که labelهای یکسان دارند یک identity مشترک
+            می‌گیرند؛ پس با عوض شدن IP یا ساخته شدن Pod جدید با همان labelها،
+            سیاست همچنان درست کار می‌کند. اما اگر label عوض شود، identity هم عوض
+            می‌شود و سیاستی که به identity قبلی اشاره داشت دیگر آن Pod را نمی‌گیرد.
           </p>
         </DeepDiveSection>
       </DeepDive>

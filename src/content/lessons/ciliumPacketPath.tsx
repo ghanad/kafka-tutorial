@@ -96,11 +96,22 @@ export function CiliumPacketPathContent() {
       <h2>۴. identity، نه IP</h2>
       <p>
         در هر دو نقطه، تصمیم امنیتی بر اساس <Ltr>identity</Ltr> گرفته می‌شود.
-        identity از labelهای Pod ساخته می‌شود و در map نگه داشته می‌شود. چرا این
-        مهم است؟ چون IP یک Pod با ری‌استارت عوض می‌شود، اما labelهای آن معمولاً
-        ثابت می‌مانند. سیاستی که به identity اشاره می‌کند، بعد از بازسازی Pod هم
-        درست کار می‌کند.
+        <Ltr>identity</Ltr> یک شناسهٔ عددی است که Cilium به مجموعهٔ labelهای
+        مرتبط با امنیت یک Pod اختصاص می‌دهد؛ همهٔ Podهایی که دقیقاً همان labelها
+        را دارند یک identity مشترک می‌گیرند. این شناسه در map نگه داشته می‌شود و
+        سیاست به‌جای IP به آن اشاره می‌کند. چرا این مهم است؟ چون IP یک Pod با
+        ری‌استارت عوض می‌شود، اما labelها معمولاً ثابت می‌مانند؛ سیاستی که به
+        identity اشاره می‌کند بعد از بازسازی Pod با همان labelها هم درست کار
+        می‌کند.
       </p>
+      <Callout variant="warning" title="تغییر label یعنی تغییر identity">
+        اگر label یک Pod را عوض کنید، Cilium برای آن identity جدیدی می‌سازد. از
+        آن لحظه سیاست‌هایی که به identity قبلی اشاره داشتند دیگر آن Pod را
+        نمی‌گیرند. هنگام عیب‌یابی، label فعلی را با{' '}
+        <Ltr>kubectl get pod --show-labels</Ltr> و identity ثبت‌شده را با{' '}
+        <Ltr>cilium identity list</Ltr> و <Ltr>cilium endpoint list</Ltr> بررسی
+        کنید.
+      </Callout>
       <Callout variant="info" title="دو map کلیدی">
         <Ltr>endpoint map</Ltr> می‌گوید هر IP به کدام endpoint و identity تعلق
         دارد. <Ltr>policy map</Ltr> می‌گوید کدام identity اجازهٔ رسیدن به کدام

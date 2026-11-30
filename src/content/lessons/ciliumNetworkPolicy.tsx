@@ -211,6 +211,13 @@ export function CiliumNetworkPolicyContent() {
         IP Pod عوض می‌شود. سیاستی که به IP تکیه کند بعد از ری‌استارت می‌شکند.
         همیشه از label و identity استفاده کنید.
       </Callout>
+      <Callout variant="warning" title="تغییر label، تغییر identity">
+        <Ltr>identity</Ltr> از مجموعهٔ labelها ساخته می‌شود؛ اگر label یک Pod را
+        عوض کنید، identity آن هم عوض می‌شود و سیاستی که به identity قبلی اشاره
+        داشت دیگر آن Pod را نمی‌گیرد. بعد از هر تغییر label، با{' '}
+        <Ltr>cilium endpoint list</Ltr> و <Ltr>cilium identity list</Ltr> تأیید
+        کنید سیاست هنوز درست اعمال می‌شود.
+      </Callout>
 
       <h2>جمع‌بندی</h2>
       <ul className="rounded-xl bg-slate-100 p-4 font-bold text-slate-800 dark:bg-slate-800/80 dark:text-slate-200">
