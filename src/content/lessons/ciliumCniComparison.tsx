@@ -1,6 +1,6 @@
 import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
-import { DiagramPlaceholder } from '../../components/ui/DiagramPlaceholder'
 import { Ltr } from '../../components/ui/Ltr'
+import { IptablesVsEbpfDiagram } from '../../components/diagrams/IptablesVsEbpfDiagram'
 import { KubeProxyVsCiliumExplainer } from '../../components/simulators/KubeProxyVsCiliumExplainer'
 
 export function CiliumCniComparisonContent() {
@@ -85,23 +85,7 @@ export function CiliumCniComparisonContent() {
         </DeepDiveSection>
       </DeepDive>
 
-      <DiagramPlaceholder
-        title="iptables در برابر eBPF"
-        description={
-          <>
-            نشان دهد در <Ltr>iptables</Ltr> زنجیرهٔ قواعد با تعداد{' '}
-            <Ltr>Service</Ltr>ها بلندتر می‌شود و هر بسته باید آن را طی کند؛ در{' '}
-            <Ltr>eBPF</Ltr> یک برنامه در نقطهٔ عبور بسته با lookup در map تصمیم
-            می‌گیرد.
-          </>
-        }
-        elements={
-          <>
-            زنجیرهٔ قواعد <Ltr>iptables</Ltr>، بسته‌های ورودی، فلش پیمایش زنجیره،
-            برنامهٔ <Ltr>eBPF</Ltr>، map، فلش lookup و فلش خروجی.
-          </>
-        }
-      />
+      <IptablesVsEbpfDiagram />
 
       <h2>۲. جایگزینی kube-proxy توسط Cilium</h2>
       <p>
