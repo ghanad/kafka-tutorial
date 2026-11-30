@@ -8,6 +8,7 @@ import {
   Bookmark,
   Check,
   Clock,
+  Copy,
   FileText,
   Home,
   ChevronDown,
@@ -20,6 +21,8 @@ import type { Course, CourseSection, LessonMeta } from '../../content/courses'
 import type { LessonContent } from '../../content/lessons/types'
 import { useAppStore } from '../../store/useAppStore'
 import { cn } from '../../utils/cn'
+import { copyTextToClipboard } from '../../utils/clipboard'
+import { extractLessonText } from '../../utils/lessonText'
 import { toPersianDigits } from '../../utils/persianDigits'
 import { Button } from '../ui/Button'
 import { Callout } from '../ui/Callout'
@@ -83,6 +86,8 @@ export function LessonLayout({
   const [toc, setToc] = useState<TocItem[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [contentReady, setContentReady] = useState(0)
+  const [lessonCopied, setLessonCopied] = useState(false)
+  const copyTimer = useRef<number | undefined>(undefined)
   const notifyContentReady = useCallback(() => setContentReady((value) => value + 1), [])
 
   const completedLessons = useAppStore((state) => state.completedLessons)
@@ -103,6 +108,30 @@ export function LessonLayout({
   const sectionIndex = section
     ? course.sections.findIndex((item) => item.id === section.id)
     : -1
+
+  useEffect(() => {
+    return () => {
+      if (copyTimer.current !== undefined) window.clearTimeout(copyTimer.current)
+    }
+  }, [])
+
+  async function copyLessonText() {
+    const root = contentRef.current
+    if (!root || contentReady === 0) return
+
+    const body = extractLessonText(root)
+    if (!body) return
+    const text = `${lesson.title}\n\n${body}`
+
+    try {
+      await copyTextToClipboard(text)
+      setLessonCopied(true)
+      if (copyTimer.current !== undefined) window.clearTimeout(copyTimer.current)
+      copyTimer.current = window.setTimeout(() => setLessonCopied(false), 2000)
+    } catch {
+      setLessonCopied(false)
+    }
+  }
 
   function scrollToNotes() {
     const el = document.getElementById('lesson-notes')
@@ -330,6 +359,26 @@ export function LessonLayout({
                     />
                   )}
                 </Button>
+
+                {Content && (
+                  <Button
+                    size="sm"
+                    variant={lessonCopied ? 'secondary' : 'outline'}
+                    onClick={copyLessonText}
+                    title={lessonCopied ? 'متن درس کپی شد' : 'کپی کردن متن درس'}
+                    aria-label={lessonCopied ? 'متن درس کپی شد' : 'کپی کردن متن درس'}
+                    className="h-9 w-9 p-0"
+                  >
+                    {lessonCopied ? (
+                      <Check
+                        className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Copy className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </Button>
+                )}
 
                 <Button
                   size="sm"

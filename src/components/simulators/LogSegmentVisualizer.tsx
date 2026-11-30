@@ -187,7 +187,10 @@ export function LogSegmentVisualizer() {
   }
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900">
+    <div
+      data-lesson-figure
+      className="my-8 overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900"
+    >
       <div className="flex flex-col gap-2 border-b border-slate-200 pb-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">

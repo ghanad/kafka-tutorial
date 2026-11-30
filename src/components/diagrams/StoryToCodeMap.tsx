@@ -56,7 +56,10 @@ const MAPPINGS: MappingItem[] = [
 
 export function StoryToCodeMap() {
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-primary-50/20 p-5 shadow-soft dark:border-slate-800 dark:from-slate-900/90 dark:via-slate-950 dark:to-primary-950/20">
+    <div
+      data-lesson-figure
+      className="my-8 overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-primary-50/20 p-5 shadow-soft dark:border-slate-800 dark:from-slate-900/90 dark:via-slate-950 dark:to-primary-950/20"
+    >
       <div className="flex items-center gap-2.5">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-100 text-primary-600 dark:bg-primary-950 dark:text-primary-300">
           <Sparkles className="h-5 w-5" />
