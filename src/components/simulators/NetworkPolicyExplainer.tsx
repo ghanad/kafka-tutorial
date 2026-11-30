@@ -25,7 +25,7 @@ const NODES: Record<string, BoxDef> = {
   podWeb: { x: 30, y: 300, w: 160, h: 50, title: 'Pod web', sub: 'app=web' },
   podOther: { x: 30, y: 200, w: 160, h: 50, title: 'Pod other', sub: 'app=other' },
   podShop: { x: 470, y: 300, w: 160, h: 50, title: 'Pod shop-api', sub: 'app=shop-api' },
-  envoy: { x: 470, y: 200, w: 160, h: 50, title: 'Envoy', sub: 'L7 · GET /api' },
+  envoy: { x: 470, y: 200, w: 160, h: 50, title: 'Envoy', sub: 'L7 · GET /api/.*' },
 }
 
 const EDGES: Record<string, string> = {
@@ -126,7 +126,7 @@ const STEPS: Step[] = [
     caption: (
       <>
         اگر سیاست یک قاعدهٔ L7 داشته باشد (مثلاً فقط{' '}
-        <Ltr className="font-mono">GET /api</Ltr>)، eBPF بسته را به{' '}
+        <Ltr className="font-mono">GET /api/.*</Ltr>)، eBPF بسته را به{' '}
         <Ltr>Envoy</Ltr> روی همان نود هدایت می‌کند تا درخواست HTTP بررسی شود.
         برای سیاست L3/L4، Envoy در مسیر نیست.
       </>
@@ -238,7 +238,7 @@ export function NetworkPolicyExplainer() {
         </span>
         <span>
           l7:{' '}
-          <span className="font-bold text-slate-700 dark:text-slate-200">GET /api</span>
+          <span className="font-bold text-slate-700 dark:text-slate-200">GET /api/.*</span>
         </span>
       </div>
 
