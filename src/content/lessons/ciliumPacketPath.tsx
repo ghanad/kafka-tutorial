@@ -15,7 +15,8 @@ cilium bpf endpoint list
 cilium bpf policy get 1234`
 
 const traceCommands = `# مسیر بسته بین دو Pod را با Hubble ببینید
-hubble observe --from-pod shop/web --to-pod shop/shop-api
+# نام Podها پسوند hash دارند؛ با label انتخاب کنید یا از پیشوند نام استفاده کنید
+hubble observe --from-label app=web --to-label app=shop-api
 
 # فقط جریان‌های ردشده
 hubble observe --verdict DENIED
@@ -48,13 +49,23 @@ export function CiliumPacketPathContent() {
         را می‌گیرند. به همین دلیل یک بسته ممکن است دو بار بررسی سیاست شود: یک‌بار
         در خروج مبدأ و یک‌بار در ورود مقصد.
       </p>
+      <p>
+        در Cilium هر Pod در شبکه با یک <Ltr>endpoint</Ltr> نمایش داده می‌شود:
+        ترکیبی از IP آن، جفت <Ltr>veth</Ltr> و identity امنیتی‌اش. هر جا در این
+        درس از «endpoint» حرف می‌زنیم، منظور همین نمایش شبکه‌ای Pod است (تعریف
+        دقیق identity را در بخش ۴ می‌بینیم).
+      </p>
 
       <h2>۲. veth و hookهای tc</h2>
       <p>
         هر Pod یک جفت <Ltr>veth</Ltr> دارد: یک سر داخل namespace خود Pod و یک سر
-        روی نود. Cilium برنامه‌های eBPF را روی همین vethها و در hookهای{' '}
-        <Ltr>tc</Ltr> وصل می‌کند. یعنی بسته دقیقاً در همان نقطه‌ای بررسی می‌شود که
-        از Pod خارج یا وارد می‌شود.
+        روی نود. Cilium برنامه‌های eBPF را روی <strong>سرِ نودیِ</strong> همین
+        vethها و در hookهای <Ltr>tc</Ltr> وصل می‌کند، نه سرِ داخل Pod. یعنی بسته
+        دقیقاً در همان نقطه‌ای بررسی می‌شود که از Pod خارج یا وارد می‌شود.
+      </p>
+      <p>
+        در این جدول و در توضیح تعاملی بخش بعد از identity حرف می‌زنیم؛ تعریف دقیق
+        آن در بخش ۴ می‌آید.
       </p>
       <table>
         <thead>
@@ -82,6 +93,10 @@ export function CiliumPacketPathContent() {
           </tr>
         </tbody>
       </table>
+      <p className="text-sm text-slate-500 dark:text-slate-400">
+        پاورقی: در نسخه‌های جدید Cilium ممکن است به‌جای veth از{' '}
+        <Ltr>netkit</Ltr> استفاده شود؛ ساختار تصمیم‌گیری همان است.
+      </p>
 
       <h2>۳. مسیر گام‌به‌گام یک بسته</h2>
       <p>
@@ -92,6 +107,13 @@ export function CiliumPacketPathContent() {
       </p>
 
       <PacketPathExplainer />
+      <Callout variant="info" title="در عمل، مقصد معمولاً یک Service است">
+        در این مثال Pod web مستقیم به IP خود Pod shop-api وصل شد. در عمل معمولاً
+        به ClusterIP سرویس shop-api وصل می‌شود. Cilium در حالت kube-proxy
+        replacement این ترجمه را معمولاً در سطح socket و پیش از خروج بسته انجام
+        می‌دهد، پس بستهٔ خروجی از همان ابتدا مقصد واقعی را دارد. جزئیات این
+        سازوکار در درس «جایگزینی kube-proxy» می‌آید.
+      </Callout>
 
       <h2>۴. identity، نه IP</h2>
       <p>
@@ -137,7 +159,8 @@ export function CiliumPacketPathContent() {
       </ul>
       <p>
         این انتخاب در درس بعد با جزئیات بررسی می‌شود. برای این درس کافی است بدانید
-        که سیاست امنیتی در هر دو حالت یکی است و فقط شکل رساندن بسته تفاوت دارد.
+        که نتیجهٔ سیاست امنیتی در هر دو حالت یکی است، اما سازوکار رساندن identity
+        به نود مقصد فرق دارد (جزئیات در بخش عمیق پایین‌تر).
       </p>
 
       <h2>۶. connection tracking</h2>
@@ -150,8 +173,10 @@ export function CiliumPacketPathContent() {
       </p>
       <Callout variant="warning" title="conntrack و تغییر سیاست">
         اگر سیاست را تغییر دهید، اتصال‌های موجود ممکن است تا مدتی با وضعیت قبلی
-        ادامه پیدا کنند. برای اعمال فوری، گاهی باید اتصال را قطع کرد یا منتظر
-        انقضای رکورد ماند.
+        ادامه پیدا کنند. رفتار دقیق به نسخهٔ Cilium بستگی دارد؛ در بعضی شرایط
+        رکوردهای conntrackِ دیگر مجاز پاک می‌شوند. برای اعمال فوری، گاهی باید
+        اتصال را قطع کرد یا منتظر انقضای رکورد ماند. پیش از تکیه بر یک رفتار
+        خاص، آن را با مستندات نسخهٔ خودتان تطبیق دهید.
       </Callout>
 
       <h2>۷. لایهٔ ۷ کجا وارد می‌شود؟</h2>
@@ -162,6 +187,11 @@ export function CiliumPacketPathContent() {
         بعد از بررسی به مقصد می‌رود. برای سیاست‌های L3/L4، Envoy اصلاً در مسیر
         نیست.
       </p>
+      <Callout variant="info" title="Envoy تنها پروکسی L7 نیست">
+        برای سیاست‌های مبتنی بر دامنه (<Ltr>toFQDNs</Ltr>)، یک پروکسی DNS جداگانه
+        داخل خود agent کار می‌کند، نه Envoy. همچنین در نسخه‌های جدید Cilium، Envoy
+        معمولاً به‌صورت DaemonSet جداگانه (<Ltr>cilium-envoy</Ltr>) اجرا می‌شود.
+      </Callout>
 
       <h2>۸. دیدن مسیر در عمل</h2>
       <p>
@@ -178,6 +208,16 @@ export function CiliumPacketPathContent() {
             متفاوت‌اند: ممکن است Pod مبدأ اجازهٔ خروج داشته باشد اما Pod مقصد
             اجازهٔ ورود از آن مبدأ را نداشته باشد. در این حالت بسته در نود مقصد
             drop می‌شود.
+          </p>
+        </DeepDiveSection>
+        <DeepDiveSection title="identity در بسته چطور به نود مقصد می‌رسد؟">
+          <p>
+            در حالت <Ltr>overlay</Ltr>، identity مبدأ داخل هدر تونل (در{' '}
+            <Ltr>VNI</Ltr>) حمل می‌شود؛ پس نود مقصد لازم نیست خودش آن را حدس
+            بزند. در <Ltr>native routing</Ltr> چنین فیلدی در بسته نیست و نود مقصد
+            identity مبدأ را از روی IP مبدأ و با lookup در <Ltr>ipcache</Ltr>{' '}
+            پیدا می‌کند. به همین دلیل نتیجهٔ سیاست در هر دو حالت یکی است، اما
+            سازوکار رساندن identity فرق دارد.
           </p>
         </DeepDiveSection>
         <DeepDiveSection title="بسته کجا گم می‌شود؟">
@@ -201,8 +241,12 @@ export function CiliumPacketPathContent() {
 
       <h2>اشتباه‌های رایج</h2>
       <Callout variant="danger" title="فرض اینکه فقط سیاست ورود مهم است">
-        سیاست خروج هم وجود دارد. اگر Pod مبدأ اجازهٔ خروج نداشته باشد، بسته حتی به
-        شبکه نمی‌رسد. هنگام عیب‌یابی هر دو جهت را بررسی کنید.
+        سیاست خروج هم وجود دارد. اما دقت کنید هر جهت فقط وقتی{' '}
+        <Ltr>default-deny</Ltr> می‌شود که حداقل یک سیاست همان جهت، Pod را انتخاب
+        کرده باشد. اگر هیچ سیاست خروجی، Pod مبدأ را انتخاب نکرده باشد، خروج آن
+        به‌طور پیش‌فرض مجاز است. پس «نداشتن اجازهٔ خروج» یعنی سیاستی وجود دارد که
+        اجازه نمی‌دهد، نه صرفاً نبود سیاست. هنگام عیب‌یابی هر دو جهت و وضعیت
+        default-deny هر جهت را جدا بررسی کنید.
       </Callout>
       <Callout variant="warning" title="انتظار عبور همه‌چیز از Envoy">
         برای L3/L4 خبری از Envoy نیست. اگر فقط لاگ‌های Envoy را ببینید، بخش بزرگی
@@ -210,19 +254,38 @@ export function CiliumPacketPathContent() {
         کنید.
       </Callout>
       <Callout variant="danger" title="تکیه بر IP در عیب‌یابی">
-        IP Podها با ری‌استارت عوض می‌شود. اگر به‌جای identity روی IP تمرکز کنید،
-        ممکن است سیاستی که درست کار می‌کند را خراب ببینید. همیشه identity و label
-        را بررسی کنید.
+        IP برای پیدا کردن endpoint لازم است، اما نقطهٔ شروع عیب‌یابی identity است.
+        از identity شروع کنید و IP را فقط برای نگاشت به endpoint و identity (از
+        طریق <Ltr>ipcache</Ltr>) به‌کار ببرید. تمرکز صرف روی IP ممکن است شما را
+        از منبع واقعی مشکل دور کند.
       </Callout>
 
       <h2>جمع‌بندی</h2>
       <ul className="rounded-xl bg-slate-100 p-4 font-bold text-slate-800 dark:bg-slate-800/80 dark:text-slate-200">
         <li>datapath مجموعه نقاط تصمیم‌گیری بسته در مسیر حرکت آن است.</li>
-        <li>هر Pod یک veth دارد و برنامه‌های tc روی همان نقطه اجرا می‌شوند.</li>
+        <li>
+          هر Pod یک veth دارد و برنامه‌های tc روی سرِ نودیِ همان veth اجرا
+          می‌شوند.
+        </li>
         <li>سیاست هم در خروج مبدأ و هم در ورود مقصد بررسی می‌شود.</li>
         <li>تصمیم‌ها بر اساس identity گرفته می‌شوند، نه IP.</li>
         <li>Envoy فقط برای سیاست L7 وارد مسیر می‌شود.</li>
       </ul>
+      <p className="mt-4">برای عیب‌یابی، این مسیر سه‌مرحله‌ای را به یاد بسپارید:</p>
+      <ol>
+        <li>
+          با <Ltr>hubble observe</Ltr> ببینید بسته کجا و با چه verdictی رد شده
+          است.
+        </li>
+        <li>
+          دلیل drop را بخوانید؛ مثلاً <Ltr>Policy denied</Ltr> نشان می‌دهد یک
+          سیاست جلوی بسته را گرفته است.
+        </li>
+        <li>
+          با <Ltr>cilium endpoint get</Ltr> و <Ltr>cilium bpf policy get</Ltr>{' '}
+          بررسی کنید کدام identity و کدام قاعده در کار است.
+        </li>
+      </ol>
       <p>
         حالا که مسیر بسته را می‌شناسیم، در درس بعد به دو انتخاب بنیادی می‌پردازیم:
         Podها چطور IP می‌گیرند و بسته بین نودها با native routing یا overlay
