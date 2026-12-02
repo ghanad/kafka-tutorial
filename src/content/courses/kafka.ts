@@ -32,8 +32,8 @@ const kafkaSectionsInput: CourseSectionInput[] = [
         slug: 'key-terms',
         title: 'مفاهیم کلیدی: Event، Topic، Partition و Offset',
         description:
-          'کالبدشکافی پیام، نحوه توزیع کلیدها در پارتیشن‌ها و نقش حیاتی آفست‌ها به همراه توضیح تعاملی گام‌به‌گام.',
-        readingTime: 7,
+          'تفاوت Event و Record، کالبدشکافی پیام، نحوه توزیع کلیدها در پارتیشن‌ها و نقش حیاتی آفست‌ها به همراه توضیح تعاملی گام‌به‌گام.',
+        readingTime: 12,
         sectionId: 'introduction',
         status: 'published',
       },

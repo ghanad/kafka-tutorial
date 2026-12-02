@@ -13,10 +13,10 @@ interface RouteRecord {
 }
 
 const RECORDS: RouteRecord[] = [
-  { key: 'customer-101', value: 'سفارش ۱۲', partition: 0, offset: 0, hash: 9 },
-  { key: 'customer-102', value: 'سفارش ۱۵', partition: 1, offset: 0, hash: 7 },
-  { key: 'customer-101', value: 'پرداخت ۱۲', partition: 0, offset: 1, hash: 9 },
-  { key: 'customer-550', value: 'ورود به حساب', partition: 2, offset: 0, hash: 8 },
+  { key: 'customer-1042', value: 'سفارش ۱۲', partition: 0, offset: 0, hash: 9 },
+  { key: 'customer-1001', value: 'سفارش ۱۵', partition: 1, offset: 0, hash: 7 },
+  { key: 'customer-1042', value: 'پرداخت ۱۲', partition: 0, offset: 1, hash: 9 },
+  { key: 'customer-1005', value: 'ورود به حساب', partition: 2, offset: 0, hash: 8 },
   { key: null, value: 'رویداد بدون کلید', partition: 1, offset: 1, hash: null },
 ]
 
@@ -47,27 +47,27 @@ function buildSnapshots(): Snapshot[] {
     'تاپیک orders سه پارتیشن دارد. هر پارتیشن یک لاگ مستقل است و آفست‌هایش از صفر شروع می‌شوند.',
   )
   push(
-    'رکورد با کلید customer-101 می‌رسد. hash(key) = 9 و 9 % 3 = 0، پس در partition 0 با offset 0 نوشته می‌شود.',
+    'رکورد با کلید customer-1042 می‌رسد. hash(key) = 9 و 9 % 3 = 0، پس در partition 0 با offset 0 نوشته می‌شود.',
     { visible: 1, active: 0 },
   )
   push(
-    'کلید customer-102 هش 7 می‌دهد و 7 % 3 = 1؛ رکورد در partition 1 با offset 0 می‌نشیند.',
+    'کلید customer-1001 هش 7 می‌دهد و 7 % 3 = 1؛ رکورد در partition 1 با offset 0 می‌نشیند.',
     { visible: 2, active: 1 },
   )
   push(
-    'دوباره customer-101 می‌آید. همان هش 9 و همان partition 0، این بار با offset 1. کلید یکسان یعنی ترتیب این مشتری حفظ می‌شود.',
+    'دوباره customer-1042 می‌آید. همان هش 9 و همان partition 0، این بار با offset 1. کلید یکسان یعنی ترتیب این مشتری حفظ می‌شود.',
     { visible: 3, active: 2 },
   )
   push(
-    'کلید customer-550 هش 8 می‌دهد و 8 % 3 = 2؛ رکورد در partition 2 با offset 0 نوشته می‌شود.',
+    'کلید customer-1005 هش 8 می‌دهد و 8 % 3 = 2؛ رکورد در partition 2 با offset 0 نوشته می‌شود.',
     { visible: 4, active: 3 },
   )
   push(
-    'این رکورد کلید ندارد (null). کافکا با پارتیشن‌بندی چسبنده (sticky) آن را به partition 1 می‌فرستد و بعد جابه‌جا می‌کند؛ برای پیام بدون کلید، ترتیب بین پارتیشن‌ها تضمین نمی‌شود.',
+    'این رکورد کلید ندارد (null). کافکا با پارتیشن‌بندی چسبنده (sticky) آن را به partition 1 با offset 1 می‌فرستد و بعد جابه‌جا می‌کند؛ برای پیام بدون کلید، ترتیب بین پارتیشن‌ها تضمین نمی‌شود.',
     { visible: 5, active: 4 },
   )
   push(
-    'اگر تعداد پارتیشن‌ها را به 4 برسانیم، همان کلید customer-101 با هش 9 به 9 % 4 = 1 می‌رود. یعنی کلید ثابت، پارتیشن عوض می‌کند و ترتیبش می‌شکند؛ پس تعداد پارتیشن را از ابتدا درست انتخاب کنید.',
+    'اگر تعداد پارتیشن‌ها را به 4 برسانیم، همان کلید customer-1042 با هش 9 به 9 % 4 = 1 می‌رود. یعنی کلید ثابت، پارتیشن عوض می‌کند و ترتیبش می‌شکند؛ پس تعداد پارتیشن را از ابتدا درست انتخاب کنید.',
     { totalPartitions: 4, caveat: true },
   )
   push(
@@ -268,7 +268,7 @@ export function PartitionRoutingExplainer() {
                 key
               </text>
               <text x={26} y={52} fontSize={12} fontWeight={700} className="fill-slate-900 font-mono dark:fill-white">
-                customer-101
+                customer-1042
               </text>
               <text x={220} y={32} fontSize={11} className="fill-slate-500 font-mono dark:fill-slate-400">
                 hash(key) = 9
