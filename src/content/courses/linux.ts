@@ -48,8 +48,8 @@ const linuxSectionsInput: CourseSectionInput[] = [
         slug: 'linux-memory-types',
         title: 'حافظه در لینوکس: انواع و لایه‌ها',
         description:
-          'تفاوت حافظهٔ مجازی و فیزیکی، نقشهٔ حافظهٔ فرایند (text، data، bss، heap، mmap، stack)، حافظهٔ anonymous و file-backed، page cache و buffers، swap، حافظهٔ هسته (slab و vmalloc)، معیارهای VSZ/RSS/PSS و ابزارهای free، vmstat و smem.',
-        readingTime: 26,
+          'مدیریت حافظه در لینوکس از دید سیستم‌عامل: حافظهٔ فیزیکی و مجازی، Page و Page Frame، ساختار حافظهٔ فرایند (Text، Data، BSS، Heap، Stack، mmap)، حافظهٔ Anonymous و File-backed، Page Cache، حافظهٔ هسته، Swap و Reclaim، ابزارهای پایش، معیارهای VSZ/RSS/PSS/USS، Overcommit و OOM، و محدودیت حافظه در cgroup و Kubernetes.',
+        readingTime: 32,
         sectionId: 'linux-memory',
         status: 'published',
       },
