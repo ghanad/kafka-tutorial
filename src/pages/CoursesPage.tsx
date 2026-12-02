@@ -232,7 +232,8 @@ export function CoursesPage() {
       </section>
 
       <p className="mt-10 text-center text-xs leading-6 text-slate-600 dark:text-slate-400">
-        <Ltr>{siteConfig.name}</Ltr> — همه داده‌ها فقط در همین مرورگر نگهداری می‌شوند.
+        <Ltr>{siteConfig.name}</Ltr> — مطالعه آزاد است؛ برای ذخیره‌ی یادداشت‌ها با
+        گوگل وارد شوید.
       </p>
     </div>
   )

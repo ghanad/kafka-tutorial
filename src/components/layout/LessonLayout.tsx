@@ -563,8 +563,8 @@ export function LessonLayout({
         </nav>
 
         <p className="mt-8 text-center text-xs leading-6 text-slate-500 dark:text-slate-500">
-          این درس بخشی از دوره <Ltr>{course.shortTitle}</Ltr> است. همه داده‌ها فقط در همین
-          مرورگر نگهداری می‌شوند.
+          این درس بخشی از دوره <Ltr>{course.shortTitle}</Ltr> است. مطالعه آزاد است؛
+          برای ذخیره‌ی یادداشت با گوگل وارد شوید.
         </p>
       </article>
     </div>

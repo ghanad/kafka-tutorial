@@ -18,8 +18,9 @@ export function Footer() {
               {siteConfig.name}
             </p>
             <p className="mt-1 max-w-md text-xs leading-6 text-slate-600 dark:text-slate-400">
-              {siteConfig.tagline}. محتوا و پیشرفت شما فقط در همین مرورگر ذخیره
-              می‌شود؛ بدون سرور و بدون نیاز به اینترنت.
+              {siteConfig.tagline}. مطالعه بدون ورود آزاد است؛ پیشرفت مهمان در
+              همین مرورگر می‌ماند و با ورود با گوگل، یادداشت‌ها و پیشرفت شما روی
+              حساب شخصی‌تان ذخیره می‌شود.
             </p>
           </div>
         </div>

@@ -367,7 +367,7 @@ export function CourseLandingPage({ course }: { course: Course }) {
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-7 text-primary-100">
                 {isContinue
-                  ? 'پیشرفت شما در همین مرورگر ذخیره شده است. درس بعدی را باز کنید و مسیر را ادامه دهید.'
+                  ? 'پیشرفت شما ذخیره شده است. درس بعدی را باز کنید و مسیر را ادامه دهید.'
                   : `با اولین درس ${course.shortTitle} شروع کنید و بعد به سراغ مفاهیم اصلی بروید.`}
               </p>
             </div>
