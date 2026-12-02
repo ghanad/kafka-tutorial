@@ -37,6 +37,24 @@ const linuxSectionsInput: CourseSectionInput[] = [
       },
     ],
   },
+  {
+    id: 'linux-memory',
+    title: 'حافظه',
+    description:
+      'مدیریت حافظه در هستهٔ لینوکس: حافظهٔ مجازی و فیزیکی، نقشهٔ حافظهٔ فرایند، page cache، swap و حافظهٔ هسته.',
+    lessons: [
+      {
+        id: 'linux-memory-types',
+        slug: 'linux-memory-types',
+        title: 'حافظه در لینوکس: انواع و لایه‌ها',
+        description:
+          'تفاوت حافظهٔ مجازی و فیزیکی، نقشهٔ حافظهٔ فرایند (text، data، bss، heap، mmap، stack)، حافظهٔ anonymous و file-backed، page cache و buffers، swap، حافظهٔ هسته (slab و vmalloc)، معیارهای VSZ/RSS/PSS و ابزارهای free، vmstat و smem.',
+        readingTime: 26,
+        sectionId: 'linux-memory',
+        status: 'published',
+      },
+    ],
+  },
 ]
 
 export const linuxCourse: Course = {

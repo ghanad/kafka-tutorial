@@ -819,6 +819,12 @@ export const lessonContents: Record<string, LessonContent> = {
       'LinuxUserKernelSpaceContent',
     ),
   },
+  'linux-memory-types': {
+    Content: lazyLesson(
+      () => import('./linuxMemoryTypes'),
+      'LinuxMemoryTypesContent',
+    ),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
