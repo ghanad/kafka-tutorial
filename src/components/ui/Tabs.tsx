@@ -48,14 +48,14 @@ export function Tabs({ items, defaultTabId, ariaLabel = 'زبانه‌ها', cla
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-2xl border border-slate-200 bg-white/80 shadow-soft dark:border-slate-800 dark:bg-slate-900/70',
+        'overflow-hidden rounded-card border border-slate-200 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900',
         className,
       )}
     >
       <div
         role="tablist"
         aria-label={ariaLabel}
-        className="flex flex-wrap gap-1 border-b border-slate-200 bg-slate-50/70 p-1.5 dark:border-slate-800 dark:bg-slate-950/40"
+        className="flex flex-wrap gap-1 border-b border-slate-200 bg-slate-50 p-1.5 dark:border-slate-800 dark:bg-slate-950/40"
       >
         {items.map((item, index) => {
           const isActive = item.id === activeItem.id
@@ -74,10 +74,10 @@ export function Tabs({ items, defaultTabId, ariaLabel = 'زبانه‌ها', cla
               onClick={() => setActiveId(item.id)}
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={cn(
-                'rounded-xl px-3.5 py-2 text-sm font-medium transition-colors',
+                'rounded-control px-3.5 py-2 text-sm font-medium transition-colors duration-150 ease-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 motion-reduce:transition-none dark:focus-visible:ring-primary-400 dark:focus-visible:ring-offset-slate-950',
                 isActive
-                  ? 'bg-white text-primary-700 shadow-sm dark:bg-slate-800 dark:text-primary-200'
-                  : 'text-slate-500 hover:bg-white/70 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100',
+                  ? 'bg-primary-600 text-white shadow-sm dark:bg-primary-500 dark:text-slate-950'
+                  : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100',
               )}
             >
               {item.label}

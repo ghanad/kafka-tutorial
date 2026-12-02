@@ -23,7 +23,7 @@ export function NotFoundPage() {
   }, [])
 
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center py-12 text-center sm:py-20">
+    <div className="mx-auto flex max-w-xl flex-col items-center rounded-hero border border-slate-200 bg-white px-6 py-12 text-center shadow-card dark:border-slate-800 dark:bg-slate-900 sm:py-16">
       <SiteLogo className="h-14 w-14" />
 
       <p className="mt-6 text-6xl font-extrabold tracking-tight text-primary-600 dark:text-primary-300">

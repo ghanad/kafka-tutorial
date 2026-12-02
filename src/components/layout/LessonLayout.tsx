@@ -233,10 +233,10 @@ export function LessonLayout({
                 onClick={() => jumpToHeading(item.id)}
                 aria-current={isActive ? 'location' : undefined}
                 className={cn(
-                  'w-full rounded-lg px-2 py-1.5 text-start text-xs leading-5 transition-colors',
+                  'w-full rounded-control border-s-2 px-2 py-1.5 text-start text-xs leading-5 transition-colors duration-150 ease-soft motion-reduce:transition-none',
                   isActive
-                    ? 'bg-primary-50 font-bold text-primary-700 dark:bg-primary-950/60 dark:text-primary-200'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100',
+                    ? 'border-s-primary-500 bg-primary-50 font-bold text-primary-700 dark:border-s-primary-400 dark:bg-primary-950/60 dark:text-primary-200'
+                    : 'border-s-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100',
                 )}
               >
                 {item.text}
@@ -314,6 +314,7 @@ export function LessonLayout({
                 size="sm"
                 variant={isCompleted ? 'secondary' : 'primary'}
                 onClick={() => toggleLessonComplete(lesson.id)}
+                className="h-10"
                 startIcon={
                   isCompleted ? (
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -332,7 +333,7 @@ export function LessonLayout({
                   onClick={() => toggleBookmark(lesson.id)}
                   title={isBookmarked ? 'حذف نشانک' : 'افزودن نشانک'}
                   aria-label={isBookmarked ? 'حذف نشانک' : 'افزودن نشانک'}
-                  className="h-9 w-9 p-0"
+                  className="h-10 w-10 p-0"
                 >
                   <Bookmark
                     className={cn(
@@ -349,7 +350,7 @@ export function LessonLayout({
                   onClick={scrollToNotes}
                   title={hasNote ? 'مشاهده یادداشت‌های این درس' : 'افزودن یادداشت برای این درس'}
                   aria-label={hasNote ? 'مشاهده یادداشت‌های این درس' : 'افزودن یادداشت برای این درس'}
-                  className="relative h-9 w-9 p-0"
+                  className="relative h-10 w-10 p-0"
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
                   {hasNote && (
@@ -367,7 +368,7 @@ export function LessonLayout({
                     onClick={copyLessonText}
                     title={lessonCopied ? 'متن درس کپی شد' : 'کپی کردن متن درس'}
                     aria-label={lessonCopied ? 'متن درس کپی شد' : 'کپی کردن متن درس'}
-                    className="h-9 w-9 p-0"
+                    className="h-10 w-10 p-0"
                   >
                     {lessonCopied ? (
                       <Check
@@ -392,7 +393,7 @@ export function LessonLayout({
                       : 'پنهان کردن فهرست مطالب برای مطالعه متمرکز'
                   }
                   aria-label={tocCollapsed ? 'نمایش فهرست مطالب درس' : 'پنهان کردن فهرست مطالب درس'}
-                  className="h-9 w-9 p-0"
+                  className="h-10 w-10 p-0"
                 >
                   <ListTree className="h-4 w-4" aria-hidden="true" />
                 </Button>
@@ -439,14 +440,14 @@ export function LessonLayout({
             <aside id="lesson-toc" className="order-first xl:order-none">
               <div className="space-y-3 xl:sticky xl:top-20">
                 <nav aria-label="فهرست مطالب درس" className="xl:hidden">
-                  <details className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white/80 shadow-soft dark:border-slate-800 dark:bg-slate-900/70">
+                  <details className="group overflow-hidden rounded-card border border-slate-200 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 focus-visible:outline-none">
                       <span className="flex items-center gap-2">
                         <ListTree className="h-4 w-4 text-primary-500" aria-hidden="true" />
                         <span className="text-sm font-extrabold text-slate-900 dark:text-white">
                           در این درس
                         </span>
-                        <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                        <span className="text-xs text-slate-500 dark:text-slate-400">
                           {toPersianDigits(toc.length)} سرفصل
                         </span>
                       </span>
@@ -463,7 +464,7 @@ export function LessonLayout({
 
                 <nav
                   aria-label="فهرست مطالب درس"
-                  className="hidden rounded-2xl border border-slate-200/80 bg-white/80 p-4 shadow-soft dark:border-slate-800 dark:bg-slate-900/70 xl:block"
+                  className="hidden rounded-card border border-slate-200 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900 xl:block"
                 >
                   <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 pb-3 dark:border-slate-800">
                     <div className="flex items-center gap-2">
@@ -502,52 +503,18 @@ export function LessonLayout({
           />
         </motion.div>
 
-        <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.3 }}
-          className="mt-8"
-        >
-          <Card>
-            <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-sm font-bold text-slate-900 dark:text-white">وضعیت این درس</p>
-                <p className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
-                  با تکمیل درس، پیشرفت شما در حافظه مرورگر ذخیره می‌شود و در صفحه
-                  «پیشرفت من» قابل مشاهده است.
-                </p>
-              </div>
-              <Button
-                variant={isCompleted ? 'outline' : 'primary'}
-                size="sm"
-                onClick={() => toggleLessonComplete(lesson.id)}
-                startIcon={
-                  isCompleted ? (
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  ) : (
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  )
-                }
-              >
-                {isCompleted ? 'علامت‌گذاری به‌عنوان ناتمام' : 'علامت‌گذاری به‌عنوان تکمیل‌شده'}
-              </Button>
-            </CardContent>
-          </Card>
-        </motion.div>
-
         <nav aria-label="درس قبلی و بعدی" className="mt-6 grid gap-3 sm:grid-cols-2">
           {previousLesson ? (
             <Link
               to={getLessonPath(course, previousLesson)}
-              className="group flex items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/70 p-4 transition-colors hover:border-primary-300 hover:bg-primary-50/40 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-primary-700 dark:hover:bg-primary-950/30"
+              className="group flex items-center gap-3 rounded-card border border-slate-200 bg-white p-4 shadow-card transition-colors duration-150 ease-soft hover:border-primary-300 hover:bg-primary-50/40 motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-700 dark:hover:bg-primary-950/30"
             >
               <ArrowRight
                 className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:-translate-x-0.5"
                 aria-hidden="true"
               />
               <span className="min-w-0">
-                <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="block text-xs text-slate-500 dark:text-slate-400">
                   درس قبلی
                 </span>
                 <span className="mt-0.5 block truncate text-sm font-bold text-slate-800 dark:text-slate-100">
@@ -556,7 +523,7 @@ export function LessonLayout({
               </span>
             </Link>
           ) : (
-            <div className="flex items-center gap-3 rounded-2xl border border-dashed border-slate-200 p-4 opacity-60 dark:border-slate-800">
+            <div className="flex items-center gap-3 rounded-card border border-dashed border-slate-200 p-4 opacity-60 dark:border-slate-800">
               <ArrowRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 درس قبلی وجود ندارد
@@ -567,10 +534,10 @@ export function LessonLayout({
           {nextLesson ? (
             <Link
               to={getLessonPath(course, nextLesson)}
-              className="group flex items-center justify-end gap-3 rounded-2xl border border-slate-200/80 bg-white/70 p-4 text-end transition-colors hover:border-primary-300 hover:bg-primary-50/40 dark:border-slate-800 dark:bg-slate-900/60 dark:hover:border-primary-700 dark:hover:bg-primary-950/30"
+              className="group flex items-center justify-end gap-3 rounded-card border border-slate-200 bg-white p-4 text-end shadow-card transition-colors duration-150 ease-soft hover:border-primary-300 hover:bg-primary-50/40 motion-reduce:transition-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-700 dark:hover:bg-primary-950/30"
             >
               <span className="min-w-0">
-                <span className="block text-[11px] text-slate-500 dark:text-slate-400">
+                <span className="block text-xs text-slate-500 dark:text-slate-400">
                   درس بعدی
                 </span>
                 <span className="mt-0.5 block truncate text-sm font-bold text-slate-800 dark:text-slate-100">
@@ -583,7 +550,7 @@ export function LessonLayout({
               />
             </Link>
           ) : (
-            <div className="flex items-center justify-end gap-3 rounded-2xl border border-dashed border-slate-200 p-4 opacity-60 dark:border-slate-800">
+            <div className="flex items-center justify-end gap-3 rounded-card border border-dashed border-slate-200 p-4 opacity-60 dark:border-slate-800">
               <span className="text-xs text-slate-500 dark:text-slate-400">
                 درس بعدی وجود ندارد
               </span>
@@ -592,7 +559,7 @@ export function LessonLayout({
           )}
         </nav>
 
-        <p className="mt-8 text-center text-[11px] leading-6 text-slate-400 dark:text-slate-500">
+        <p className="mt-8 text-center text-xs leading-6 text-slate-500 dark:text-slate-500">
           این درس بخشی از دوره <Ltr>{course.shortTitle}</Ltr> است. همه داده‌ها فقط در همین
           مرورگر نگهداری می‌شوند.
         </p>

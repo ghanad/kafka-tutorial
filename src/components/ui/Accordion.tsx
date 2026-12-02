@@ -43,7 +43,7 @@ export function Accordion({
   return (
     <div
       className={cn(
-        'divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white/80 dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900/70',
+        'divide-y divide-slate-200 overflow-hidden rounded-card border border-slate-200 bg-white shadow-card dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900',
         className,
       )}
     >
@@ -61,12 +61,12 @@ export function Accordion({
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 onClick={() => toggle(item.id)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-4 text-start text-sm font-bold text-slate-800 transition-colors hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/50 sm:px-5"
+                className="flex w-full items-center justify-between gap-3 px-4 py-4 text-start text-sm font-bold text-slate-800 transition-colors duration-150 ease-soft hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary-500 motion-reduce:transition-none dark:text-slate-100 dark:hover:bg-slate-800/50 sm:px-5"
               >
                 <span>{item.title}</span>
                 <ChevronDown
                   className={cn(
-                    'h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200',
+                    'h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 motion-reduce:transition-none',
                     isOpen && 'rotate-180',
                   )}
                   aria-hidden="true"

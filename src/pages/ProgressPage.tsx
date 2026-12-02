@@ -190,12 +190,8 @@ export function ProgressPage({ course }: { course?: Course }) {
         )}
       </nav>
 
-      <header className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/80 p-6 shadow-soft dark:border-slate-800 dark:bg-slate-900/70 sm:p-8">
-        <div
-          className="pointer-events-none absolute -end-16 -top-20 h-52 w-52 rounded-full bg-primary-500/15 blur-3xl"
-          aria-hidden="true"
-        />
-        <div className="relative">
+      <header className="rounded-hero border border-slate-200 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:p-8">
+        <div>
           <Badge variant="primary">
             <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
             پنل شخصی
@@ -269,7 +265,7 @@ export function ProgressPage({ course }: { course?: Course }) {
                 <p className="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">
                   {stat.value}
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   {stat.label}
                 </p>
               </CardContent>
@@ -278,7 +274,9 @@ export function ProgressPage({ course }: { course?: Course }) {
         })}
       </div>
 
-      <section className="mt-6" aria-labelledby="section-progress-title">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+        <div className="min-w-0 space-y-6">
+      <section aria-labelledby="section-progress-title">
         <Card>
           <CardHeader className="border-b border-slate-200/80 dark:border-slate-800">
             <CardTitle id="section-progress-title">
@@ -350,7 +348,7 @@ export function ProgressPage({ course }: { course?: Course }) {
         </Card>
       </section>
 
-      <section className="mt-6" aria-labelledby="details-title">
+      <section aria-labelledby="details-title">
         <h2 id="details-title" className="sr-only">
           جزئیات پیشرفت
         </h2>
@@ -376,7 +374,7 @@ export function ProgressPage({ course }: { course?: Course }) {
                           <span className="min-w-0 flex-1 text-sm font-bold text-slate-800 dark:text-slate-100">
                             {lesson.title}
                           </span>
-                          <span className="shrink-0 text-[11px] text-slate-400">
+                          <span className="shrink-0 text-xs text-slate-500">
                             {toPersianDigits(lesson.readingTime)} دقیقه
                           </span>
                         </Link>
@@ -440,7 +438,7 @@ export function ProgressPage({ course }: { course?: Course }) {
                                 {lesson.title}
                               </span>
                             </div>
-                            <span className="shrink-0 text-[11px] text-slate-400">
+                            <span className="shrink-0 text-xs text-slate-500">
                               {toPersianDigits(lesson.readingTime)} دقیقه
                             </span>
                           </div>
@@ -450,7 +448,7 @@ export function ProgressPage({ course }: { course?: Course }) {
                             </p>
                           )}
                           {anchors.length > 0 && (
-                            <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-6 text-amber-700 dark:text-amber-300">
+                            <p className="mt-2 flex items-start gap-1.5 text-xs leading-6 text-amber-700 dark:text-amber-300">
                               <PencilLine
                                 className="mt-1 h-3.5 w-3.5 shrink-0"
                                 aria-hidden="true"
@@ -472,8 +470,10 @@ export function ProgressPage({ course }: { course?: Course }) {
           ]}
         />
       </section>
+        </div>
 
-      <section className="mt-6" aria-labelledby="typography-settings-title">
+        <aside className="min-w-0 space-y-6">
+      <section aria-labelledby="typography-settings-title">
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800">
             <div>
@@ -490,7 +490,7 @@ export function ProgressPage({ course }: { course?: Course }) {
         </Card>
       </section>
 
-      <section className="mt-6" aria-labelledby="backup-title">
+      <section aria-labelledby="backup-title">
         <Card>
           <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800">
             <div>
@@ -573,13 +573,15 @@ export function ProgressPage({ course }: { course?: Course }) {
               </div>
             )}
 
-            <p className="mt-4 flex items-center gap-1.5 text-[11px] text-slate-400 dark:text-slate-500">
+            <p className="mt-4 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-500">
               <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
               آخرین به‌روزرسانی این گزارش: {dateFormatter.format(reportTimestamp)}
             </p>
           </CardContent>
         </Card>
       </section>
+        </aside>
+      </div>
     </div>
   )
 }

@@ -53,7 +53,7 @@ export function CodeBlock({
     <div
       dir="ltr"
       className={cn(
-        'overflow-hidden rounded-2xl border text-left shadow-soft',
+        'overflow-hidden rounded-card border text-left shadow-card',
         isDark ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-white',
         className,
       )}
@@ -65,15 +65,10 @@ export function CodeBlock({
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex shrink-0 gap-1.5" aria-hidden="true">
-            <span className="h-2.5 w-2.5 rounded-full bg-rose-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-          </span>
           <span
             className={cn(
-              'truncate font-mono text-xs',
-              isDark ? 'text-slate-400' : 'text-slate-500',
+              'truncate font-mono text-xs font-medium',
+              isDark ? 'text-slate-300' : 'text-slate-600',
             )}
           >
             {filename ?? language}
@@ -84,7 +79,7 @@ export function CodeBlock({
           onClick={handleCopy}
           aria-label={copied ? 'کد کپی شد' : 'کپی کردن کد'}
           className={cn(
-            'inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-xs transition-colors',
+            'inline-flex shrink-0 items-center gap-1.5 rounded-control px-2 py-1 text-xs transition-colors duration-150 ease-soft motion-reduce:transition-none',
             isDark
               ? 'text-slate-400 hover:bg-white/10 hover:text-white'
               : 'text-slate-500 hover:bg-slate-200 hover:text-slate-900',

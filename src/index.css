@@ -151,6 +151,14 @@ html[data-line-height='relaxed'] {
     @apply outline-none ring-2 ring-primary-500 ring-offset-2 ring-offset-slate-50 dark:ring-primary-400 dark:ring-offset-slate-950;
   }
 
+  * {
+    scrollbar-color: theme('colors.slate.300') transparent;
+  }
+
+  .dark * {
+    scrollbar-color: theme('colors.slate.700') transparent;
+  }
+
   code,
   pre,
   kbd,
@@ -169,6 +177,30 @@ html[data-line-height='relaxed'] {
 }
 
 @layer components {
+  .surface-card {
+    @apply rounded-card border border-slate-200 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900;
+  }
+
+  .surface-panel {
+    @apply rounded-panel border border-slate-200 bg-white shadow-card dark:border-slate-800 dark:bg-slate-900;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold tracking-wide text-primary-600 dark:text-primary-300;
+  }
+
+  .page-title {
+    @apply text-balance text-2xl font-extrabold leading-tight text-slate-900 dark:text-white sm:text-[2rem];
+  }
+
+  .section-title {
+    @apply text-xl font-extrabold leading-snug text-slate-900 dark:text-white sm:text-2xl;
+  }
+
+  .meta-text {
+    @apply text-xs leading-6 text-slate-600 dark:text-slate-400;
+  }
+
   .lesson-prose {
     font-size: var(--font-size-prose, 15.5px);
     line-height: var(--line-height-prose, 2.1);
@@ -177,12 +209,12 @@ html[data-line-height='relaxed'] {
 
   .lesson-prose h2 {
     font-size: var(--font-size-h2, 1.5rem);
-    @apply mt-10 scroll-mt-24 border-s-4 border-primary-500 ps-3 font-extrabold text-slate-900 dark:text-white;
+    @apply mt-12 scroll-mt-24 border-s-4 border-primary-500 ps-3 font-extrabold leading-snug text-slate-900 dark:text-white;
   }
 
   .lesson-prose h3 {
     font-size: var(--font-size-h3, 1.25rem);
-    @apply mt-8 scroll-mt-24 font-bold text-slate-900 dark:text-slate-100;
+    @apply mt-9 scroll-mt-24 font-bold leading-snug text-slate-900 dark:text-slate-100;
   }
 
   .lesson-prose p {
@@ -199,20 +231,37 @@ html[data-line-height='relaxed'] {
     @apply list-decimal space-y-2 ps-6 marker:text-primary-500;
   }
 
+  .lesson-prose li > ul,
+  .lesson-prose li > ol {
+    @apply mt-2;
+  }
+
   .lesson-prose strong {
     @apply font-bold text-slate-900 dark:text-white;
   }
 
   .lesson-prose a {
-    @apply font-medium text-primary-600 underline decoration-primary-300 underline-offset-4 hover:text-primary-700 dark:text-primary-300 dark:decoration-primary-700 dark:hover:text-primary-200;
+    @apply font-medium text-primary-600 underline decoration-primary-300 underline-offset-4 transition-colors hover:text-primary-700 dark:text-primary-300 dark:decoration-primary-700 dark:hover:text-primary-200;
+  }
+
+  .lesson-prose :not(pre) > code {
+    @apply rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.88em] text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100;
+  }
+
+  .lesson-prose blockquote {
+    @apply border-s-4 border-slate-300 bg-slate-50 py-2 ps-4 pe-3 text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300;
+  }
+
+  .lesson-prose hr {
+    @apply my-10 border-slate-200 dark:border-slate-800;
   }
 
   .lesson-prose table {
-    @apply w-full overflow-hidden rounded-xl border border-slate-200 text-sm dark:border-slate-800;
+    @apply w-full overflow-hidden rounded-card border border-slate-200 text-sm dark:border-slate-800;
   }
 
   .lesson-prose th {
-    @apply bg-slate-100 px-4 py-3 text-start font-bold text-slate-800 dark:bg-slate-900 dark:text-slate-100;
+    @apply bg-slate-100 px-4 py-3 text-start font-bold text-slate-800 dark:bg-slate-800/70 dark:text-slate-100;
   }
 
   .lesson-prose td {

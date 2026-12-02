@@ -29,11 +29,11 @@ export function DeepDive({
     <details
       open={open}
       className={cn(
-        'group overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-900/40',
+        'group overflow-hidden rounded-card border border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/50',
         className,
       )}
     >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-start transition-colors hover:bg-slate-100/80 dark:hover:bg-slate-800/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 text-start transition-colors duration-150 ease-soft hover:bg-slate-100 dark:hover:bg-slate-800/50 motion-reduce:transition-none sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <h3 className="!mt-0 !text-base font-extrabold text-slate-900 dark:text-slate-100">
             {title}

@@ -135,14 +135,14 @@ export function FontSettingsPanel({
                 type="button"
                 onClick={() => setFontSize(size.id)}
                 className={cn(
-                  'flex flex-col items-center justify-center rounded-xl border py-2.5 px-1 transition-all',
+                  'flex flex-col items-center justify-center rounded-control border py-2.5 px-1 transition-colors duration-150 ease-soft motion-reduce:transition-none',
                   active
                     ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm dark:border-primary-400 dark:bg-primary-950/60 dark:text-primary-300'
                     : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/60',
                 )}
               >
                 <span className="text-xs font-bold">{size.label}</span>
-                <span className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                <span className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   {toPersianDigits(size.pixel)}px
                 </span>
               </button>
@@ -169,7 +169,7 @@ export function FontSettingsPanel({
                 type="button"
                 onClick={() => setFontFamily(font.id)}
                 className={cn(
-                  'flex items-start justify-between rounded-xl border p-3 text-start transition-all',
+                  'flex items-start justify-between rounded-control border p-3 text-start transition-colors duration-150 ease-soft motion-reduce:transition-none',
                   active
                     ? 'border-primary-500 bg-primary-50/80 ring-1 ring-primary-500/50 dark:border-primary-400 dark:bg-primary-950/50 dark:ring-primary-400/50'
                     : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/60',
@@ -218,14 +218,14 @@ export function FontSettingsPanel({
                 type="button"
                 onClick={() => setLineHeight(item.id)}
                 className={cn(
-                  'flex flex-col items-center justify-center rounded-xl border py-2.5 px-2 text-center transition-all',
+                  'flex flex-col items-center justify-center rounded-control border py-2.5 px-2 text-center transition-colors duration-150 ease-soft motion-reduce:transition-none',
                   active
                     ? 'border-primary-500 bg-primary-50 text-primary-700 shadow-sm dark:border-primary-400 dark:bg-primary-950/60 dark:text-primary-300'
                     : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-700 dark:hover:bg-slate-800/60',
                 )}
               >
                 <span className="text-xs font-bold">{item.label}</span>
-                <span className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                <span className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                   {item.desc}
                 </span>
               </button>

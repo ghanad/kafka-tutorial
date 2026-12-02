@@ -34,7 +34,7 @@ export function Layout() {
           event.preventDefault()
           document.getElementById('main-content')?.focus()
         }}
-        className="absolute start-4 top-2 z-[100] -translate-y-24 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-primary-700 shadow-soft transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-primary-500 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:text-primary-200"
+        className="absolute start-4 top-2 z-[100] -translate-y-24 rounded-control border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-primary-700 shadow-card transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-primary-500 motion-reduce:transition-none dark:border-slate-700 dark:bg-slate-900 dark:text-primary-200"
       >
         پرش به محتوای اصلی
       </a>
@@ -47,7 +47,7 @@ export function Layout() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 scroll-mt-20 px-3 py-6 focus:outline-none sm:px-6 sm:py-8 lg:px-8"
+          className="min-w-0 flex-1 scroll-mt-20 px-4 py-6 focus:outline-none sm:px-6 sm:py-8 lg:px-8"
         >
           <Outlet />
         </main>

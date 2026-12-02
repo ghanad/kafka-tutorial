@@ -32,9 +32,20 @@ export default {
           'monospace',
         ],
       },
+      borderRadius: {
+        control: '0.625rem',
+        card: '0.875rem',
+        panel: '1.125rem',
+        hero: '1.5rem',
+      },
       boxShadow: {
-        soft: '0 18px 50px -28px rgb(49 46 129 / 0.45)',
-        glow: '0 0 0 1px rgb(99 102 241 / 0.18), 0 20px 60px -30px rgb(79 70 229 / 0.55)',
+        card: '0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -24px rgb(15 23 42 / 0.25)',
+        popover:
+          '0 4px 12px -2px rgb(15 23 42 / 0.08), 0 24px 48px -24px rgb(15 23 42 / 0.28)',
+        modal:
+          '0 8px 24px -8px rgb(15 23 42 / 0.14), 0 40px 80px -32px rgb(15 23 42 / 0.4)',
+        // Backward-compatible alias used by diagrams and explainers.
+        soft: '0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -24px rgb(15 23 42 / 0.25)',
       },
       backgroundImage: {
         'grid-light':
@@ -42,19 +53,8 @@ export default {
         'grid-dark':
           'linear-gradient(to right, rgb(129 140 248 / 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgb(129 140 248 / 0.08) 1px, transparent 1px)',
       },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-        'pulse-soft': {
-          '0%, 100%': { opacity: '0.45' },
-          '50%': { opacity: '0.9' },
-        },
-      },
-      animation: {
-        float: 'float 6s ease-in-out infinite',
-        'pulse-soft': 'pulse-soft 4s ease-in-out infinite',
+      transitionTimingFunction: {
+        soft: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

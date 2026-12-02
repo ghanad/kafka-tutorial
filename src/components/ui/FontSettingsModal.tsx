@@ -53,7 +53,7 @@ export function FontSettingsModal({ open, onClose }: FontSettingsModalProps) {
       <div
         ref={dialogRef}
         tabIndex={-1}
-        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6"
+        className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-hero border border-slate-200 bg-white p-5 shadow-modal dark:border-slate-800 dark:bg-slate-900 sm:p-6"
       >
         <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
           <div className="flex items-center gap-2">
@@ -77,7 +77,7 @@ export function FontSettingsModal({ open, onClose }: FontSettingsModalProps) {
             type="button"
             onClick={onClose}
             aria-label="بستن پنجره تنظیمات"
-            className="rounded-xl p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            className="rounded-control p-1.5 text-slate-500 transition-colors duration-150 ease-soft hover:bg-slate-100 hover:text-slate-700 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

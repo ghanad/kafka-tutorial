@@ -75,7 +75,7 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
             فهرست دوره
-            <span className="mt-0.5 block text-[10px] font-medium text-slate-400 dark:text-slate-500">
+            <span className="mt-0.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
               {course.shortTitle}
             </span>
           </h2>
@@ -97,7 +97,7 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
           </span>
         </div>
 
-        <div className="mt-3 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3 dark:border-slate-800 dark:bg-slate-900/60">
+        <div className="mt-3 rounded-card border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
           <div className="mb-2 flex items-center justify-between gap-2 text-xs">
             <span className="font-medium text-slate-600 dark:text-slate-300">پیشرفت شما</span>
             <span className="font-extrabold text-primary-700 dark:text-primary-300">
@@ -105,7 +105,7 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
             </span>
           </div>
           <ProgressBar value={progressPercent} label="پیشرفت این دوره" />
-          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
             {toPersianDigits(completedCount)} از{' '}
             {toPersianDigits(coursePublishedLessons.length)} درس
             منتشرشده تکمیل شده است
@@ -115,14 +115,14 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
 
       <nav className="min-h-0 flex-1 overflow-y-auto p-3" aria-label="فصل‌ها و درس‌ها">
         <div className="mb-2 flex items-center justify-between gap-2 px-1">
-          <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500">فصل‌ها</span>
+          <span className="text-xs font-bold text-slate-500 dark:text-slate-500">فصل‌ها</span>
           <button
             type="button"
             onClick={() =>
               setCollapsedSections(allCollapsed ? [] : sections.map((section) => section.id))
             }
             aria-label={allCollapsed ? 'باز کردن همه فصل‌ها' : 'بستن همه فصل‌ها'}
-            className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
+            className="flex items-center gap-1 rounded-control px-2 py-1 text-xs font-medium text-slate-600 transition-colors duration-150 ease-soft hover:bg-slate-100 hover:text-slate-800 motion-reduce:transition-none dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
           >
             {allCollapsed ? (
               <ChevronsUpDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -179,7 +179,7 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
                       </span>
                       <span className="flex shrink-0 items-center gap-1.5">
                         {sectionProgress.published > 0 ? (
-                          <span className="text-[10px] font-medium text-slate-400">
+                          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                             {toPersianDigits(sectionProgress.completed)}/
                             {toPersianDigits(sectionProgress.published)}
                           </span>
@@ -207,7 +207,7 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
                       to={getLessonPath(course, activeLesson)}
                       onClick={onNavigate}
                       title={activeLesson.title}
-                      className="ms-8 me-1 mt-1 flex items-center gap-1.5 rounded-lg bg-primary-50 px-2 py-1.5 text-[11px] font-bold text-primary-700 transition-colors hover:bg-primary-100 dark:bg-primary-950/60 dark:text-primary-200 dark:hover:bg-primary-950"
+                      className="ms-8 me-1 mt-1 flex items-center gap-1.5 rounded-lg bg-primary-50 px-2 py-1.5 text-xs font-bold text-primary-700 transition-colors hover:bg-primary-100 dark:bg-primary-950/60 dark:text-primary-200 dark:hover:bg-primary-950"
                     >
                       <span
                         className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-500 dark:bg-primary-300"
@@ -238,7 +238,7 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
                           if (lesson.status === 'planned') {
                             return (
                               <li key={lesson.id}>
-                                <div className="flex items-start gap-2 rounded-lg px-2 py-2 text-xs text-slate-400 dark:text-slate-500">
+                                <div className="flex items-start gap-2 rounded-lg px-2 py-2 text-xs text-slate-500 dark:text-slate-400">
                                   <Clock
                                     className="mt-0.5 h-4 w-4 shrink-0 opacity-70"
                                     aria-hidden="true"
@@ -261,10 +261,10 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
                                 onClick={onNavigate}
                                 className={({ isActive }) =>
                                   cn(
-                                    'group flex items-start gap-2 rounded-lg px-2 py-2 text-xs transition-colors',
+                                    'group flex items-start gap-2 rounded-control border-s-2 px-2 py-2 text-xs transition-colors duration-150 ease-soft motion-reduce:transition-none',
                                     isActive
-                                      ? 'bg-primary-50 font-bold text-primary-700 dark:bg-primary-950/60 dark:text-primary-200'
-                                      : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70',
+                                      ? 'border-s-primary-500 bg-primary-50 font-bold text-primary-700 dark:border-s-primary-400 dark:bg-primary-950/60 dark:text-primary-200'
+                                      : 'border-s-transparent text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/70',
                                   )
                                 }
                               >
@@ -288,7 +288,7 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
                                     )}
                                     <span className="min-w-0 flex-1">
                                       <span className="block leading-5">{lesson.title}</span>
-                                      <span className="mt-0.5 flex items-center justify-between gap-1 text-[10px] font-normal text-slate-400">
+                                      <span className="mt-0.5 flex items-center justify-between gap-1 text-xs font-normal text-slate-500 dark:text-slate-400">
                                         <span className="flex items-center gap-1">
                                           <Clock className="h-3 w-3" aria-hidden="true" />
                                           {toPersianDigits(lesson.readingTime)} دقیقه

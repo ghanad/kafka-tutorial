@@ -6,7 +6,6 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
-  GraduationCap,
   Layers,
   ListChecks,
   MousePointerClick,
@@ -17,7 +16,6 @@ import {
   Sparkles,
   Terminal,
   Users,
-  WifiOff,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { HeroDiagram } from '../components/diagrams/HeroDiagram'
@@ -81,27 +79,6 @@ const sectionIcons: Record<string, LucideIcon> = {
   'docker-appendices': ListChecks,
 }
 
-const features = [
-  {
-    icon: GraduationCap,
-    title: 'مسیر پیوسته از پایه تا کار واقعی',
-    description:
-      'هر دوره از مفاهیم پایه شروع می‌شود و تا طراحی، عملیات و رفع مشکل در محیط واقعی پیش می‌رود.',
-  },
-  {
-    icon: MousePointerClick,
-    title: 'یادگیری با نمودار و شبیه‌ساز',
-    description:
-      'به‌جای خواندن صرف، رفتار سیستم را گام‌به‌گام می‌بینید و سناریوهای خرابی را تعاملی تجربه می‌کنید.',
-  },
-  {
-    icon: WifiOff,
-    title: 'کاملاً در مرورگر شما',
-    description:
-      'پیشرفت و نشانک‌ها فقط در حافظه مرورگر ذخیره می‌شوند؛ بدون سرور و بدون نیاز به اینترنت.',
-  },
-]
-
 function CourseOverviewCard({ course }: { course: Course }) {
   const Icon = getCourseIcon(course.icon)
   const publishedLessons = getCoursePublishedLessons(course)
@@ -109,7 +86,7 @@ function CourseOverviewCard({ course }: { course: Course }) {
   return (
     <Card className="overflow-hidden">
       <CardHeader>
-        <span className="mb-1 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-200">
+        <span className="mb-1 inline-flex h-11 w-11 items-center justify-center rounded-card bg-primary-50 text-primary-700 dark:bg-primary-950 dark:text-primary-200">
           {createElement(Icon, { className: 'h-5 w-5', 'aria-hidden': true })}
         </span>
         <CardTitle>{course.title}</CardTitle>
@@ -117,24 +94,21 @@ function CourseOverviewCard({ course }: { course: Course }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <dl className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-900/60">
-            <dt className="text-[10px] text-slate-500 dark:text-slate-400">فصل</dt>
-            <dd className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
-              {toPersianDigits(course.sections.length)}
-            </dd>
-          </div>
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-900/60">
-            <dt className="text-[10px] text-slate-500 dark:text-slate-400">درس آماده</dt>
-            <dd className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
-              {toPersianDigits(publishedLessons.length)}
-            </dd>
-          </div>
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-900/60">
-            <dt className="text-[10px] text-slate-500 dark:text-slate-400">سطح</dt>
-            <dd className="mt-0.5 text-xs font-extrabold text-slate-900 dark:text-white">
-              {course.level}
-            </dd>
-          </div>
+          {[
+            { label: 'فصل', value: toPersianDigits(course.sections.length) },
+            { label: 'درس آماده', value: toPersianDigits(publishedLessons.length) },
+            { label: 'سطح', value: course.level },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="rounded-card border border-slate-200 bg-slate-50 p-2.5 dark:border-slate-800 dark:bg-slate-900/60"
+            >
+              <dt className="text-xs text-slate-600 dark:text-slate-400">{item.label}</dt>
+              <dd className="mt-0.5 text-sm font-extrabold text-slate-900 dark:text-white">
+                {item.value}
+              </dd>
+            </div>
+          ))}
         </dl>
 
         <ul className="space-y-2">
@@ -143,7 +117,7 @@ function CourseOverviewCard({ course }: { course: Course }) {
               key={section.id}
               className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300"
             >
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary-100 text-[10px] font-extrabold text-primary-700 dark:bg-primary-950 dark:text-primary-200">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-primary-50 text-xs font-extrabold text-primary-700 dark:bg-primary-950 dark:text-primary-200">
                 {toPersianDigits(index + 1)}
               </span>
               <span className="truncate">{section.title}</span>
@@ -186,11 +160,11 @@ export function CourseLandingPage({ course }: { course: Course }) {
     <div className="mx-auto max-w-6xl">
       <nav
         aria-label="مسیر صفحه"
-        className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"
+        className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400"
       >
         <Link
           to="/"
-          className="transition-colors hover:text-primary-600 dark:hover:text-primary-300"
+          className="transition-colors duration-150 ease-soft hover:text-primary-600 motion-reduce:transition-none dark:hover:text-primary-300"
         >
           همه دوره‌ها
         </Link>
@@ -200,27 +174,16 @@ export function CourseLandingPage({ course }: { course: Course }) {
         </span>
       </nav>
 
-      <section className="surface-grid relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/70 p-5 shadow-soft dark:border-slate-800 dark:bg-slate-900/50 sm:p-8 lg:p-10">
-        <div
-          className="pointer-events-none absolute -start-24 -top-24 h-72 w-72 rounded-full bg-primary-500/20 blur-3xl"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-28 -end-20 h-72 w-72 rounded-full bg-fuchsia-500/15 blur-3xl"
-          aria-hidden="true"
-        />
-
-        <div className="relative grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="rounded-hero border border-slate-200 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900 sm:p-8 lg:p-10">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <Badge variant="primary" className="gap-1.5">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {course.level} • تعاملی و کاملاً آفلاین
             </Badge>
 
-            <h1 className="mt-4 text-3xl font-extrabold leading-[1.4] text-slate-900 dark:text-white sm:text-4xl xl:text-[2.9rem]">
-              <Ltr className="bg-gradient-to-l from-primary-600 via-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">
-                {course.shortTitle}
-              </Ltr>{' '}
+            <h1 className="mt-4 text-balance text-3xl font-extrabold leading-[1.35] text-slate-900 dark:text-white sm:text-4xl xl:text-[2.75rem]">
+              <Ltr className="text-primary-700 dark:text-primary-300">{course.shortTitle}</Ltr>{' '}
               را {course.level} یاد بگیرید
             </h1>
 
@@ -251,25 +214,32 @@ export function CourseLandingPage({ course }: { course: Course }) {
             </div>
 
             {continueLesson && (
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                آخرین درس باز‌شده: <span className="font-bold">{continueLesson.title}</span>
+              <p className="mt-3 text-xs leading-6 text-slate-600 dark:text-slate-400">
+                آخرین درس باز‌شده:{' '}
+                <span className="font-bold text-slate-800 dark:text-slate-200">
+                  {continueLesson.title}
+                </span>
               </p>
             )}
 
-            <div className="mt-8 grid max-w-lg grid-cols-3 gap-3">
+            <div className="mt-8 grid max-w-lg grid-cols-3 overflow-hidden rounded-card border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/60">
               {[
                 { value: toPersianDigits(course.sections.length), label: 'فصل آموزشی' },
                 { value: toPersianDigits(publishedLessons.length), label: 'درس آماده' },
                 { value: '۱۰۰٪', label: 'بدون اینترنت' },
-              ].map((stat) => (
+              ].map((stat, index) => (
                 <div
                   key={stat.label}
-                  className="rounded-2xl border border-slate-200/80 bg-white/70 px-3 py-3 text-center dark:border-slate-800 dark:bg-slate-900/60"
+                  className={
+                    index === 0
+                      ? 'px-3 py-3 text-center'
+                      : 'border-s border-slate-200 px-3 py-3 text-center dark:border-slate-800'
+                  }
                 >
                   <p className="text-lg font-extrabold text-primary-700 dark:text-primary-200">
                     {stat.value}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
                     {stat.label}
                   </p>
                 </div>
@@ -277,7 +247,7 @@ export function CourseLandingPage({ course }: { course: Course }) {
             </div>
 
             {progress.completed > 0 && (
-              <div className="mt-4 flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
+              <div className="mt-4 flex items-center gap-2 text-xs text-emerald-700 dark:text-emerald-400">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 <span>
                   شما {toPersianDigits(progress.completed)} درس از این دوره را تکمیل
@@ -291,36 +261,6 @@ export function CourseLandingPage({ course }: { course: Course }) {
         </div>
       </section>
 
-      <section className="mt-10" aria-labelledby="why-title">
-        <div className="mb-5 max-w-2xl">
-          <Badge variant="neutral">چرا این پلتفرم؟</Badge>
-          <h2 id="why-title" className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white">
-            یادگیری بدون حفظ کردن
-          </h2>
-          <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
-            تمرکز این دوره بر ساختن شهود درست از رفتار سیستم است؛ اینکه هر جزء چه
-            کاری می‌کند، چه زمانی خراب می‌شود و چطور می‌توان سیستمی قابل اتکا طراحی کرد.
-          </p>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-3">
-          {features.map((feature) => {
-            const Icon = feature.icon
-            return (
-              <Card key={feature.title}>
-                <CardHeader>
-                  <span className="mb-1 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-200">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <CardTitle>{feature.title}</CardTitle>
-                  <CardDescription>{feature.description}</CardDescription>
-                </CardHeader>
-              </Card>
-            )
-          })}
-        </div>
-      </section>
-
       <section
         ref={roadmapRef}
         id="roadmap"
@@ -328,11 +268,8 @@ export function CourseLandingPage({ course }: { course: Course }) {
         aria-labelledby="roadmap-title"
       >
         <div className="mb-6 max-w-2xl">
-          <Badge variant="neutral">نقشه راه</Badge>
-          <h2
-            id="roadmap-title"
-            className="mt-2 text-2xl font-extrabold text-slate-900 dark:text-white"
-          >
+          <p className="eyebrow">نقشه راه</p>
+          <h2 id="roadmap-title" className="section-title mt-2">
             مسیر یادگیری در {toPersianDigits(course.sections.length)} فصل
           </h2>
           <p className="mt-2 text-sm leading-7 text-slate-600 dark:text-slate-300">
@@ -343,7 +280,7 @@ export function CourseLandingPage({ course }: { course: Course }) {
 
         <div className="relative">
           <div
-            className="absolute bottom-4 start-5 top-4 w-px bg-gradient-to-b from-primary-500 via-fuchsia-500 to-emerald-500 opacity-50"
+            className="absolute bottom-4 start-5 top-4 w-px bg-slate-200 dark:bg-slate-800"
             aria-hidden="true"
           />
           <ol className="space-y-4">
@@ -359,7 +296,7 @@ export function CourseLandingPage({ course }: { course: Course }) {
 
               return (
                 <li key={section.id} className="relative flex gap-4">
-                  <span className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-primary-600 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-primary-300">
+                  <span className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-slate-200 bg-white text-primary-600 shadow-card dark:border-slate-700 dark:bg-slate-900 dark:text-primary-300">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
 
@@ -367,15 +304,17 @@ export function CourseLandingPage({ course }: { course: Course }) {
                     <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                          <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                             فصل {toPersianDigits(index + 1)}
                           </span>
                           {sectionProgress.published === 0 ? (
-                            <Badge variant="neutral" size="sm">
+                            <Badge variant="neutral" size="sm" className="gap-1">
+                              <Clock className="h-3 w-3" aria-hidden="true" />
                               به‌زودی
                             </Badge>
                           ) : isComplete ? (
-                            <Badge variant="success" size="sm">
+                            <Badge variant="success" size="sm" className="gap-1">
+                              <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
                               تکمیل شده
                             </Badge>
                           ) : (
@@ -388,14 +327,14 @@ export function CourseLandingPage({ course }: { course: Course }) {
                         <h3 className="mt-1 text-base font-extrabold text-slate-900 dark:text-white">
                           {section.title}
                         </h3>
-                        <p className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-xs leading-6 text-slate-600 dark:text-slate-400">
                           {section.description}
                         </p>
                       </div>
 
                       <div className="flex shrink-0 items-center gap-3 self-end sm:self-center">
                         {sectionProgress.published > 0 && (
-                          <span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                          <span className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400">
                             <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                             {toPersianDigits(sectionProgress.published)} درس آماده
                           </span>
@@ -420,7 +359,7 @@ export function CourseLandingPage({ course }: { course: Course }) {
       </section>
 
       {targetLesson && (
-        <section className="mt-12 overflow-hidden rounded-3xl bg-gradient-to-br from-primary-600 via-primary-700 to-indigo-900 p-6 text-white shadow-glow sm:p-8">
+        <section className="mt-12 overflow-hidden rounded-hero bg-primary-700 p-6 text-white shadow-card sm:p-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-xl font-extrabold sm:text-2xl">
@@ -438,7 +377,7 @@ export function CourseLandingPage({ course }: { course: Course }) {
                 variant: 'outline',
                 size: 'lg',
                 className:
-                  'border-white/30 bg-white text-primary-700 hover:bg-primary-50 dark:border-white/30 dark:bg-white dark:text-primary-700 dark:hover:bg-primary-50',
+                  'border-white/40 bg-white text-primary-700 hover:bg-primary-50 dark:border-white/40 dark:bg-white dark:text-primary-700 dark:hover:bg-primary-50',
               })}
             >
               {isContinue ? 'ادامه یادگیری' : 'شروع یادگیری'}
@@ -448,7 +387,7 @@ export function CourseLandingPage({ course }: { course: Course }) {
         </section>
       )}
 
-      <p className="mt-8 text-center text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-8 text-center text-xs text-slate-600 dark:text-slate-400">
         {toPersianDigits(courseLessons.length)} درس در {toPersianDigits(course.sections.length)}{' '}
         فصل برای دوره {course.shortTitle} ثبت شده است.
       </p>
