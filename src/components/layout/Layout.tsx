@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { useActiveCourse } from '../../hooks/useActiveCourse'
+import { useCloudSync } from '../../hooks/useCloudSync'
 import { useTypography } from '../../hooks/useTypography'
+import { AuthGateModal } from '../auth/AuthGateModal'
 import { Footer } from './Footer'
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
 
 export function Layout() {
   useTypography()
+  useCloudSync()
   const location = useLocation()
   const course = useActiveCourse()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -54,6 +57,7 @@ export function Layout() {
       </div>
 
       <Footer />
+      <AuthGateModal />
     </div>
   )
 }

@@ -28,6 +28,7 @@ import { useAppStore } from '../../store/useAppStore'
 import { cn } from '../../utils/cn'
 import { toPersianDigits } from '../../utils/persianDigits'
 import { getProgressPercent } from '../../utils/progress'
+import { LoginButton } from '../auth/LoginButton'
 import { buttonClasses } from '../ui/buttonStyles'
 import { FontSettingsModal } from '../ui/FontSettingsModal'
 import { Ltr } from '../ui/Ltr'
@@ -381,6 +382,8 @@ export function Header({ onOpenSidebar }: HeaderProps) {
               <Moon className="h-5 w-5 text-primary-600" aria-hidden="true" />
             )}
           </button>
+
+          <LoginButton />
         </div>
       </div>
 

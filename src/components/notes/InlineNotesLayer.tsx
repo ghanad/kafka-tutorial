@@ -11,7 +11,9 @@ import type { CSSProperties, RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, PencilLine, Trash2 } from 'lucide-react'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
+import { useAuth } from '../../hooks/useAuth'
 import { useAppStore } from '../../store/useAppStore'
+import { useAuthGate } from '../../store/useAuthGate'
 import type {
   HighlightColor,
   InlineNote,
@@ -202,6 +204,8 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
     const setHighlightColor = useAppStore((state) => state.setHighlightColor)
     const deleteHighlight = useAppStore((state) => state.deleteHighlight)
     const isDesktop = useMediaQuery('(min-width: 768px)')
+    const { isSignedIn } = useAuth()
+    const requestLogin = useAuthGate((state) => state.requestLogin)
 
     const [draft, setDraft] = useState<DraftSelection | null>(null)
     const [editor, setEditor] = useState<EditorState | null>(null)
@@ -652,6 +656,12 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
 
     function startEditing() {
       if (!draft) return
+      if (!isSignedIn) {
+        requestLogin('برای نوشتن یادداشت روی متن انتخاب‌شده، با حساب گوگل وارد شوید.')
+        setDraft(null)
+        window.getSelection()?.removeAllRanges()
+        return
+      }
 
       const existing = draft.existingNoteId
         ? getCurrentNotes().find((note) => note.id === draft.existingNoteId)
@@ -665,6 +675,12 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
 
     function applyHighlight(color: HighlightColor) {
       if (!draft) return
+      if (!isSignedIn) {
+        requestLogin('برای هایلایت کردن متن، با حساب گوگل وارد شوید.')
+        setDraft(null)
+        window.getSelection()?.removeAllRanges()
+        return
+      }
 
       if (draft.existingHighlightId) {
         setHighlightColor(lessonId, draft.existingHighlightId, color)

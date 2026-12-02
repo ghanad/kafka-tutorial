@@ -38,6 +38,15 @@ export interface TextHighlight {
 export const NOTE_QUOTE_MAX_LENGTH = 2000
 export const NOTE_CONTEXT_MAX_LENGTH = 120
 
+/** The slice of the store that belongs to a signed-in account. */
+export interface UserData {
+  completedLessons: string[]
+  bookmarks: string[]
+  notes: Record<string, string>
+  inlineNotes: Record<string, InlineNote[]>
+  highlights: Record<string, TextHighlight[]>
+}
+
 export interface AppStore {
   completedLessons: string[]
   bookmarks: string[]
@@ -81,6 +90,8 @@ export interface AppStore {
   toggleTocCollapsed: () => void
   setTocCollapsed: (collapsed: boolean) => void
   setLastVisitedLesson: (lessonId: string) => void
+  replaceUserData: (data: UserData) => void
+  clearUserData: () => void
   importData: (data: unknown) => void
   resetAllData: () => void
 }
@@ -319,6 +330,18 @@ function sanitizePersistedState(value: unknown): PersistedAppState {
   }
 }
 
+export function sanitizeUserData(value: unknown): UserData {
+  const data =
+    value && typeof value === 'object' ? (value as Partial<UserData>) : {}
+  return {
+    completedLessons: uniqueStrings(data.completedLessons),
+    bookmarks: uniqueStrings(data.bookmarks),
+    notes: sanitizeNotes(data.notes),
+    inlineNotes: sanitizeInlineNotes(data.inlineNotes),
+    highlights: sanitizeHighlights(data.highlights),
+  }
+}
+
 export const useAppStore = create<AppStore>()(
   persist(
     (set) => ({
@@ -525,6 +548,17 @@ export const useAppStore = create<AppStore>()(
       setTocCollapsed: (collapsed) => set({ tocCollapsed: collapsed }),
 
       setLastVisitedLesson: (lessonId) => set({ lastVisitedLesson: lessonId }),
+
+      replaceUserData: (data) => set({ ...sanitizeUserData(data) }),
+
+      clearUserData: () =>
+        set({
+          completedLessons: [],
+          bookmarks: [],
+          notes: {},
+          inlineNotes: {},
+          highlights: {},
+        }),
 
       importData: (data) => set({ ...sanitizePersistedState(data) }),
 
