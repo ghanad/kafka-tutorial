@@ -1,6 +1,7 @@
 import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { Ltr } from '../../components/ui/Ltr'
+import { FirstContainerExplainer } from '../../components/simulators/FirstContainerExplainer'
 
 const runHello = `$ docker run hello-world
 Unable to find image 'hello-world:latest' locally
@@ -66,6 +67,12 @@ export function DockerFirstContainerContent() {
         فرایند بماند، کانتینر می‌ماند؛ اگر تمام شود، کانتینر متوقف می‌شود.
       </p>
 
+      <p>
+        نمودار تعاملی زیر همین چهار گام را با یک کانتینر واقعی دنبال می‌کند؛ از
+        جست‌وجوی ایمیج و دانلود لایه تا چاپ پیام و توقف کانتینر.
+      </p>
+      <FirstContainerExplainer />
+
       <h2>بررسی آنچه اتفاق افتاد</h2>
       <CodeBlock code={inspectSteps} language="bash" filename="terminal" />
       <p>
@@ -77,7 +84,8 @@ export function DockerFirstContainerContent() {
       <Callout variant="tip" title="چرا کانتینر بلافاصله تمام شد؟">
         این طبیعی است. <Ltr>hello-world</Ltr> یک برنامهٔ کوتاه است که کارش چاپ
         پیام و خروج است. برای اجرای طولانی باید ایمیجی اجرا کنید که فرایندش
-        دائمی باشد، مثل یک وب‌سرور.
+        دائمی باشد، مثل یک وب‌سرور. در گام ۸ نمودار بالا همین لحظه را دیدید:
+        فرایند با کد <Ltr>0</Ltr> خارج شد و کانتینر <Ltr>Exited (0)</Ltr> شد.
       </Callout>
 
       <Callout variant="info" title="نام کانتینر">

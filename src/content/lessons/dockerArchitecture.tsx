@@ -1,6 +1,7 @@
 import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { Ltr } from '../../components/ui/Ltr'
+import { DockerRunPathExplainer } from '../../components/simulators/DockerRunPathExplainer'
 
 const dockerInfo = `$ docker info
 Server:
@@ -83,11 +84,19 @@ export function DockerArchitectureContent() {
           مدیریت کند، حتی اگر Daemon ری‌استارت شود.
         </li>
       </ol>
+
+      <p>
+        در نمودار تعاملی زیر همین مسیر را گام‌به‌گام ببینید؛ در هر گام فقط
+        جزئی روشن می‌شود که همان لحظه در حال کار است و بقیه کمرنگ می‌مانند.
+      </p>
+      <DockerRunPathExplainer />
+
       <CodeBlock code={psTree} language="bash" filename="terminal" />
       <p>
         در خروجی بالا می‌بینید که <Ltr>dockerd</Ltr>، <Ltr>containerd</Ltr> و
         یک <Ltr>shim</Ltr> جدا برای کانتینر وجود دارند. این جداسازی باعث می‌شود
-        ری‌استارت Daemon، کانتینرهای در حال اجرا را از بین نبرد.
+        ری‌استارت Daemon، کانتینرهای در حال اجرا را از بین نبرد؛ همان‌طور که در
+        گام ۸ دیدید، <Ltr>shim</Ltr> بعد از خروج <Ltr>runc</Ltr> زنده می‌ماند.
       </p>
 
       <h2>چرا این همه لایه؟</h2>
