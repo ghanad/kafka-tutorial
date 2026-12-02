@@ -33,7 +33,7 @@ const dockerSectionsInput: CourseSectionInput[] = [
         title: 'زیرساخت لینوکس زیر کانتینر: Namespaces، Cgroups، Union Filesystem',
         description:
           'سه ستون کانتینر: جداسازی دید با Namespaces، محدودسازی منابع با Cgroups و لایه‌بندی فایل‌سیستم با Union File System.',
-        readingTime: 12,
+        readingTime: 18,
         sectionId: 'docker-basics',
         status: 'published',
       },
