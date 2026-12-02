@@ -2,11 +2,18 @@ import { kafkaCourse } from './kafka'
 import { kubernetesCourse } from './kubernetes'
 import { ciliumCourse } from './cilium'
 import { dockerCourse } from './docker'
+import { redisCourse } from './redis'
 import type { Course, CourseSection, LessonMeta } from './types'
 
 export type { Course, CourseSection, LessonMeta, LessonStatus } from './types'
 
-export const courses: Course[] = [kafkaCourse, kubernetesCourse, ciliumCourse, dockerCourse]
+export const courses: Course[] = [
+  kafkaCourse,
+  kubernetesCourse,
+  ciliumCourse,
+  dockerCourse,
+  redisCourse,
+]
 
 export const allSections: CourseSection[] = courses.flatMap((course) => course.sections)
 

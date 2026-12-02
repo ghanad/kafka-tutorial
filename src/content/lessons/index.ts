@@ -558,6 +558,258 @@ export const lessonContents: Record<string, LessonContent> = {
       'DockerStorageDriversContent',
     ),
   },
+  'redis-what-is': {
+    Content: lazyLesson(() => import('./redisCh1Intro'), 'RedisWhatIsContent'),
+  },
+  'redis-architecture': {
+    Content: lazyLesson(() => import('./redisCh1Intro'), 'RedisArchitectureContent'),
+  },
+  'redis-use-cases': {
+    Content: lazyLesson(() => import('./redisCh1Intro'), 'RedisUseCasesContent'),
+  },
+  'redis-vs-memcached': {
+    Content: lazyLesson(() => import('./redisCh1Intro'), 'RedisVsMemcachedContent'),
+  },
+  'redis-install': {
+    Content: lazyLesson(() => import('./redisCh1Intro'), 'RedisInstallContent'),
+  },
+  'redis-config': {
+    Content: lazyLesson(() => import('./redisCh1Intro'), 'RedisConfigContent'),
+  },
+  'redis-keys': {
+    Content: lazyLesson(() => import('./redisCh2Structures'), 'RedisKeysContent'),
+  },
+  'redis-strings': {
+    Content: lazyLesson(() => import('./redisCh2Structures'), 'RedisStringsContent'),
+  },
+  'redis-lists': {
+    Content: lazyLesson(() => import('./redisCh2Structures'), 'RedisListsContent'),
+  },
+  'redis-hashes': {
+    Content: lazyLesson(() => import('./redisCh2Structures'), 'RedisHashesContent'),
+  },
+  'redis-sets': {
+    Content: lazyLesson(() => import('./redisCh2Structures'), 'RedisSetsContent'),
+  },
+  'redis-sorted-sets': {
+    Content: lazyLesson(
+      () => import('./redisCh2Structures'),
+      'RedisSortedSetsContent',
+    ),
+  },
+  'redis-choosing-structure': {
+    Content: lazyLesson(
+      () => import('./redisCh2Structures'),
+      'RedisChoosingStructureContent',
+    ),
+  },
+  'redis-streams': {
+    Content: lazyLesson(() => import('./redisCh3Advanced'), 'RedisStreamsContent'),
+  },
+  'redis-pubsub': {
+    Content: lazyLesson(() => import('./redisCh3Advanced'), 'RedisPubSubContent'),
+  },
+  'redis-bitmaps': {
+    Content: lazyLesson(() => import('./redisCh3Advanced'), 'RedisBitmapsContent'),
+  },
+  'redis-hyperloglog': {
+    Content: lazyLesson(
+      () => import('./redisCh3Advanced'),
+      'RedisHyperLogLogContent',
+    ),
+  },
+  'redis-geospatial': {
+    Content: lazyLesson(
+      () => import('./redisCh3Advanced'),
+      'RedisGeospatialContent',
+    ),
+  },
+  'redis-probabilistic': {
+    Content: lazyLesson(
+      () => import('./redisCh3Advanced'),
+      'RedisProbabilisticContent',
+    ),
+  },
+  'redis-json-search': {
+    Content: lazyLesson(() => import('./redisCh3Advanced'), 'RedisJsonSearchContent'),
+  },
+  'redis-multi-exec': {
+    Content: lazyLesson(
+      () => import('./redisCh4Transactions'),
+      'RedisMultiExecContent',
+    ),
+  },
+  'redis-watch': {
+    Content: lazyLesson(() => import('./redisCh4Transactions'), 'RedisWatchContent'),
+  },
+  'redis-pipelining': {
+    Content: lazyLesson(
+      () => import('./redisCh4Transactions'),
+      'RedisPipeliningContent',
+    ),
+  },
+  'redis-lua': {
+    Content: lazyLesson(() => import('./redisCh4Transactions'), 'RedisLuaContent'),
+  },
+  'redis-functions': {
+    Content: lazyLesson(
+      () => import('./redisCh4Transactions'),
+      'RedisFunctionsContent',
+    ),
+  },
+  'redis-distributed-lock': {
+    Content: lazyLesson(
+      () => import('./redisCh4Transactions'),
+      'RedisDistributedLockContent',
+    ),
+  },
+  'redis-cache-patterns': {
+    Content: lazyLesson(
+      () => import('./redisCh5Patterns'),
+      'RedisCachePatternsContent',
+    ),
+  },
+  'redis-cache-problems': {
+    Content: lazyLesson(
+      () => import('./redisCh5Patterns'),
+      'RedisCacheProblemsContent',
+    ),
+  },
+  'redis-sessions': {
+    Content: lazyLesson(() => import('./redisCh5Patterns'), 'RedisSessionsContent'),
+  },
+  'redis-rate-limiter': {
+    Content: lazyLesson(
+      () => import('./redisCh5Patterns'),
+      'RedisRateLimiterContent',
+    ),
+  },
+  'redis-job-queue': {
+    Content: lazyLesson(() => import('./redisCh5Patterns'), 'RedisJobQueueContent'),
+  },
+  'redis-leaderboard': {
+    Content: lazyLesson(
+      () => import('./redisCh5Patterns'),
+      'RedisLeaderboardContent',
+    ),
+  },
+  'redis-persistence-why': {
+    Content: lazyLesson(
+      () => import('./redisCh6Persistence'),
+      'RedisPersistenceWhyContent',
+    ),
+  },
+  'redis-rdb': {
+    Content: lazyLesson(() => import('./redisCh6Persistence'), 'RedisRdbContent'),
+  },
+  'redis-aof': {
+    Content: lazyLesson(() => import('./redisCh6Persistence'), 'RedisAofContent'),
+  },
+  'redis-rdb-aof': {
+    Content: lazyLesson(() => import('./redisCh6Persistence'), 'RedisRdbAofContent'),
+  },
+  'redis-recovery-backup': {
+    Content: lazyLesson(
+      () => import('./redisCh6Persistence'),
+      'RedisRecoveryBackupContent',
+    ),
+  },
+  'redis-persistence-choice': {
+    Content: lazyLesson(
+      () => import('./redisCh6Persistence'),
+      'RedisPersistenceChoiceContent',
+    ),
+  },
+  'redis-memory-structure': {
+    Content: lazyLesson(
+      () => import('./redisCh7Memory'),
+      'RedisMemoryStructureContent',
+    ),
+  },
+  'redis-maxmemory-eviction': {
+    Content: lazyLesson(
+      () => import('./redisCh7Memory'),
+      'RedisMaxmemoryEvictionContent',
+    ),
+  },
+  'redis-fragmentation': {
+    Content: lazyLesson(
+      () => import('./redisCh7Memory'),
+      'RedisFragmentationContent',
+    ),
+  },
+  'redis-big-hot-keys': {
+    Content: lazyLesson(
+      () => import('./redisCh7Memory'),
+      'RedisBigHotKeysContent',
+    ),
+  },
+  'redis-encoding': {
+    Content: lazyLesson(() => import('./redisCh7Memory'), 'RedisEncodingContent'),
+  },
+  'redis-lazy-freeing': {
+    Content: lazyLesson(() => import('./redisCh7Memory'), 'RedisLazyFreeingContent'),
+  },
+  'redis-replication': {
+    Content: lazyLesson(() => import('./redisCh8Ha'), 'RedisReplicationContent'),
+  },
+  'redis-sentinel': {
+    Content: lazyLesson(() => import('./redisCh8Ha'), 'RedisSentinelContent'),
+  },
+  'redis-cluster': {
+    Content: lazyLesson(() => import('./redisCh8Ha'), 'RedisClusterContent'),
+  },
+  'redis-cluster-resharding': {
+    Content: lazyLesson(
+      () => import('./redisCh8Ha'),
+      'RedisClusterReshardingContent',
+    ),
+  },
+  'redis-cluster-failover': {
+    Content: lazyLesson(
+      () => import('./redisCh8Ha'),
+      'RedisClusterFailoverContent',
+    ),
+  },
+  'redis-cluster-limits': {
+    Content: lazyLesson(() => import('./redisCh8Ha'), 'RedisClusterLimitsContent'),
+  },
+  'redis-topology-choice': {
+    Content: lazyLesson(() => import('./redisCh8Ha'), 'RedisTopologyChoiceContent'),
+  },
+  'redis-security': {
+    Content: lazyLesson(() => import('./redisCh9Production'), 'RedisSecurityContent'),
+  },
+  'redis-network': {
+    Content: lazyLesson(() => import('./redisCh9Production'), 'RedisNetworkContent'),
+  },
+  'redis-monitoring-commands': {
+    Content: lazyLesson(
+      () => import('./redisCh9Production'),
+      'RedisMonitoringCommandsContent',
+    ),
+  },
+  'redis-prometheus': {
+    Content: lazyLesson(() => import('./redisCh9Production'), 'RedisPrometheusContent'),
+  },
+  'redis-benchmark': {
+    Content: lazyLesson(() => import('./redisCh9Production'), 'RedisBenchmarkContent'),
+  },
+  'redis-troubleshooting': {
+    Content: lazyLesson(
+      () => import('./redisCh9Production'),
+      'RedisTroubleshootingContent',
+    ),
+  },
+  'redis-kubernetes': {
+    Content: lazyLesson(() => import('./redisCh9Production'), 'RedisKubernetesContent'),
+  },
+  'redis-backup-upgrade': {
+    Content: lazyLesson(
+      () => import('./redisCh9Production'),
+      'RedisBackupUpgradeContent',
+    ),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
