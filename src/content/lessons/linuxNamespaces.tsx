@@ -26,6 +26,20 @@ $ stat -Lc %i /proc/$$/ns/net
 $ stat -Lc %i /proc/1/ns/net
 4026531840`
 
+const nsCompareDemo = `# شناسهٔ inode هر namespace را مستقیم بخوانید
+$ readlink /proc/4242/ns/net
+net:[4026532504]
+$ readlink /proc/1/ns/net
+net:[4026531840]
+
+# inode متفاوت است، پس این دو فرایند در یک network namespace نیستند
+
+# اما اگر inode یکسان باشد، هر دو عضو یک namespace هستند
+$ readlink /proc/4242/ns/pid
+pid:[4026532506]
+$ readlink /proc/4243/ns/pid
+pid:[4026532506]`
+
 const lsnsDemo = `# فهرست namespaceهای زندهٔ سیستم
 $ lsns
         NS TYPE   NPROCS   PID USER COMMAND
@@ -167,6 +181,24 @@ max
 $ sudo systemd-run --scope -p MemoryMax=256M -p CPUQuota=50% sleep 1000
 $ systemctl status "run-*.scope"`
 
+const sharedResourceDemo = `# دو فرایند در دو namespace شبکهٔ جدا، اما در یک cgroup
+$ sudo systemd-run --scope -p MemoryMax=256M --unit=lab-shared \\
+    bash -c 'ip netns exec red sleep 1000 & ip netns exec blue sleep 1000'
+
+# شبکه‌ها جداست: inode متفاوت
+$ readlink /proc/4242/ns/net
+net:[4026532504]
+$ readlink /proc/4243/ns/net
+net:[4026532505]
+
+# اما هر دو در همان cgroup هستند: سقف حافظه مشترک است
+$ cat /proc/4242/cgroup
+0::/system.slice/lab-shared.scope
+$ cat /proc/4243/cgroup
+0::/system.slice/lab-shared.scope
+
+# 256M برای مجموع هر دو فرایند است، نه 256M برای هرکدام`
+
 export function LinuxNamespacesContent() {
   return (
     <>
@@ -245,6 +277,17 @@ export function LinuxNamespacesContent() {
         دارند، عضو یک namespace هستند.
       </p>
       <CodeBlock code={inspectDemo} language="bash" filename="terminal" />
+      <p>
+        برای اینکه بفهمید دو فرایند واقعاً در یک namespace هستند یا نه، کافی است{' '}
+        <Ltr>inode</Ltr> همان نوع namespace را در هر دو مقایسه کنید. خروجی{' '}
+        <Ltr>readlink</Ltr> چیزی شبیه <Ltr>net:[4026532504]</Ltr> است و عدد
+        داخل کروشه همان inode است. اگر دو عدد برابر باشند، هر دو فرایند یک
+        namespace مشترک را می‌بینند؛ اگر متفاوت باشند، هر کدام namespace
+        جداگانه‌ای دارد. همین مقایسه را در گام نهم نمودار تعاملی بالا دیدید:{' '}
+        <Ltr>PID 4242</Ltr> و <Ltr>PID 1</Ltr> برای <Ltr>net</Ltr> inodeهای
+        متفاوتی برمی‌گردانند، پس در یک شبکه نیستند.
+      </p>
+      <CodeBlock code={nsCompareDemo} language="bash" filename="terminal" />
       <p>
         نکتهٔ کلیدی این است که این شناسه‌ها <strong>سراسری</strong> هستند: حتی
         اگر فرایندی داخل یک <Ltr>PID namespace</Ltr> شمارهٔ <Ltr>1</Ltr> باشد،
@@ -413,6 +456,18 @@ export function LinuxNamespacesContent() {
         دارد: فرایند در namespaceهای جدا اجرا می‌شود و همزمان در یک{' '}
         <Ltr>cgroup</Ltr> قرار می‌گیرد تا سقف حافظه و <Ltr>CPU</Ltr> داشته باشد.
       </p>
+      <Callout variant="info" title="مثال: namespace جدا، منبع مشترک">
+        <p>
+          دو فرایند را در دو <Ltr>network namespace</Ltr> جدا به نام‌های{' '}
+          <Ltr>red</Ltr> و <Ltr>blue</Ltr> بگذارید. هر کدام فقط کارت شبکهٔ خودش
+          را می‌بیند، اما هر دو روی همان هستهٔ لینوکس اجرا می‌شوند، به همان دیسک
+          فیزیکی می‌نویسند و اگر در یک <Ltr>cgroup</Ltr> قرار بگیرند، سقف حافظه
+          و <Ltr>CPU</Ltr> بینشان مشترک است. اگر یکی حافظه را پر کند، دیگری هم
+          کم می‌آورد؛ چون <Ltr>namespace</Ltr> فقط دید را جدا کرده بود، نه منبع
+          را.
+        </p>
+      </Callout>
+      <CodeBlock code={sharedResourceDemo} language="bash" filename="terminal" />
       <CodeBlock code={cgroupCompare} language="bash" filename="terminal" />
       <table>
         <thead>
