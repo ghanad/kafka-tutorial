@@ -61,7 +61,7 @@ const kafkaSectionsInput: CourseSectionInput[] = [
         title: 'Topicها و Partitionها',
         description:
           'چرا Topic به Partition تقسیم می‌شود، مقیاس‌پذیری چگونه به دست می‌آید و ترتیب پیام‌ها کجا تضمین می‌شود.',
-        readingTime: 10,
+        readingTime: 14,
         sectionId: 'architecture',
         status: 'published',
       },
