@@ -810,6 +810,9 @@ export const lessonContents: Record<string, LessonContent> = {
       'RedisBackupUpgradeContent',
     ),
   },
+  'linux-namespaces': {
+    Content: lazyLesson(() => import('./linuxNamespaces'), 'LinuxNamespacesContent'),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
