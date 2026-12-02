@@ -8,6 +8,7 @@ const PROGRESS_STATE_KEYS = [
   'bookmarks',
   'notes',
   'inlineNotes',
+  'highlights',
 ] as const
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -21,6 +22,7 @@ export function getPersistedSnapshot(): PersistedAppState {
     bookmarks: state.bookmarks,
     notes: state.notes,
     inlineNotes: state.inlineNotes,
+    highlights: state.highlights,
     theme: state.theme,
     lastVisitedLesson: state.lastVisitedLesson,
     fontSize: state.fontSize,

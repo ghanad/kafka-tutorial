@@ -1,29 +1,42 @@
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Copy, FileText, LocateFixed, PencilLine, Trash2 } from 'lucide-react'
+import {
+  Check,
+  Copy,
+  FileText,
+  Highlighter,
+  LocateFixed,
+  PencilLine,
+  Trash2,
+} from 'lucide-react'
 import { useAppStore } from '../../store/useAppStore'
-import type { InlineNote } from '../../store/useAppStore'
+import type { InlineNote, TextHighlight } from '../../store/useAppStore'
 import { copyTextToClipboard } from '../../utils/clipboard'
 import { cn } from '../../utils/cn'
 import { previewQuote } from '../../utils/inlineNoteAnchor'
 import { toPersianDigits } from '../../utils/persianDigits'
 import { Badge } from '../ui/Badge'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/Card'
+import { getHighlightColorOption } from '../notes/highlightColors'
 
 interface LessonNotesProps {
   lessonId: string
   className?: string
   onOpenInlineNote?: (noteId: string) => void
+  onOpenHighlight?: (highlightId: string) => void
 }
 
 const NO_INLINE_NOTES: InlineNote[] = []
+const NO_HIGHLIGHTS: TextHighlight[] = []
 
 export const LessonNotes = forwardRef<HTMLTextAreaElement, LessonNotesProps>(
-  function LessonNotes({ lessonId, className, onOpenInlineNote }, ref) {
+  function LessonNotes({ lessonId, className, onOpenInlineNote, onOpenHighlight }, ref) {
     const savedNote = useAppStore((state) => state.notes[lessonId] ?? '')
     const inlineNotes = useAppStore((state) => state.inlineNotes[lessonId] ?? NO_INLINE_NOTES)
+    const highlights = useAppStore((state) => state.highlights[lessonId] ?? NO_HIGHLIGHTS)
     const setLessonNote = useAppStore((state) => state.setLessonNote)
     const deleteLessonNote = useAppStore((state) => state.deleteLessonNote)
     const deleteInlineNote = useAppStore((state) => state.deleteInlineNote)
+    const deleteHighlight = useAppStore((state) => state.deleteHighlight)
 
     const [value, setValue] = useState(savedNote)
     const [isCopied, setIsCopied] = useState(false)
@@ -35,6 +48,11 @@ export const LessonNotes = forwardRef<HTMLTextAreaElement, LessonNotesProps>(
     const sortedInlineNotes = useMemo(
       () => [...inlineNotes].sort((a, b) => b.createdAt - a.createdAt),
       [inlineNotes],
+    )
+
+    const sortedHighlights = useMemo(
+      () => [...highlights].sort((a, b) => b.createdAt - a.createdAt),
+      [highlights],
     )
 
     // Sync state when lessonId changes
@@ -108,8 +126,13 @@ export const LessonNotes = forwardRef<HTMLTextAreaElement, LessonNotesProps>(
       }
     }
 
+    function handleDeleteHighlight(highlightId: string) {
+      deleteHighlight(lessonId, highlightId)
+    }
+
     const hasContent = value.trim().length > 0
     const hasInlineNotes = sortedInlineNotes.length > 0
+    const hasHighlights = sortedHighlights.length > 0
 
     return (
       <Card
@@ -130,13 +153,95 @@ export const LessonNotes = forwardRef<HTMLTextAreaElement, LessonNotesProps>(
                 {toPersianDigits(sortedInlineNotes.length)} روی متن
               </Badge>
             )}
+            {hasHighlights && (
+              <Badge variant="primary" size="sm">
+                {toPersianDigits(sortedHighlights.length)} هایلایت
+              </Badge>
+            )}
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-500">
-            انتخاب متن برای یادداشت درون‌خطی
+            انتخاب متن برای هایلایت یا یادداشت درون‌خطی
           </p>
         </CardHeader>
 
         <CardContent className="space-y-3 px-4 pb-4 sm:px-5 sm:pb-5">
+          {hasHighlights && (
+            <section aria-labelledby="text-highlights-title" className="space-y-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <Highlighter
+                    className="h-3.5 w-3.5 text-sky-500 dark:text-sky-400"
+                    aria-hidden="true"
+                  />
+                  <h4
+                    id="text-highlights-title"
+                    className="text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >
+                    هایلایت‌های متن
+                  </h4>
+                </div>
+                <span className="text-xs text-slate-500 dark:text-slate-500">
+                  برای تغییر رنگ، متن را دوباره انتخاب کنید.
+                </span>
+              </div>
+
+              <ul className="space-y-2">
+                {sortedHighlights.map((highlight) => {
+                  const color = getHighlightColorOption(highlight.color)
+                  return (
+                    <li
+                      key={highlight.id}
+                      className="rounded-control border border-slate-200/80 bg-slate-50/60 p-2.5 dark:border-slate-800 dark:bg-slate-900/40"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onOpenHighlight?.(highlight.id)}
+                        className="flex w-full items-start gap-2 text-start"
+                        title="نمایش این هایلایت در متن درس"
+                        aria-label={`نمایش هایلایت متن «${previewQuote(highlight.anchor.quote, 80)}» در متن درس`}
+                      >
+                        <span
+                          className={cn(
+                            'mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full',
+                            color.dot,
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span
+                          dir="auto"
+                          className="line-clamp-2 text-xs leading-6 text-slate-600 dark:text-slate-300"
+                        >
+                          «{previewQuote(highlight.anchor.quote, 160)}»
+                        </span>
+                      </button>
+
+                      <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onOpenHighlight?.(highlight.id)}
+                          className="inline-flex min-h-6 items-center gap-1 rounded-control px-1.5 py-1 text-xs font-medium text-sky-700 transition-colors duration-150 ease-soft motion-reduce:transition-none hover:bg-sky-50 hover:text-sky-900 dark:text-sky-300 dark:hover:bg-sky-950/40 dark:hover:text-sky-100"
+                        >
+                          <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
+                          نمایش در متن
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteHighlight(highlight.id)}
+                          className="inline-flex min-h-6 items-center gap-1 rounded-control px-1.5 py-1 text-xs font-medium text-slate-500 transition-colors duration-150 ease-soft motion-reduce:transition-none hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                          aria-label="حذف این هایلایت"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          حذف
+                        </button>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )}
+
           {hasInlineNotes && (
             <section aria-labelledby="inline-notes-title" className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">

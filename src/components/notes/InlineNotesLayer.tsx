@@ -9,10 +9,15 @@ import {
 } from 'react'
 import type { CSSProperties, RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import { PencilLine } from 'lucide-react'
+import { Check, PencilLine, Trash2 } from 'lucide-react'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { useAppStore } from '../../store/useAppStore'
-import type { InlineNote, NoteAnchor } from '../../store/useAppStore'
+import type {
+  HighlightColor,
+  InlineNote,
+  NoteAnchor,
+  TextHighlight,
+} from '../../store/useAppStore'
 import { cn } from '../../utils/cn'
 import {
   createNoteAnchor,
@@ -23,11 +28,17 @@ import {
   previewQuote,
 } from '../../utils/inlineNoteAnchor'
 import type { NoteHighlight } from '../../utils/inlineNoteAnchor'
+import {
+  HIGHLIGHT_COLOR_OPTIONS,
+  HIGHLIGHT_RECT_ACTIVE_CLASSES,
+  HIGHLIGHT_RECT_CLASSES,
+} from './highlightColors'
 import { InlineNoteComposer } from './InlineNoteComposer'
 import type { InlineNoteSaveStatus } from './InlineNoteComposer'
 
 export interface InlineNotesLayerHandle {
   openNote: (noteId: string) => void
+  openHighlight: (highlightId: string) => void
 }
 
 interface InlineNotesLayerProps {
@@ -38,7 +49,8 @@ interface InlineNotesLayerProps {
 interface DraftSelection {
   anchor: NoteAnchor
   rect: DOMRect
-  existingId: string | null
+  existingNoteId: string | null
+  existingHighlightId: string | null
 }
 
 interface EditorState {
@@ -48,7 +60,8 @@ interface EditorState {
 }
 
 const NO_INLINE_NOTES: InlineNote[] = []
-const TOOLBAR_WIDTH = 168
+const NO_HIGHLIGHTS: TextHighlight[] = []
+const TOOLBAR_WIDTH = 300
 const TOOLBAR_HEIGHT = 44
 const TOOLBAR_MARGIN = 8
 
@@ -181,17 +194,23 @@ function areHighlightsEqual(a: NoteHighlight[], b: NoteHighlight[]): boolean {
 export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLayerProps>(
   function InlineNotesLayer({ lessonId, contentRef }, ref) {
     const notes = useAppStore((state) => state.inlineNotes[lessonId] ?? NO_INLINE_NOTES)
+    const highlights = useAppStore((state) => state.highlights[lessonId] ?? NO_HIGHLIGHTS)
     const addInlineNote = useAppStore((state) => state.addInlineNote)
     const updateInlineNote = useAppStore((state) => state.updateInlineNote)
     const deleteInlineNote = useAppStore((state) => state.deleteInlineNote)
+    const addHighlight = useAppStore((state) => state.addHighlight)
+    const setHighlightColor = useAppStore((state) => state.setHighlightColor)
+    const deleteHighlight = useAppStore((state) => state.deleteHighlight)
     const isDesktop = useMediaQuery('(min-width: 768px)')
 
     const [draft, setDraft] = useState<DraftSelection | null>(null)
     const [editor, setEditor] = useState<EditorState | null>(null)
     const [body, setBody] = useState('')
     const [saveStatus, setSaveStatus] = useState<InlineNoteSaveStatus>('idle')
-    const [highlights, setHighlights] = useState<NoteHighlight[]>([])
+    const [noteHighlights, setNoteHighlights] = useState<NoteHighlight[]>([])
+    const [textHighlights, setTextHighlights] = useState<NoteHighlight[]>([])
     const [flashNoteId, setFlashNoteId] = useState<string | null>(null)
+    const [flashHighlightId, setFlashHighlightId] = useState<string | null>(null)
     const [keyboardInset, setKeyboardInset] = useState(0)
     const [, setViewportTick] = useState(0)
 
@@ -201,12 +220,18 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
     const bodyRef = useRef('')
     const savedBodyRef = useRef('')
     const notesRef = useRef(notes)
+    const highlightsRef = useRef(highlights)
     const flashTimerRef = useRef(0)
+    const highlightFlashTimerRef = useRef(0)
     const returnFocusRef = useRef<HTMLElement | null>(null)
 
     useEffect(() => {
       notesRef.current = notes
     }, [notes])
+
+    useEffect(() => {
+      highlightsRef.current = highlights
+    }, [highlights])
 
     const getCurrentNotes = useCallback(
       () => useAppStore.getState().inlineNotes[lessonId] ?? NO_INLINE_NOTES,
@@ -218,11 +243,18 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
       [notes],
     )
 
-    // Resolve anchors to highlight rectangles whenever notes or layout change.
+    const highlightsById = useMemo(
+      () => new Map(highlights.map((highlight) => [highlight.id, highlight])),
+      [highlights],
+    )
+
+    // Resolve anchors to highlight rectangles whenever notes, highlights or
+    // layout change.
     useEffect(() => {
       const container = contentRef.current
-      if (!container || notes.length === 0) {
-        setHighlights([])
+      if (!container || (notes.length === 0 && highlights.length === 0)) {
+        setNoteHighlights([])
+        setTextHighlights([])
         return
       }
 
@@ -235,9 +267,19 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
         if (!node) return
 
         const origin = node.parentElement ?? node
-        const next = measureNoteHighlights(node, origin, notesRef.current)
-        setHighlights((previous) =>
-          areHighlightsEqual(previous, next) ? previous : next,
+        const nextNotes = measureNoteHighlights(node, origin, notesRef.current)
+        const nextTextHighlights = measureNoteHighlights(
+          node,
+          origin,
+          highlightsRef.current,
+        )
+        setNoteHighlights((previous) =>
+          areHighlightsEqual(previous, nextNotes) ? previous : nextNotes,
+        )
+        setTextHighlights((previous) =>
+          areHighlightsEqual(previous, nextTextHighlights)
+            ? previous
+            : nextTextHighlights,
         )
       }
 
@@ -281,7 +323,7 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
         settingsObserver.disconnect()
         window.removeEventListener('resize', handleResize)
       }
-    }, [contentRef, lessonId, notes])
+    }, [contentRef, lessonId, notes, highlights])
 
     // Turn a finished text selection into a floating "add note" affordance.
     useEffect(() => {
@@ -304,12 +346,18 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
         const rect = getRangeAnchorRect(range)
         if (!rect) return
 
-        const existing = notesRef.current.find((note) => isSameAnchor(note.anchor, anchor))
+        const existingNote = notesRef.current.find((note) =>
+          isSameAnchor(note.anchor, anchor),
+        )
+        const existingHighlight = highlightsRef.current.find((highlight) =>
+          isSameAnchor(highlight.anchor, anchor),
+        )
 
         setDraft({
           anchor,
           rect,
-          existingId: existing?.id ?? null,
+          existingNoteId: existingNote?.id ?? null,
+          existingHighlightId: existingHighlight?.id ?? null,
         })
       }
 
@@ -402,7 +450,8 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
       setBody('')
       savedBodyRef.current = ''
       setSaveStatus('idle')
-      setHighlights([])
+      setNoteHighlights([])
+      setTextHighlights([])
     }, [lessonId])
 
     // Debounced autosave, so closing the popover never loses a note.
@@ -463,7 +512,10 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
     }, [closeEditor])
 
     useEffect(() => {
-      return () => window.clearTimeout(flashTimerRef.current)
+      return () => {
+        window.clearTimeout(flashTimerRef.current)
+        window.clearTimeout(highlightFlashTimerRef.current)
+      }
     }, [])
 
     // Recompute the anchored composer position on window resize/rotation.
@@ -556,19 +608,93 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
       [contentRef, getCurrentNotes, openEditor],
     )
 
-    useImperativeHandle(ref, () => ({ openNote }), [openNote])
+    const scrollAnchorIntoView = useCallback(
+      (anchor: NoteAnchor) => {
+        const root = contentRef.current
+        if (!root) return
+
+        const range = findAnchorRange(root, anchor)
+        if (!range) return
+
+        const anchorRect = getRangeAnchorRect(range)
+        if (!anchorRect) return
+
+        const rootElement = document.documentElement
+        const previousScrollBehavior = rootElement.style.scrollBehavior
+        rootElement.style.scrollBehavior = 'auto'
+        window.scrollBy(
+          0,
+          anchorRect.top + anchorRect.height / 2 - window.innerHeight / 2,
+        )
+        rootElement.style.scrollBehavior = previousScrollBehavior
+      },
+      [contentRef],
+    )
+
+    const openHighlight = useCallback(
+      (highlightId: string) => {
+        const highlight = highlightsRef.current.find((item) => item.id === highlightId)
+        if (!highlight) return
+
+        scrollAnchorIntoView(highlight.anchor)
+
+        window.clearTimeout(highlightFlashTimerRef.current)
+        setFlashHighlightId(highlight.id)
+        highlightFlashTimerRef.current = window.setTimeout(
+          () => setFlashHighlightId(null),
+          1800,
+        )
+      },
+      [scrollAnchorIntoView],
+    )
+
+    useImperativeHandle(ref, () => ({ openNote, openHighlight }), [openNote, openHighlight])
 
     function startEditing() {
       if (!draft) return
 
-      const existing = draft.existingId
-        ? getCurrentNotes().find((note) => note.id === draft.existingId)
+      const existing = draft.existingNoteId
+        ? getCurrentNotes().find((note) => note.id === draft.existingNoteId)
         : undefined
 
       openEditor(
         { noteId: existing?.id ?? null, anchor: draft.anchor, rect: draft.rect },
         existing?.body ?? '',
       )
+    }
+
+    function applyHighlight(color: HighlightColor) {
+      if (!draft) return
+
+      if (draft.existingHighlightId) {
+        setHighlightColor(lessonId, draft.existingHighlightId, color)
+        window.clearTimeout(highlightFlashTimerRef.current)
+        setFlashHighlightId(draft.existingHighlightId)
+        highlightFlashTimerRef.current = window.setTimeout(
+          () => setFlashHighlightId(null),
+          1200,
+        )
+      } else {
+        const id = addHighlight(lessonId, draft.anchor, color)
+        if (id) {
+          window.clearTimeout(highlightFlashTimerRef.current)
+          setFlashHighlightId(id)
+          highlightFlashTimerRef.current = window.setTimeout(
+            () => setFlashHighlightId(null),
+            1200,
+          )
+        }
+      }
+
+      setDraft(null)
+      window.getSelection()?.removeAllRanges()
+    }
+
+    function removeDraftHighlight() {
+      if (!draft?.existingHighlightId) return
+      deleteHighlight(lessonId, draft.existingHighlightId)
+      setDraft(null)
+      window.getSelection()?.removeAllRanges()
     }
 
     function handleBodyChange(value: string) {
@@ -591,11 +717,42 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
     }
 
     const editingId = editor?.noteId ?? null
+    const draftHighlightColor = draft?.existingHighlightId
+      ? highlightsById.get(draft.existingHighlightId)?.color
+      : undefined
 
     return (
       <>
+        <div className="pointer-events-none absolute inset-0 z-[9]" aria-hidden="true">
+          {textHighlights.map((highlight) => {
+            const color = highlightsById.get(highlight.id)?.color ?? 'yellow'
+            const isActive = highlight.id === flashHighlightId
+            return (
+              <span key={highlight.id}>
+                {highlight.rects.map((rect, index) => (
+                  <span
+                    key={`${highlight.id}-${index}`}
+                    className={cn(
+                      'absolute rounded-[3px] transition-colors',
+                      isActive
+                        ? HIGHLIGHT_RECT_ACTIVE_CLASSES[color]
+                        : HIGHLIGHT_RECT_CLASSES[color],
+                    )}
+                    style={{
+                      top: rect.top,
+                      left: rect.left,
+                      width: rect.width,
+                      height: rect.height,
+                    }}
+                  />
+                ))}
+              </span>
+            )
+          })}
+        </div>
+
         <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
-          {highlights.map((highlight) => {
+          {noteHighlights.map((highlight) => {
             const isActive = highlight.id === flashNoteId || highlight.id === editingId
             return (
               <span key={highlight.id}>
@@ -622,7 +779,7 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
         </div>
 
         <div className="pointer-events-none absolute inset-0 z-20">
-          {highlights.map((highlight) => {
+          {noteHighlights.map((highlight) => {
             if (!highlight.marker) return null
             const note = notesById.get(highlight.id)
             if (!note) return null
@@ -650,18 +807,60 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
             <div
               ref={toolbarRef}
               role="toolbar"
-              aria-label="یادداشت روی متن انتخاب‌شده"
+              aria-label="هایلایت و یادداشت روی متن انتخاب‌شده"
               style={getToolbarStyle(draft.rect)}
-              className="fixed z-[70] rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/95"
+              className="fixed z-[70] flex items-center gap-1 rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/95"
             >
               <button
                 type="button"
                 onClick={startEditing}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-amber-100 px-3 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-amber-950 dark:text-amber-200 dark:hover:bg-amber-900"
+                className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-amber-100 px-2.5 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-amber-950 dark:text-amber-200 dark:hover:bg-amber-900"
               >
                 <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
-                {draft.existingId ? 'ویرایش یادداشت' : 'یادداشت'}
+                {draft.existingNoteId ? 'ویرایش یادداشت' : 'یادداشت'}
               </button>
+
+              <span
+                className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700"
+                aria-hidden="true"
+              />
+
+              <div className="flex items-center gap-1" role="group" aria-label="رنگ هایلایت">
+                {HIGHLIGHT_COLOR_OPTIONS.map((option) => {
+                  const isActive = draftHighlightColor === option.id
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      onClick={() => applyHighlight(option.id)}
+                      aria-label={`هایلایت ${option.label}`}
+                      aria-pressed={isActive}
+                      title={`هایلایت ${option.label}`}
+                      className={cn(
+                        'flex h-7 w-7 items-center justify-center rounded-full border border-black/10 text-slate-700 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-white/15',
+                        option.swatch,
+                        isActive && 'ring-2 ring-slate-500 dark:ring-slate-300',
+                      )}
+                    >
+                      {isActive && (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+
+              {draft.existingHighlightId && (
+                <button
+                  type="button"
+                  onClick={removeDraftHighlight}
+                  aria-label="حذف هایلایت"
+                  title="حذف هایلایت"
+                  className="ms-0.5 flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              )}
             </div>,
             document.body,
           )}

@@ -25,6 +25,16 @@ export interface InlineNote {
   updatedAt: number
 }
 
+export const HIGHLIGHT_COLORS = ['yellow', 'green', 'blue', 'pink'] as const
+export type HighlightColor = (typeof HIGHLIGHT_COLORS)[number]
+
+export interface TextHighlight {
+  id: string
+  anchor: NoteAnchor
+  color: HighlightColor
+  createdAt: number
+}
+
 export const NOTE_QUOTE_MAX_LENGTH = 2000
 export const NOTE_CONTEXT_MAX_LENGTH = 120
 
@@ -33,6 +43,7 @@ export interface AppStore {
   bookmarks: string[]
   notes: Record<string, string>
   inlineNotes: Record<string, InlineNote[]>
+  highlights: Record<string, TextHighlight[]>
   theme: Theme
   lastVisitedLesson: string | null
   fontSize: FontSize
@@ -53,6 +64,9 @@ export interface AppStore {
   addInlineNote: (lessonId: string, anchor: NoteAnchor, body: string) => string
   updateInlineNote: (lessonId: string, noteId: string, body: string) => void
   deleteInlineNote: (lessonId: string, noteId: string) => void
+  addHighlight: (lessonId: string, anchor: NoteAnchor, color: HighlightColor) => string
+  setHighlightColor: (lessonId: string, highlightId: string, color: HighlightColor) => void
+  deleteHighlight: (lessonId: string, highlightId: string) => void
   setTheme: (theme: Theme) => void
   toggleTheme: () => void
   setFontSize: (fontSize: FontSize) => void
@@ -77,6 +91,7 @@ export type PersistedAppState = Pick<
   | 'bookmarks'
   | 'notes'
   | 'inlineNotes'
+  | 'highlights'
   | 'theme'
   | 'lastVisitedLesson'
   | 'fontSize'
@@ -88,7 +103,7 @@ export type PersistedAppState = Pick<
 >
 
 export const STORAGE_KEY = 'kafka-tutorial-store'
-export const STORE_VERSION = 7
+export const STORE_VERSION = 8
 
 const fontSizes: FontSize[] = ['sm', 'md', 'lg', 'xl']
 
@@ -106,6 +121,7 @@ const initialPersistedState: PersistedAppState = {
   bookmarks: [],
   notes: {},
   inlineNotes: {},
+  highlights: {},
   theme: 'light',
   lastVisitedLesson: null,
   fontSize: 'md',
@@ -118,6 +134,10 @@ const initialPersistedState: PersistedAppState = {
 
 function createInlineNoteId(): string {
   return `note-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+function createHighlightId(): string {
+  return `hl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 }
 
 function uniqueStrings(value: unknown): string[] {
@@ -203,6 +223,54 @@ function sanitizeInlineNotes(value: unknown): Record<string, InlineNote[]> {
   return result
 }
 
+function sanitizeHighlightColor(value: unknown): HighlightColor {
+  return typeof value === 'string' && (HIGHLIGHT_COLORS as readonly string[]).includes(value)
+    ? (value as HighlightColor)
+    : 'yellow'
+}
+
+function sanitizeHighlights(value: unknown): Record<string, TextHighlight[]> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+  const result: Record<string, TextHighlight[]> = {}
+
+  for (const [lessonId, list] of Object.entries(value)) {
+    if (!Array.isArray(list)) continue
+
+    const highlights: TextHighlight[] = []
+    const usedIds = new Set<string>()
+
+    for (const raw of list) {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue
+      const data = raw as Partial<TextHighlight>
+      const anchor = sanitizeAnchor(data.anchor)
+      if (!anchor) continue
+
+      let id =
+        typeof data.id === 'string' && data.id.length > 0 ? data.id : createHighlightId()
+      if (usedIds.has(id)) id = createHighlightId()
+      usedIds.add(id)
+
+      const createdAt =
+        typeof data.createdAt === 'number' && Number.isFinite(data.createdAt)
+          ? data.createdAt
+          : Date.now()
+
+      highlights.push({
+        id,
+        anchor,
+        color: sanitizeHighlightColor(data.color),
+        createdAt,
+      })
+    }
+
+    if (highlights.length > 0) {
+      result[lessonId] = highlights
+    }
+  }
+
+  return result
+}
+
 function sanitizeFontSize(value: unknown): FontSize {
   if (value === 'sm' || value === 'md' || value === 'lg' || value === 'xl') {
     return value
@@ -238,6 +306,7 @@ function sanitizePersistedState(value: unknown): PersistedAppState {
     bookmarks: uniqueStrings(data.bookmarks),
     notes: sanitizeNotes(data.notes),
     inlineNotes: sanitizeInlineNotes(data.inlineNotes),
+    highlights: sanitizeHighlights(data.highlights),
     theme: data.theme === 'dark' ? 'dark' : 'light',
     lastVisitedLesson:
       typeof data.lastVisitedLesson === 'string' ? data.lastVisitedLesson : null,
@@ -358,6 +427,63 @@ export const useAppStore = create<AppStore>()(
           return { inlineNotes: nextInlineNotes }
         }),
 
+      addHighlight: (lessonId, anchor, color) => {
+        if (anchor.quote.trim().length === 0) return ''
+
+        const highlight: TextHighlight = {
+          id: createHighlightId(),
+          anchor,
+          color: sanitizeHighlightColor(color),
+          createdAt: Date.now(),
+        }
+
+        set((state) => ({
+          highlights: {
+            ...state.highlights,
+            [lessonId]: [...(state.highlights[lessonId] ?? []), highlight],
+          },
+        }))
+
+        return highlight.id
+      },
+
+      setHighlightColor: (lessonId, highlightId, color) =>
+        set((state) => {
+          const list = state.highlights[lessonId]
+          if (!list || !list.some((highlight) => highlight.id === highlightId)) {
+            return state
+          }
+
+          return {
+            highlights: {
+              ...state.highlights,
+              [lessonId]: list.map((highlight) =>
+                highlight.id === highlightId
+                  ? { ...highlight, color: sanitizeHighlightColor(color) }
+                  : highlight,
+              ),
+            },
+          }
+        }),
+
+      deleteHighlight: (lessonId, highlightId) =>
+        set((state) => {
+          const list = state.highlights[lessonId]
+          if (!list) return state
+
+          const nextList = list.filter((highlight) => highlight.id !== highlightId)
+          if (nextList.length === list.length) return state
+
+          const nextHighlights = { ...state.highlights }
+          if (nextList.length > 0) {
+            nextHighlights[lessonId] = nextList
+          } else {
+            delete nextHighlights[lessonId]
+          }
+
+          return { highlights: nextHighlights }
+        }),
+
       setTheme: (theme) => set({ theme }),
 
       toggleTheme: () =>
@@ -413,6 +539,7 @@ export const useAppStore = create<AppStore>()(
         bookmarks: state.bookmarks,
         notes: state.notes,
         inlineNotes: state.inlineNotes,
+        highlights: state.highlights,
         theme: state.theme,
         lastVisitedLesson: state.lastVisitedLesson,
         fontSize: state.fontSize,

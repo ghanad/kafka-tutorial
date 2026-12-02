@@ -500,6 +500,9 @@ export function LessonLayout({
           <LessonNotes
             lessonId={lesson.id}
             onOpenInlineNote={(noteId) => inlineNotesRef.current?.openNote(noteId)}
+            onOpenHighlight={(highlightId) =>
+              inlineNotesRef.current?.openHighlight(highlightId)
+            }
           />
         </motion.div>
 

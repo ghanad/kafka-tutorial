@@ -221,9 +221,9 @@ Follow this order and reuse existing components and tokens:
 ## State and persistence
 
 - Storage key: `kafka-tutorial-store`.
-- Current schema version: `7` (`STORE_VERSION` in `src/store/useAppStore.ts`).
+- Current schema version: `8` (`STORE_VERSION` in `src/store/useAppStore.ts`).
 - Persisted fields: `completedLessons`, `bookmarks`, `notes`, `inlineNotes`,
-  `theme`, `lastVisitedLesson`, `fontSize`, `fontFamily`, `lineHeight`,
+  `highlights`, `theme`, `lastVisitedLesson`, `fontSize`, `fontFamily`, `lineHeight`,
   `collapsedSections`, `sidebarCollapsed`, `tocCollapsed`.
 - If the persisted schema changes, bump `STORE_VERSION` and update
   `sanitizePersistedState` so old data migrates safely.
