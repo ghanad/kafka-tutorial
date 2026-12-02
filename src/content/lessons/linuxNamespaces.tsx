@@ -2,6 +2,7 @@ import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
+import { NamespaceExplainer } from '../../components/simulators/NamespaceExplainer'
 
 const inspectDemo = `# هر فرایند در /proc فهرستی از namespaceهای خودش را دارد
 $ ls -l /proc/$$/ns
@@ -203,6 +204,12 @@ export function LinuxNamespacesContent() {
           <Ltr>Cgroup</Ltr> است. این دو مکمل هم‌اند، نه جایگزین هم.
         </p>
       </Callout>
+      <p>
+        در نمودار تعاملی زیر یک فرایند را روی میزبان می‌بینید و سپس هر نوع
+        namespace را یکی‌یکی اضافه می‌کنیم. نمای میزبان ثابت می‌ماند و فقط نمای
+        فرایند عوض می‌شود؛ همین تفاوت، جوهرهٔ جداسازی دید است.
+      </p>
+      <NamespaceExplainer />
 
       <h2>چرا Namespace مهم است؟</h2>
       <p>
@@ -322,7 +329,8 @@ export function LinuxNamespacesContent() {
         <Ltr>PID namespace</Ltr> شماره‌گذاری فرایندها را از نو شروع می‌کند. یک
         نکتهٔ مهم: فقط <strong>فرزندان</strong> فرایندی که namespace را ساخته
         وارد آن می‌شوند. به همین دلیل معمولاً همراه <Ltr>--fork</Ltr> استفاده
-        می‌شود تا یک فرزند در namespace جدید متولد شود.
+        می‌شود تا یک فرزند در namespace جدید متولد شود؛ همان چیزی که در گام سوم
+        نمودار بالا دیدید.
       </p>
       <CodeBlock code={pidDemo} language="bash" filename="terminal" />
       <p>
