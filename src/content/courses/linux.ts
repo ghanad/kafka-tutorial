@@ -19,6 +19,24 @@ const linuxSectionsInput: CourseSectionInput[] = [
       },
     ],
   },
+  {
+    id: 'linux-kernel',
+    title: 'کرنل',
+    description:
+      'کارکرد هستهٔ لینوکس، ساختار آن و سازوکارهایی که فرایندها و سخت‌افزار را به هم متصل می‌کنند.',
+    lessons: [
+      {
+        id: 'linux-user-kernel-space',
+        slug: 'linux-user-kernel-space',
+        title: 'User Space و Kernel Space: مرز فرایند و هسته',
+        description:
+          'تفاوت user space و kernel space، سطح دسترسی ring 3 و ring 0، مسیر یک system call از ثبات‌ها تا sys_call_table و VFS، کپی امن با copy_from_user و copy_to_user، page cache و اینکه چرا خطای یک برنامه کل سیستم را نمی‌اندازد.',
+        readingTime: 20,
+        sectionId: 'linux-kernel',
+        status: 'published',
+      },
+    ],
+  },
 ]
 
 export const linuxCourse: Course = {

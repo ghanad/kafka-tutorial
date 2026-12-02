@@ -813,6 +813,12 @@ export const lessonContents: Record<string, LessonContent> = {
   'linux-namespaces': {
     Content: lazyLesson(() => import('./linuxNamespaces'), 'LinuxNamespacesContent'),
   },
+  'linux-user-kernel-space': {
+    Content: lazyLesson(
+      () => import('./linuxUserKernelSpace'),
+      'LinuxUserKernelSpaceContent',
+    ),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
