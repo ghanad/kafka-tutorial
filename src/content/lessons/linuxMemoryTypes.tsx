@@ -107,7 +107,7 @@ export function LinuxMemoryTypesContent() {
         داخلی خودش تقسیم می‌کند.
       </p>
 
-      <h2>۱. مقدمه: سیستم‌عامل چگونه حافظه را مدیریت می‌کند؟</h2>
+      <h2>مقدمه: سیستم‌عامل چگونه حافظه را مدیریت می‌کند؟</h2>
       <p>
         وقتی چندین برنامه به‌صورت هم‌زمان روی یک سیستم اجرا می‌شوند، چه کسی
         تصمیم می‌گیرد هر برنامه چقدر حافظه دریافت کند؟ این حافظه در کجای{' '}
@@ -133,7 +133,7 @@ export function LinuxMemoryTypesContent() {
         <Ltr>Linux</Ltr> آشنا شویم.
       </p>
 
-      <h2>۲. ساختار کلی حافظه در Linux</h2>
+      <h2>ساختار کلی حافظه در Linux</h2>
       <p>
         از دید سیستم‌عامل، حافظه فقط فضایی نیست که برنامه‌ها اطلاعات خود را در
         آن ذخیره می‌کنند. <Ltr>Kernel</Ltr> باید حافظه را بین{' '}
@@ -164,7 +164,7 @@ export function LinuxMemoryTypesContent() {
         مهم‌ترین بخش‌های مدیریت حافظه است.
       </p>
 
-      <h3>۲.۱. Physical Memory</h3>
+      <h3>Physical Memory</h3>
       <p>
         <Ltr>Physical Memory</Ltr> همان حافظهٔ <Ltr>RAM</Ltr> واقعی سیستم است.
         برای مثال، فرض کنید یک سرور دارای ۳۲ گیگابایت <Ltr>RAM</Ltr> است. این
@@ -178,7 +178,7 @@ export function LinuxMemoryTypesContent() {
         است.
       </p>
 
-      <h3>۲.۲. Virtual Memory</h3>
+      <h3>Virtual Memory</h3>
       <p>
         در <Ltr>Linux</Ltr> هر <Ltr>Process</Ltr> یک فضای آدرس مجازی مستقل دارد
         که به آن <Ltr>Virtual Address Space</Ltr> گفته می‌شود. برنامه‌ها به‌جای
@@ -213,7 +213,7 @@ export function LinuxMemoryTypesContent() {
         </p>
       </Callout>
 
-      <h3>۲.۳. تفاوت Virtual Memory و Physical Memory</h3>
+      <h3>تفاوت Virtual Memory و Physical Memory</h3>
       <table>
         <thead>
           <tr>
@@ -254,7 +254,7 @@ export function LinuxMemoryTypesContent() {
         برای درک بهتر این موضوع، باید با مفهوم <Ltr>Page</Ltr> آشنا شویم.
       </p>
 
-      <h3>۲.۴. Page و Page Frame</h3>
+      <h3>Page و Page Frame</h3>
       <p>
         <Ltr>Kernel</Ltr> حافظه را معمولاً در واحدهایی به نام <Ltr>Page</Ltr>{' '}
         مدیریت می‌کند. <Ltr>Page</Ltr> کوچک‌ترین واحد معمول مدیریت حافظهٔ مجازی
@@ -278,7 +278,7 @@ export function LinuxMemoryTypesContent() {
         <Ltr>Page Table</Ltr> و <Ltr>Page Fault</Ltr> بیشتر آشنا می‌شویم.
       </p>
 
-      <h2>۳. ساختار حافظه یک Process در Linux</h2>
+      <h2>ساختار حافظه یک Process در Linux</h2>
       <p>
         حالا که تفاوت <Ltr>Virtual Memory</Ltr> و <Ltr>Physical Memory</Ltr> را
         شناختیم، باید ببینیم یک برنامه در زمان اجرا چگونه از فضای حافظه استفاده
@@ -287,7 +287,7 @@ export function LinuxMemoryTypesContent() {
         ساختار متداول حافظهٔ یک <Ltr>Process</Ltr> شامل بخش‌های زیر است:
       </p>
 
-      <h3>۳.۱. Text Segment</h3>
+      <h3>Text Segment</h3>
       <p>
         این بخش شامل دستورالعمل‌های اجرایی برنامه یا <Ltr>Machine Code</Ltr> است.
         برای مثال، زمانی که یک برنامهٔ کامپایل‌شده را اجرا می‌کنیم، کدهای اجرایی
@@ -295,7 +295,7 @@ export function LinuxMemoryTypesContent() {
         دارد و تغییر مستقیم آن مجاز نیست.
       </p>
 
-      <h3>۳.۲. Data Segment</h3>
+      <h3>Data Segment</h3>
       <p>
         این بخش شامل متغیرهای سراسری و متغیرهای <Ltr>Static</Ltr> است که مقدار
         اولیه دارند. برای مثال:
@@ -305,7 +305,7 @@ export function LinuxMemoryTypesContent() {
         متغیر <Ltr>counter</Ltr> در <Ltr>Data Segment</Ltr> قرار می‌گیرد.
       </p>
 
-      <h3>۳.۳. BSS Segment</h3>
+      <h3>BSS Segment</h3>
       <p>
         این بخش شامل متغیرهای سراسری و <Ltr>Static</Ltr> است که مقدار اولیه
         ندارند یا مقدار اولیهٔ آن‌ها صفر است. برای مثال:
@@ -315,7 +315,7 @@ export function LinuxMemoryTypesContent() {
         این متغیرها در زمان شروع برنامه مقدار صفر خواهند داشت.
       </p>
 
-      <h3>۳.۴. Heap</h3>
+      <h3>Heap</h3>
       <p>
         <Ltr>Heap</Ltr> بخشی از فضای حافظهٔ <Ltr>Process</Ltr> است که برای
         تخصیص پویای حافظه استفاده می‌شود. برای مثال، زمانی که یک برنامه در زبان{' '}
@@ -330,7 +330,7 @@ export function LinuxMemoryTypesContent() {
         تأمین می‌کند.
       </p>
 
-      <h3>۳.۵. Stack</h3>
+      <h3>Stack</h3>
       <p>
         <Ltr>Stack</Ltr> برای نگهداری اطلاعات مربوط به اجرای توابع استفاده
         می‌شود. مواردی مانند متغیرهای محلی، آدرس بازگشت از تابع و اطلاعات مربوط
@@ -343,7 +343,7 @@ export function LinuxMemoryTypesContent() {
         دارد.
       </p>
 
-      <h3>۳.۶. Memory Mapping</h3>
+      <h3>Memory Mapping</h3>
       <p>
         بخشی از فضای آدرس <Ltr>Process</Ltr> نیز از طریق{' '}
         <Ltr>Memory Mapping</Ltr> ایجاد می‌شود. از این قابلیت برای موارد مختلفی
@@ -387,7 +387,7 @@ export function LinuxMemoryTypesContent() {
       </p>
       <LinuxMemoryExplainer />
 
-      <h2>۴. انواع حافظه از دید Linux</h2>
+      <h2>انواع حافظه از دید Linux</h2>
       <p>
         یکی از مهم‌ترین دسته‌بندی‌ها در مدیریت حافظهٔ <Ltr>Linux</Ltr>، تفاوت بین{' '}
         <Ltr>Anonymous Memory</Ltr> و <Ltr>File-backed Memory</Ltr> است. برای
@@ -395,7 +395,7 @@ export function LinuxMemoryTypesContent() {
         نگهداری چگونه مدیریت می‌شوند.
       </p>
 
-      <h3>۴.۱. Anonymous Memory</h3>
+      <h3>Anonymous Memory</h3>
       <p>
         <Ltr>Anonymous Memory</Ltr> به صفحاتی گفته می‌شود که پشتوانهٔ مستقیم یک
         فایل معمولی روی فایل‌سیستم ندارند. این حافظه معمولاً برای نگهداری
@@ -416,7 +416,7 @@ export function LinuxMemoryTypesContent() {
         <Ltr>Anonymous</Ltr> ممکن است به <Ltr>Swap</Ltr> منتقل شوند.
       </p>
 
-      <h3>۴.۲. File-backed Memory</h3>
+      <h3>File-backed Memory</h3>
       <p>
         <Ltr>File-backed Memory</Ltr> به صفحاتی گفته می‌شود که محتوای آن‌ها از
         یک فایل تأمین می‌شود. برای مثال:
@@ -435,7 +435,7 @@ export function LinuxMemoryTypesContent() {
         فایل اصلی خواند.
       </p>
 
-      <h3>۴.۳. تفاوت Anonymous و File-backed</h3>
+      <h3>تفاوت Anonymous و File-backed</h3>
       <table>
         <thead>
           <tr>
@@ -484,7 +484,7 @@ export function LinuxMemoryTypesContent() {
         </p>
       </Callout>
 
-      <h3>۴.۴. Private و Shared Memory</h3>
+      <h3>Private و Shared Memory</h3>
       <p>
         علاوه بر دسته‌بندی <Ltr>Anonymous</Ltr> و <Ltr>File-backed</Ltr>، یک
         دسته‌بندی دیگر نیز بر اساس نحوهٔ اشتراک‌گذاری حافظه وجود دارد.
@@ -521,7 +521,7 @@ export function LinuxMemoryTypesContent() {
         </p>
       </Callout>
 
-      <h2>۵. Page Cache و نحوه مدیریت فایل‌ها در RAM</h2>
+      <h2>Page Cache و نحوه مدیریت فایل‌ها در RAM</h2>
       <p>
         یکی از مهم‌ترین قابلیت‌های <Ltr>Linux</Ltr> برای افزایش کارایی، استفاده
         از <Ltr>Page Cache</Ltr> است. فرض کنید یک فایل بزرگ را از روی دیسک
@@ -539,7 +539,7 @@ export function LinuxMemoryTypesContent() {
         نباشد.
       </p>
 
-      <h3>۵.۱. چرا Page Cache اهمیت دارد؟</h3>
+      <h3>چرا Page Cache اهمیت دارد؟</h3>
       <p><Ltr>Page Cache</Ltr> باعث می‌شود:</p>
       <ul>
         <li>سرعت خواندن فایل‌ها افزایش پیدا کند.</li>
@@ -548,7 +548,7 @@ export function LinuxMemoryTypesContent() {
         <li>دسترسی مکرر به فایل‌ها با هزینهٔ کمتری انجام شود.</li>
       </ul>
 
-      <h3>۵.۲. ارتباط Page Cache و File-backed Memory</h3>
+      <h3>ارتباط Page Cache و File-backed Memory</h3>
       <p>
         این دو مفهوم بسیار به یکدیگر مرتبط هستند، اما یکسان نیستند.{' '}
         <Ltr>File-backed Memory</Ltr> به نگاشت صفحات مرتبط با یک فایل در فضای
@@ -560,7 +560,7 @@ export function LinuxMemoryTypesContent() {
         <Ltr>Process</Ltr> نگاشت شده باشد.
       </p>
 
-      <h3>۵.۳. Dirty Pages</h3>
+      <h3>Dirty Pages</h3>
       <p>
         وقتی اطلاعات موجود در <Ltr>Page Cache</Ltr> تغییر می‌کنند، ممکن است هنوز
         نسخهٔ جدید آن‌ها روی دیسک نوشته نشده باشد. به چنین صفحاتی{' '}
@@ -570,7 +570,7 @@ export function LinuxMemoryTypesContent() {
         نمی‌توان آن‌ها را مانند صفحات تمیز به‌سادگی حذف کرد.
       </p>
 
-      <h3>۵.۴. Buffer چیست؟</h3>
+      <h3>Buffer چیست؟</h3>
       <p>
         در <Ltr>Linux</Ltr> اصطلاح <Ltr>Buffer</Ltr> نیز در کنار{' '}
         <Ltr>Cache</Ltr> استفاده می‌شود. در خروجی ابزارهایی مانند{' '}
@@ -582,7 +582,7 @@ export function LinuxMemoryTypesContent() {
         حافظه تصور کرد.
       </p>
 
-      <h2>۶. Kernel Memory</h2>
+      <h2>Kernel Memory</h2>
       <p>
         تا اینجا بیشتر دربارهٔ حافظه‌ای صحبت کردیم که <Ltr>Process</Ltr>ها برای
         اجرای برنامه‌های خود استفاده می‌کنند. اما خود <Ltr>Linux Kernel</Ltr>{' '}
@@ -593,21 +593,21 @@ export function LinuxMemoryTypesContent() {
         اجزای <Ltr>Kernel Memory</Ltr> عبارت‌اند از:
       </p>
 
-      <h3>۶.۱. Kernel Stack</h3>
+      <h3>Kernel Stack</h3>
       <p>
         هر <Ltr>Thread</Ltr> در زمان اجرای کد <Ltr>Kernel</Ltr> به فضای{' '}
         <Ltr>Stack</Ltr> مخصوص به خودش نیاز دارد. این فضا برای نگهداری اطلاعات
         مربوط به اجرای توابع <Ltr>Kernel</Ltr> استفاده می‌شود.
       </p>
 
-      <h3>۶.۲. Page Tables</h3>
+      <h3>Page Tables</h3>
       <p>
         <Ltr>Kernel</Ltr> برای نگاشت آدرس‌های مجازی به آدرس‌های فیزیکی از{' '}
         <Ltr>Page Table</Ltr> استفاده می‌کند. این ساختارها نیز بخشی از{' '}
         <Ltr>RAM</Ltr> را مصرف می‌کنند.
       </p>
 
-      <h3>۶.۳. Kernel Allocations</h3>
+      <h3>Kernel Allocations</h3>
       <p>
         <Ltr>Kernel</Ltr> در زمان اجرا به تخصیص حافظه برای ساختارهای مختلف نیاز
         دارد. برای این منظور از مکانیزم‌های مختلفی استفاده می‌کند. دو مورد مهم:
@@ -628,7 +628,7 @@ export function LinuxMemoryTypesContent() {
         کنار یکدیگر باشند.
       </p>
 
-      <h3>۶.۴. Slab و SLUB</h3>
+      <h3>Slab و SLUB</h3>
       <p>
         <Ltr>Kernel</Ltr> به‌صورت مداوم <Ltr>Object</Ltr>های مختلفی ایجاد و حذف
         می‌کند. برای مثال، ساختارهای مربوط به فایل‌ها، اطلاعات مربوط به{' '}
@@ -645,7 +645,7 @@ export function LinuxMemoryTypesContent() {
       </p>
       <CodeBlock code={slabDemo} language="bash" filename="terminal" />
 
-      <h2>۷. Swap و Memory Reclaim</h2>
+      <h2>Swap و Memory Reclaim</h2>
       <p>
         <Ltr>RAM</Ltr> یک منبع محدود است. بنابراین ممکن است در شرایطی، مجموع
         نیازهای حافظهٔ سیستم از ظرفیت حافظهٔ فیزیکی بیشتر شود. در چنین شرایطی{' '}
@@ -653,7 +653,7 @@ export function LinuxMemoryTypesContent() {
         <Ltr>Memory Reclaim</Ltr> نام دارد.
       </p>
 
-      <h3>۷.۱. Memory Reclaim چیست؟</h3>
+      <h3>Memory Reclaim چیست؟</h3>
       <p>
         <Ltr>Memory Reclaim</Ltr> فرآیندی است که طی آن <Ltr>Kernel</Ltr> تلاش
         می‌کند حافظهٔ قابل استفاده را برای تأمین درخواست‌های جدید آزاد کند. برای
@@ -671,7 +671,7 @@ export function LinuxMemoryTypesContent() {
         عملکرد آن است.
       </p>
 
-      <h3>۷.۲. Swap چیست؟</h3>
+      <h3>Swap چیست؟</h3>
       <p>
         <Ltr>Swap</Ltr> فضایی روی <Ltr>Storage</Ltr> است که <Ltr>Linux</Ltr>{' '}
         می‌تواند برای نگهداری صفحات حافظه‌ای که در حال حاضر در <Ltr>RAM</Ltr>{' '}
@@ -690,7 +690,7 @@ export function LinuxMemoryTypesContent() {
         کندتر از دسترسی مستقیم به <Ltr>RAM</Ltr> است.
       </p>
 
-      <h3>۷.۳. Swap In و Swap Out</h3>
+      <h3>Swap In و Swap Out</h3>
       <p>دو اصطلاح مهم در این زمینه وجود دارد:</p>
       <p>
         <strong><Ltr>Swap Out</Ltr></strong>
@@ -707,7 +707,7 @@ export function LinuxMemoryTypesContent() {
         برنامه شود.
       </p>
 
-      <h3>۷.۴. Swappiness</h3>
+      <h3>Swappiness</h3>
       <p>
         <Ltr>Linux</Ltr> پارامتری به نام <Ltr>vm.swappiness</Ltr> دارد که بر
         رفتار <Ltr>Kernel</Ltr> در زمینهٔ استفاده از <Ltr>Swap</Ltr> تأثیر
@@ -723,7 +723,7 @@ export function LinuxMemoryTypesContent() {
         دارد.
       </p>
 
-      <h3>۷.۵. Thrashing</h3>
+      <h3>Thrashing</h3>
       <p>
         اگر سیستم به‌شدت تحت فشار حافظه باشد و دائماً مجبور شود صفحات را بین{' '}
         <Ltr>RAM</Ltr> و <Ltr>Swap</Ltr> جابه‌جا کند، ممکن است با مشکلی به نام{' '}
@@ -743,14 +743,14 @@ export function LinuxMemoryTypesContent() {
         میزان و الگوی استفاده از آن است.
       </p>
 
-      <h2>۸. Memory Monitoring در Linux</h2>
+      <h2>Memory Monitoring در Linux</h2>
       <p>
         بعد از آشنایی با ساختار حافظه، باید بتوانیم وضعیت آن را در سیستم واقعی
         بررسی کنیم. <Ltr>Linux</Ltr> ابزارها و <Ltr>Interface</Ltr>های مختلفی
         برای مشاهدهٔ مصرف حافظه ارائه می‌دهد.
       </p>
 
-      <h3>۸.۱. دستور free</h3>
+      <h3>دستور free</h3>
       <p>
         یکی از ساده‌ترین ابزارها برای مشاهدهٔ وضعیت <Ltr>RAM</Ltr> و{' '}
         <Ltr>Swap</Ltr> دستور <Ltr>free</Ltr> است:
@@ -803,7 +803,7 @@ export function LinuxMemoryTypesContent() {
         </p>
       </Callout>
 
-      <h3>۸.۲. فایل /proc/meminfo</h3>
+      <h3>فایل /proc/meminfo</h3>
       <p>
         <Ltr>Kernel</Ltr> اطلاعات دقیق‌تری دربارهٔ وضعیت حافظهٔ سیستم را از طریق
         فایل <Ltr>/proc/meminfo</Ltr> ارائه می‌دهد:
@@ -863,7 +863,7 @@ export function LinuxMemoryTypesContent() {
         <Ltr>Linux</Ltr> است.
       </p>
 
-      <h3>۸.۳. دستور vmstat</h3>
+      <h3>دستور vmstat</h3>
       <p>
         برای بررسی وضعیت حافظه و رفتار سیستم در طول زمان می‌توان از{' '}
         <Ltr>vmstat</Ltr> استفاده کرد:
@@ -915,7 +915,7 @@ export function LinuxMemoryTypesContent() {
         </p>
       </Callout>
 
-      <h3>۸.۴. ابزارهای دیگر</h3>
+      <h3>ابزارهای دیگر</h3>
       <p>
         <strong><Ltr>top</Ltr> و <Ltr>htop</Ltr></strong>: برای مشاهدهٔ{' '}
         <Ltr>Process</Ltr>ها و مصرف منابع سیستم.
@@ -934,14 +934,14 @@ export function LinuxMemoryTypesContent() {
       </p>
       <CodeBlock code={toolsDemo} language="bash" filename="terminal" />
 
-      <h2>۹. معیارهای اندازه‌گیری حافظه Processها</h2>
+      <h2>معیارهای اندازه‌گیری حافظه Processها</h2>
       <p>
         یکی از چالش‌های مهم در بررسی مصرف <Ltr>RAM</Ltr> این است که بدانیم هر{' '}
         <Ltr>Process</Ltr> واقعاً چه مقدار از حافظهٔ سیستم را مصرف می‌کند. برای
         این منظور چند معیار وجود دارد.
       </p>
 
-      <h3>۹.۱. VSZ (Virtual Size)</h3>
+      <h3>VSZ (Virtual Size)</h3>
       <p>
         <Ltr>VSZ</Ltr> اندازهٔ فضای آدرس مجازی یک <Ltr>Process</Ltr> را نشان
         می‌دهد. این مقدار لزوماً به معنی اشغال همان میزان <Ltr>RAM</Ltr> نیست.
@@ -950,7 +950,7 @@ export function LinuxMemoryTypesContent() {
         داشته باشد.
       </p>
 
-      <h3>۹.۲. RSS (Resident Set Size)</h3>
+      <h3>RSS (Resident Set Size)</h3>
       <p>
         <Ltr>RSS</Ltr> مقدار صفحاتی را نشان می‌دهد که در حال حاضر برای یک{' '}
         <Ltr>Process</Ltr> در <Ltr>RAM</Ltr> مقیم هستند. این مقدار شامل صفحات
@@ -959,7 +959,7 @@ export function LinuxMemoryTypesContent() {
         آن‌ها شمرده شوند.
       </p>
 
-      <h3>۹.۳. PSS (Proportional Set Size)</h3>
+      <h3>PSS (Proportional Set Size)</h3>
       <p>
         <Ltr>PSS</Ltr> مقدار حافظهٔ مقیم را با در نظر گرفتن سهم{' '}
         <Ltr>Process</Ltr> از صفحات مشترک محاسبه می‌کند. برای مثال، اگر یک صفحهٔ
@@ -969,7 +969,7 @@ export function LinuxMemoryTypesContent() {
         <Ltr>Process</Ltr> از <Ltr>RAM</Ltr> مناسب‌تر است.
       </p>
 
-      <h3>۹.۴. USS (Unique Set Size)</h3>
+      <h3>USS (Unique Set Size)</h3>
       <p>
         <Ltr>USS</Ltr> مقدار حافظه‌ای را نشان می‌دهد که به‌صورت اختصاصی در اختیار
         یک <Ltr>Process</Ltr> قرار دارد و با <Ltr>Process</Ltr>های دیگر به
@@ -1024,14 +1024,14 @@ export function LinuxMemoryTypesContent() {
         </p>
       </Callout>
 
-      <h2>۱۰. Memory Overcommit و OOM Killer</h2>
+      <h2>Memory Overcommit و OOM Killer</h2>
       <p>
         یکی دیگر از رفتارهای مهم <Ltr>Linux</Ltr>، امکان تخصیص حافظهٔ مجازی
         بیشتر از مقدار حافظهٔ فیزیکی موجود است. این رفتار{' '}
         <Ltr>Memory Overcommit</Ltr> نام دارد.
       </p>
 
-      <h3>۱۰.۱. Memory Overcommit</h3>
+      <h3>Memory Overcommit</h3>
       <p>
         در بسیاری از شرایط، برنامه‌ها حافظه‌ای را درخواست می‌کنند که ممکن است
         هرگز به‌طور کامل از آن استفاده نکنند. <Ltr>Linux</Ltr> می‌تواند با
@@ -1068,7 +1068,7 @@ export function LinuxMemoryTypesContent() {
         آینده قابل تأمین باشد.
       </p>
 
-      <h3>۱۰.۲. OOM Killer</h3>
+      <h3>OOM Killer</h3>
       <p>
         اگر سیستم نتواند حافظهٔ موردنیاز را تأمین کند و راهکارهای{' '}
         <Ltr>Reclaim</Ltr> نیز کافی نباشند، ممکن است <Ltr>Linux</Ltr> با شرایط{' '}
@@ -1084,7 +1084,7 @@ export function LinuxMemoryTypesContent() {
         برای جلوگیری از اختلال گسترده‌تر در سیستم طراحی شده است.
       </p>
 
-      <h2>۱۱. Memory Management در Container و Kubernetes</h2>
+      <h2>Memory Management در Container و Kubernetes</h2>
       <p>
         در محیط‌های <Ltr>Containerized</Ltr>، مدیریت حافظه اهمیت بیشتری پیدا
         می‌کند؛ زیرا چندین <Ltr>Container</Ltr> ممکن است روی یک{' '}
@@ -1096,7 +1096,7 @@ export function LinuxMemoryTypesContent() {
         کند.
       </p>
 
-      <h3>۱۱.۱. Memory در Cgroups</h3>
+      <h3>Memory در Cgroups</h3>
       <p>در <Ltr>Cgroups v2</Ltr> چند فایل مهم برای مدیریت حافظه وجود دارد:</p>
       <table>
         <thead>
@@ -1131,7 +1131,7 @@ export function LinuxMemoryTypesContent() {
       <p>برای مشاهدهٔ اطلاعات <Ltr>Cgroup</Ltr>:</p>
       <CodeBlock code={cgroupDemo} language="bash" filename="terminal" />
 
-      <h3>۱۱.۲. Memory Limit در Kubernetes</h3>
+      <h3>Memory Limit در Kubernetes</h3>
       <p>
         در <Ltr>Kubernetes</Ltr> برای هر <Ltr>Container</Ltr> می‌توان{' '}
         <Ltr>Memory Request</Ltr> و <Ltr>Memory Limit</Ltr> تعریف کرد.
@@ -1165,13 +1165,13 @@ export function LinuxMemoryTypesContent() {
         </p>
       </Callout>
 
-      <h2>۱۲. مباحث پیشرفته مدیریت حافظه در Linux</h2>
+      <h2>مباحث پیشرفته مدیریت حافظه در Linux</h2>
       <p>
         پس از آشنایی با ساختار اصلی <Ltr>Memory Management</Ltr>، می‌توان سراغ
         مفاهیم پیشرفته‌تر رفت.
       </p>
 
-      <h3>۱۲.۱. Page Fault</h3>
+      <h3>Page Fault</h3>
       <p>
         وقتی یک <Ltr>Process</Ltr> به صفحه‌ای از حافظهٔ مجازی دسترسی پیدا می‌کند
         که نگاشت موردنیاز آن در وضعیت فعلی آماده نیست، ممکن است{' '}
@@ -1189,7 +1189,7 @@ export function LinuxMemoryTypesContent() {
         یا <Ltr>Swap</Ltr> وجود داشته باشد.
       </p>
 
-      <h3>۱۲.۲. Copy-on-Write (COW)</h3>
+      <h3>Copy-on-Write (COW)</h3>
       <p>
         <Ltr>Copy-on-Write</Ltr> مکانیزمی است که <Ltr>Linux</Ltr> برای کاهش
         مصرف حافظه از آن استفاده می‌کند. برای مثال، زمانی که یک{' '}
@@ -1201,7 +1201,7 @@ export function LinuxMemoryTypesContent() {
         <Ltr>Process</Ltr> می‌شود.
       </p>
 
-      <h3>۱۲.۳. Huge Pages و Transparent Huge Pages</h3>
+      <h3>Huge Pages و Transparent Huge Pages</h3>
       <p>
         در حالت معمول، اندازهٔ <Ltr>Page</Ltr> در معماری <Ltr>x86-64</Ltr>{' '}
         برابر با ۴ کیلوبایت است. اما در بعضی <Ltr>Workload</Ltr>ها استفاده از
@@ -1221,7 +1221,7 @@ export function LinuxMemoryTypesContent() {
         تأثیر آن به نوع <Ltr>Workload</Ltr> بستگی دارد.
       </p>
 
-      <h3>۱۲.۴. NUMA</h3>
+      <h3>NUMA</h3>
       <p>
         در سیستم‌های چندپردازنده‌ای، ممکن است <Ltr>RAM</Ltr> به چند{' '}
         <Ltr>Node</Ltr> تقسیم شده باشد. در معماری <Ltr>NUMA</Ltr>، دسترسی یک{' '}
@@ -1231,7 +1231,7 @@ export function LinuxMemoryTypesContent() {
         <Ltr>Workload</Ltr>های حساس به <Ltr>Performance</Ltr> اهمیت دارد.
       </p>
 
-      <h3>۱۲.۵. zram و zswap</h3>
+      <h3>zram و zswap</h3>
       <p>
         <Ltr>Linux</Ltr> دو قابلیت مهم برای مدیریت <Ltr>Swap</Ltr> فشرده‌شده
         دارد:
@@ -1252,7 +1252,7 @@ export function LinuxMemoryTypesContent() {
         می‌کنند.
       </p>
 
-      <h2>۱۳. جمع‌بندی</h2>
+      <h2>جمع‌بندی</h2>
       <p>
         مدیریت حافظه یکی از مهم‌ترین وظایف <Ltr>Linux Kernel</Ltr> است. برای درک
         درست این موضوع باید بدانیم که <Ltr>RAM</Ltr> فقط توسط{' '}

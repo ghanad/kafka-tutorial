@@ -84,6 +84,9 @@ src/
   registered in `src/content/lessons/index.ts` via `getLessonContent`.
 - Lesson content should use `h2` and `h3` headings because the table of contents
   is generated automatically from them.
+- Do not put numeric prefixes in headings (for example `۱.` or `۲.۱.`). Use a
+  plain descriptive title; the table of contents already shows order and
+  hierarchy.
 - Progress is computed per course with `getCourseProgress` and globally with
   `getProgressPercent`; do not hard-code the Kafka course in shared UI.
 - Keep content in Persian. Personal notes are an existing feature: each lesson
