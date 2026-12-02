@@ -4,11 +4,17 @@ import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
 import { UserKernelSpaceExplainer } from '../../components/simulators/UserKernelSpaceExplainer'
 
-const straceDemo = `$ strace -f -e trace=openat,read,close cat /etc/hosts
+const catDemo = `$ cat /etc/hosts`
+
+const readSequence = `openat(AT_FDCWD, "/etc/hosts", O_RDONLY) = 3
+read(3, buffer, 4096) = 20
+close(3) = 0`
+
+const straceDemo = `$ strace -e trace=openat,read,close cat /etc/hosts
 openat(AT_FDCWD, "/etc/hosts", O_RDONLY) = 3
-read(3, "127.0.0.1\\tlocalhost\\n", 4096) = 22
-read(3, "", 4096)                       = 0
-close(3)                                = 0`
+read(3, "127.0.0.1 localhost\\n", 4096) = 20
+read(3, "", 4096)                      = 0
+close(3)                               = 0`
 
 const mapsDemo = `$ cat /proc/$$/maps | head -n 4
 55d4c1a00000-55d4c1a04000 r--p 00000000 08:01 1234567 /usr/bin/bash
@@ -17,21 +23,41 @@ const mapsDemo = `$ cat /proc/$$/maps | head -n 4
 7ffd3e3f8000-7ffd3e3fc000 r--p 00000000 00:00 0      [vvar]`
 
 const efaulDemo = `#include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h>
 
 int main(void) {
     char *bad = (char *)0x1;
-    ssize_t n = read(0, bad, 10);
-    printf("read=%zd errno=%d (%s)\\n", n, errno, strerror(errno));
+    int fd = open("/dev/zero", O_RDONLY);
+
+    if (fd < 0) {
+        perror("open");
+        return 1;
+    }
+
+    ssize_t n = read(fd, bad, 10);
+    if (n < 0) {
+        printf("read failed: errno=%d (%s)\\n", errno, strerror(errno));
+    }
+
+    close(fd);
     return 0;
 }`
 
 const efaulOutput = `$ gcc bad-read.c -o bad-read && ./bad-read
-read=-1 errno=14 (Bad address)`
+read failed: errno=14 (Bad address)`
 
-const segfaultDemo = `$ ./crash
+const segfaultDemo = `#include <stdio.h>
+
+int main(void) {
+    int *ptr = NULL;
+    *ptr = 100;
+    return 0;
+}`
+
+const segfaultOutput = `$ gcc crash.c -o crash && ./crash
 Segmentation fault (core dumped)
 
 $ dmesg | tail -n 1
@@ -45,63 +71,150 @@ real    0m0.412s
 $ time cat /var/log/syslog > /dev/null
 real    0m0.008s`
 
-const toolsDemo = `# فراخوانی‌های سیستمی یک برنامه و زمان صرف‌شده در هر کدام
-$ strace -c -f ls
-
-# نقشهٔ حافظهٔ user space یک فرایند
+const toolsDemo = `# نقشهٔ حافظهٔ user space یک فرایند
 $ cat /proc/$$/maps | head
 
-# وضعیت page cache در سطح سیستم
-$ grep -E 'MemTotal|MemFree|Cached' /proc/meminfo
+# وضعیت حافظه و page cache در سطح سیستم
+$ grep -E 'MemTotal|MemFree|Cached|Buffers' /proc/meminfo
 
 # دیدن پیام‌های هسته، از جمله segfaultها
+$ dmesg
 $ dmesg -w`
 
 export function LinuxUserKernelSpaceContent() {
   return (
     <>
       <p className="text-base font-medium leading-8 text-slate-800 dark:text-slate-200">
-        هر برنامه‌ای که در لینوکس اجرا می‌کنید، در یکی از دو دنیای مشخص زندگی
-        می‌کند: <Ltr>user space</Ltr> یا <Ltr>kernel space</Ltr>. مرز این دو
-        دنیا فقط یک اصطلاح نیست؛ یک مرز سخت‌افزاری و امنیتی است که تعیین می‌کند
-        کد شما به چه چیزی دسترسی دارد و چه زمانی باید از هسته کمک بگیرد. در این
-        درس می‌بینیم یک <Ltr>system call</Ltr> دقیقاً از کجا شروع می‌شود، در
-        هسته چه مسیری طی می‌کند، و چرا خراب شدن یک برنامه معمولاً کل سیستم را
-        نمی‌اندازد.
+        وقتی در لینوکس دستور <Ltr>ls</Ltr> را اجرا می‌کنید، یک اسکریپت{' '}
+        <Ltr>Python</Ltr> می‌نویسید یا وب‌سرور <Ltr>Nginx</Ltr> را راه‌اندازی
+        می‌کنید، در واقع یک یا چند فرایند در سیستم ایجاد می‌شوند. این برنامه‌ها
+        برای انجام کار خود به منابع مختلفی نیاز دارند: خواندن و نوشتن فایل روی
+        دیسک، ارسال و دریافت داده از شبکه، تخصیص حافظه، ایجاد فرایند و استفاده
+        از <Ltr>CPU</Ltr> و دستگاه‌های سخت‌افزاری.
+      </p>
+      <p>
+        اما یک پرسش اساسی وجود دارد: آیا هر برنامه‌ای می‌تواند مستقیماً به
+        سخت‌افزار و تمام منابع سیستم دسترسی داشته باشد؟ پاسخ خیر است. اگر هر
+        برنامه‌ای می‌توانست مستقیم به حافظه، دیسک، کارت شبکه و سایر منابع دست
+        بزند، یک خطای ساده در یک برنامه می‌توانست کل سیستم را خراب کند و
+        برنامه‌های مخرب می‌توانستند دادهٔ سایر برنامه‌ها یا بخش‌های حساس سیستم
+        را دستکاری کنند.
+      </p>
+      <p>
+        برای جلوگیری از این مشکلات، لینوکس از یک مدل جداسازی با دو فضای اجرایی
+        اصلی استفاده می‌کند: <Ltr>User Space</Ltr> که برنامه‌های معمولی در آن
+        اجرا می‌شوند، و <Ltr>Kernel Space</Ltr> که هسته و بخش‌های اصلی مدیریت
+        منابع در آن اجرا می‌شوند. این دو فضا از هم جدا هستند اما برای انجام
+        وظایف سیستم مدام با هم ارتباط برقرار می‌کنند. در این درس می‌بینیم این
+        جداسازی چگونه انجام می‌شود، برنامه‌ها چگونه از خدمات هسته استفاده
+        می‌کنند، و این معماری چه نقشی در امنیت و پایداری لینوکس دارد.
       </p>
 
-      <h2>دو دنیا روی یک هسته</h2>
+      <h2>User Space چیست؟</h2>
       <p>
-        برنامه‌های معمولی، کتابخانه‌ها، پوسته و حتی سرویس‌هایی که با{' '}
-        <Ltr>root</Ltr> اجرا می‌شوند، همه در <Ltr>user space</Ltr> هستند. کد
-        آن‌ها در سطح دسترسی <Ltr>ring 3</Ltr> پردازنده اجرا می‌شود: می‌توانند
-        حافظهٔ خودشان را بخوانند و بنویسند، اما نمی‌توانند مستقیم به دیسک، کارت
-        شبکه، حافظهٔ هسته یا ثبات‌های حساس پردازنده دست بزنند.
+        <Ltr>User Space</Ltr> محیطی است که برنامه‌های کاربردی در آن اجرا
+        می‌شوند. تقریباً تمام برنامه‌هایی که روزانه با آن‌ها کار می‌کنید در این
+        فضا هستند: دستورات خط فرمان مانند <Ltr>ls</Ltr>، <Ltr>cat</Ltr> و{' '}
+        <Ltr>grep</Ltr>؛ شل‌هایی مانند <Ltr>Bash</Ltr>؛ وب‌سرورهایی مانند{' '}
+        <Ltr>Nginx</Ltr> و <Ltr>Apache</Ltr>؛ پایگاه‌های داده مانند{' '}
+        <Ltr>PostgreSQL</Ltr> و <Ltr>MySQL</Ltr>؛ برنامه‌های نوشته‌شده با{' '}
+        <Ltr>Python</Ltr>، <Ltr>Go</Ltr>، <Ltr>Java</Ltr> و <Ltr>C</Ltr>؛ و
+        کتابخانه‌های نرم‌افزاری مانند <Ltr>glibc</Ltr>.
       </p>
       <p>
-        <Ltr>kernel space</Ltr> دنیای کد هسته است: زمان‌بند، مدیریت حافظه،{' '}
-        <Ltr>VFS</Ltr>، درایورها، پشتهٔ شبکه و <Ltr>system call</Ltr>ها. این کد
-        در <Ltr>ring 0</Ltr> اجرا می‌شود و به همهٔ سخت‌افزار و حافظه دسترسی دارد.
-        جدول زیر تفاوت عملی این دو را خلاصه می‌کند:
+        برای مثال وقتی دستور زیر را اجرا می‌کنید، برنامهٔ <Ltr>cat</Ltr> در{' '}
+        <Ltr>User Space</Ltr> اجرا می‌شود:
+      </p>
+      <CodeBlock code={catDemo} language="bash" filename="terminal" />
+      <p>
+        این برنامه می‌تواند منطق خودش را اجرا کند، متغیر بسازد، محاسبه انجام دهد
+        و از حافظه‌ای که به آن اختصاص داده شده استفاده کند. اما برای خواندن
+        فایل <Ltr>/etc/hosts</Ltr> باید از هسته کمک بگیرد؛ چون مدیریت فایل‌ها و
+        دسترسی به دیسک تحت کنترل سیستم‌عامل است.
+      </p>
+      <p>ویژگی‌های اصلی <Ltr>User Space</Ltr>:</p>
+      <ul>
+        <li>هر برنامه حافظهٔ مجازی اختصاصی خودش را دارد.</li>
+        <li>دسترسی مستقیم به حافظهٔ هسته ندارد.</li>
+        <li>
+          نمی‌تواند مستقیماً دستورهای دارای سطح دسترسی ممتاز پردازنده را اجرا
+          کند.
+        </li>
+        <li>
+          برای استفاده از منابع مدیریت‌شده توسط هسته باید از رابط‌های مشخصی
+          مانند <Ltr>System Call</Ltr> استفاده کند.
+        </li>
+        <li>خطاهای معمولی برنامه عموماً به همان فرایند محدود می‌شوند.</li>
+      </ul>
+
+      <h2>Kernel Space چیست؟</h2>
+      <p>
+        <Ltr>Kernel Space</Ltr> محیطی است که کدهای هستهٔ سیستم‌عامل در آن اجرا
+        می‌شوند. هسته مهم‌ترین بخش سیستم‌عامل است و مدیریت منابع سیستم را بر
+        عهده دارد. برخی از وظایف اصلی آن عبارت‌اند از:
       </p>
       <table>
         <thead>
           <tr>
-            <th>ویژگی</th>
-            <th><Ltr>user space</Ltr></th>
-            <th><Ltr>kernel space</Ltr></th>
+            <th>بخش</th>
+            <th>مسئولیت</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>سطح دسترسی CPU</td>
-            <td><Ltr>ring 3</Ltr></td>
-            <td><Ltr>ring 0</Ltr></td>
+            <td><Ltr>Process Scheduler</Ltr></td>
+            <td>زمان‌بندی اجرای فرایندها و threadها</td>
           </tr>
           <tr>
-            <td>دسترسی به سخت‌افزار</td>
-            <td>فقط غیرمستقیم، با <Ltr>syscall</Ltr></td>
-            <td>مستقیم</td>
+            <td><Ltr>Memory Management</Ltr></td>
+            <td>مدیریت حافظهٔ فیزیکی و مجازی</td>
+          </tr>
+          <tr>
+            <td><Ltr>VFS</Ltr></td>
+            <td>مدیریت دسترسی به فایل‌سیستم‌ها</td>
+          </tr>
+          <tr>
+            <td><Ltr>Network Stack</Ltr></td>
+            <td>مدیریت ارتباطات شبکه</td>
+          </tr>
+          <tr>
+            <td><Ltr>Device Drivers</Ltr></td>
+            <td>ارتباط با سخت‌افزار</td>
+          </tr>
+          <tr>
+            <td><Ltr>System Call Interface</Ltr></td>
+            <td>ارائهٔ رابط دسترسی برنامه‌ها به خدمات هسته</td>
+          </tr>
+          <tr>
+            <td><Ltr>Security</Ltr></td>
+            <td>اعمال سیاست‌های دسترسی و کنترل مجوزها</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        برای مثال وقتی <Ltr>Nginx</Ltr> می‌خواهد داده‌ای را از طریق شبکه ارسال
+        کند، خود برنامه در <Ltr>User Space</Ltr> اجرا می‌شود؛ اما عملیات شبکه
+        از طریق رابط‌های هسته و <Ltr>Network Stack</Ltr> انجام می‌شود.
+      </p>
+      <p>جدول زیر تفاوت عملی این دو فضا را خلاصه می‌کند:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>ویژگی</th>
+            <th><Ltr>User Space</Ltr></th>
+            <th><Ltr>Kernel Space</Ltr></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>محل اجرای کد</td>
+            <td>فضای کاربر</td>
+            <td>فضای هسته</td>
+          </tr>
+          <tr>
+            <td>سطح دسترسی پردازنده در x86</td>
+            <td><Ltr>Ring 3</Ltr></td>
+            <td><Ltr>Ring 0</Ltr></td>
           </tr>
           <tr>
             <td>دسترسی به حافظهٔ هسته</td>
@@ -109,243 +222,548 @@ export function LinuxUserKernelSpaceContent() {
             <td>دارد</td>
           </tr>
           <tr>
-            <td>خطا در کد</td>
-            <td>معمولاً فقط همان فرایند می‌میرد</td>
-            <td>می‌تواند کل سیستم را از کار بیندازد</td>
+            <td>مدیریت سخت‌افزار</td>
+            <td>از طریق هسته</td>
+            <td>از طریق درایورها و زیرسیستم‌های هسته</td>
           </tr>
           <tr>
-            <td>نمونه</td>
-            <td><Ltr>bash</Ltr>، <Ltr>nginx</Ltr>، <Ltr>python</Ltr></td>
-            <td>درایور دیسک، <Ltr>VFS</Ltr>، زمان‌بند</td>
+            <td>نمونه برنامه‌ها</td>
+            <td><Ltr>Bash</Ltr>، <Ltr>Nginx</Ltr>، <Ltr>Python</Ltr></td>
+            <td><Ltr>Scheduler</Ltr>، <Ltr>VFS</Ltr>، <Ltr>Drivers</Ltr></td>
+          </tr>
+          <tr>
+            <td>پیامد خطای معمولی</td>
+            <td>معمولاً خرابی همان فرایند</td>
+            <td>ممکن است باعث <Ltr>Kernel Oops</Ltr> یا <Ltr>Panic</Ltr> شود</td>
           </tr>
         </tbody>
       </table>
-      <Callout variant="warning" title="root بودن شما را به kernel space نمی‌برد">
+      <Callout variant="info" title="Ring 0 و Ring 3 مخصوص x86 هستند">
         <p>
-          یک برنامهٔ <Ltr>root</Ltr> در <Ltr>user space</Ltr> اجرا می‌شود و
-          همچنان <Ltr>ring 3</Ltr> است. <Ltr>root</Ltr> فقط اجازهٔ صدا زدن
-          <Ltr>syscall</Ltr>های بیشتری را دارد یا بررسی‌های مجوز هسته را رد
-          می‌کند؛ اما کد برنامه هنوز نمی‌تواند مستقیم به حافظهٔ هسته یا
-          سخت‌افزار دست بزند.
+          <Ltr>Ring 0</Ltr> و <Ltr>Ring 3</Ltr> اصطلاحات معماری <Ltr>x86</Ltr>{' '}
+          هستند. سایر معماری‌های پردازنده سازوکارهای سطح دسترسی مخصوص خودشان را
+          دارند، اما اصل جداسازی در همه‌شان وجود دارد.
         </p>
       </Callout>
+
+      <h2>آیا کاربر root در Kernel Space اجرا می‌شود؟</h2>
       <p>
-        در نمودار تعاملی زیر یک برنامهٔ <Ltr>cat</Ltr> را می‌بینید که فایل{' '}
+        یکی از اشتباهات رایج این است که تصور می‌شود وقتی با کاربر{' '}
+        <Ltr>root</Ltr> دستوری را اجرا می‌کنیم، برنامه وارد{' '}
+        <Ltr>Kernel Space</Ltr> می‌شود. این تصور اشتباه است. حتی اگر برنامه‌ای
+        با دسترسی <Ltr>root</Ltr> اجرا شود، همچنان در <Ltr>User Space</Ltr>{' '}
+        است. برای مثال:
+      </p>
+      <CodeBlock code="$ sudo nginx" language="bash" filename="terminal" />
+      <p>
+        در این حالت <Ltr>Nginx</Ltr> با شناسهٔ کاربری <Ltr>root</Ltr> اجرا
+        می‌شود، اما کد آن همچنان در سطح دسترسی <Ltr>User Mode</Ltr> پردازنده
+        قرار دارد. تفاوت <Ltr>root</Ltr> با کاربر عادی در مجوزهایی است که هسته
+        هنگام انجام عملیات مختلف بررسی می‌کند. برای مثال کاربر <Ltr>root</Ltr>{' '}
+        معمولاً اجازه دارد فایل‌های محافظت‌شدهٔ سیستم را تغییر دهد، پورت‌های خاصی
+        را باز کند، تنظیمات شبکه را عوض کند و برخی عملیات مدیریتی انجام دهد. این
+        دسترسی‌ها هم تحت تأثیر <Ltr>Linux Capabilities</Ltr> و سیاست‌های امنیتی
+        قرار دارند.
+      </p>
+      <Callout variant="warning" title="دو مفهوم را از هم جدا کنید">
+        <p>
+          <Ltr>Privilege Level</Ltr> یعنی سطح دسترسی کد در پردازنده، و{' '}
+          <Ltr>User Privileges</Ltr> یعنی مجوزهایی که هسته برای انجام عملیات به
+          یک کاربر یا فرایند می‌دهد. <Ltr>root</Ltr> بودن سطح مجوزها را تغییر
+          می‌دهد، نه سطح اجرای کد در پردازنده. برنامهٔ <Ltr>root</Ltr> هنوز{' '}
+          <Ltr>ring 3</Ltr> است.
+        </p>
+      </Callout>
+
+      <h2>برنامه‌ها چگونه با Kernel ارتباط برقرار می‌کنند؟</h2>
+      <p>
+        فرض کنید می‌خواهیم محتوای یک فایل را بخوانیم. برنامه‌ای مانند{' '}
+        <Ltr>cat</Ltr> نمی‌تواند مستقیماً وارد حافظهٔ دیسک شود و دادهٔ فایل را
+        استخراج کند؛ این عملیات باید تحت مدیریت هسته انجام شود. برای این کار از
+        مکانیزمی به نام <Ltr>System Call</Ltr> استفاده می‌شود.
+      </p>
+      <p>
+        <Ltr>System Call</Ltr> یا به اختصار <Ltr>syscall</Ltr>، رابطی است که
+        برنامه‌های <Ltr>User Space</Ltr> از طریق آن درخواست انجام عملیات مشخصی
+        را به هسته می‌فرستند. برخی از <Ltr>syscall</Ltr>های پرکاربرد لینوکس:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th><Ltr>System Call</Ltr></th>
+            <th>کاربرد</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><Ltr>openat()</Ltr></td>
+            <td>باز کردن فایل</td>
+          </tr>
+          <tr>
+            <td><Ltr>read()</Ltr></td>
+            <td>خواندن اطلاعات</td>
+          </tr>
+          <tr>
+            <td><Ltr>write()</Ltr></td>
+            <td>نوشتن اطلاعات</td>
+          </tr>
+          <tr>
+            <td><Ltr>close()</Ltr></td>
+            <td>بستن <Ltr>File Descriptor</Ltr></td>
+          </tr>
+          <tr>
+            <td><Ltr>fork()</Ltr></td>
+            <td>ایجاد فرایند جدید</td>
+          </tr>
+          <tr>
+            <td><Ltr>execve()</Ltr></td>
+            <td>اجرای برنامهٔ جدید</td>
+          </tr>
+          <tr>
+            <td><Ltr>mmap()</Ltr></td>
+            <td>نگاشت حافظه</td>
+          </tr>
+          <tr>
+            <td><Ltr>socket()</Ltr></td>
+            <td>ایجاد <Ltr>Socket</Ltr></td>
+          </tr>
+          <tr>
+            <td><Ltr>connect()</Ltr></td>
+            <td>برقراری ارتباط شبکه</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        وقتی برنامه‌ای می‌خواهد فایلی را بخواند، معمولاً از این توالی استفاده
+        می‌کند: باز کردن فایل با <Ltr>openat()</Ltr>، گرفتن{' '}
+        <Ltr>File Descriptor</Ltr>، خواندن اطلاعات با <Ltr>read()</Ltr> و بستن
+        فایل با <Ltr>close()</Ltr>:
+      </p>
+      <CodeBlock code={readSequence} language="bash" filename="terminal" />
+      <p>
+        این <Ltr>syscall</Ltr>ها نقطهٔ ارتباط برنامه با هسته‌اند. در نمودار
+        تعاملی زیر یک برنامهٔ <Ltr>cat</Ltr> را می‌بینید که فایل{' '}
         <Ltr>/etc/hosts</Ltr> را باز می‌کند و می‌خواند. هر گام یک رویداد مشخص
-        است؛ دقت کنید که تا وقتی <Ltr>syscall</Ltr> اجرا نشده، هیچ کد هسته‌ای
-        درگیر نیست.
+        است؛ دقت کنید تا وقتی <Ltr>syscall</Ltr> اجرا نشده، هیچ کد هسته‌ای درگیر
+        نیست.
       </p>
       <UserKernelSpaceExplainer />
 
-      <h2>مرز را در عمل ببینید</h2>
+      <h2>System Call چگونه اجرا می‌شود؟</h2>
       <p>
-        بهترین راه دیدن مرز، <Ltr>strace</Ltr> است. این ابزار هر{' '}
-        <Ltr>system call</Ltr> را با آرگومان‌ها و مقدار برگشتی نشان می‌دهد.
-        مثلاً وقتی <Ltr>cat</Ltr> فایل <Ltr>/etc/hosts</Ltr> را می‌خواند:
-      </p>
-      <CodeBlock code={straceDemo} language="bash" filename="terminal" />
-      <p>
-        خط اول یک <Ltr>openat</Ltr> است که <Ltr>fd=3</Ltr> برمی‌گرداند. خط دوم
-        با <Ltr>read</Ltr> محتوای فایل را در یک buffer می‌خواهد و{' '}
-        <Ltr>22</Ltr> بایت می‌گیرد. خط سوم دوباره <Ltr>read</Ltr> می‌زند و{' '}
-        <Ltr>0</Ltr> می‌گیرد؛ یعنی به انتهای فایل رسیده است. خط آخر{' '}
-        <Ltr>close</Ltr> است. هر خط، یک گذر کامل از مرز{' '}
-        <Ltr>user/kernel</Ltr> است.
+        <Ltr>System Call</Ltr> مانند فراخوانی یک تابع معمولی نیست. در یک
+        فراخوانی تابع معمولی، اجرای برنامه در همان سطح دسترسی ادامه پیدا می‌کند؛
+        اما در <Ltr>syscall</Ltr> باید کنترل اجرای پردازنده از{' '}
+        <Ltr>User Mode</Ltr> به <Ltr>Kernel Mode</Ltr> منتقل شود. در معماری{' '}
+        <Ltr>x86_64</Ltr> این مسیر را مرحله‌به‌مرحله می‌بینیم.
       </p>
       <p>
-        اگر بخواهید ببینید حافظهٔ یک فرایند در <Ltr>user space</Ltr> چه شکلی
-        است، <Ltr>/proc/&lt;pid&gt;/maps</Ltr> را بخوانید:
+        <strong>مرحلهٔ اول، آماده‌سازی درخواست:</strong> برنامه شمارهٔ{' '}
+        <Ltr>syscall</Ltr> و آرگومان‌هایش را در ثبات‌های مشخص پردازنده می‌گذارد.
+        در <Ltr>ABI</Ltr> مربوط به <Ltr>Linux x86_64</Ltr>:
       </p>
-      <CodeBlock code={mapsDemo} language="bash" filename="terminal" />
+      <table>
+        <thead>
+          <tr>
+            <th>اطلاعات</th>
+            <th><Ltr>Register</Ltr></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>شمارهٔ <Ltr>System Call</Ltr></td>
+            <td><Ltr>rax</Ltr></td>
+          </tr>
+          <tr>
+            <td>آرگومان اول</td>
+            <td><Ltr>rdi</Ltr></td>
+          </tr>
+          <tr>
+            <td>آرگومان دوم</td>
+            <td><Ltr>rsi</Ltr></td>
+          </tr>
+          <tr>
+            <td>آرگومان سوم</td>
+            <td><Ltr>rdx</Ltr></td>
+          </tr>
+          <tr>
+            <td>آرگومان چهارم</td>
+            <td><Ltr>r10</Ltr></td>
+          </tr>
+          <tr>
+            <td>آرگومان پنجم</td>
+            <td><Ltr>r8</Ltr></td>
+          </tr>
+          <tr>
+            <td>آرگومان ششم</td>
+            <td><Ltr>r9</Ltr></td>
+          </tr>
+        </tbody>
+      </table>
       <p>
-        این فهرست فقط نگاشت‌های <Ltr>user space</Ltr> را نشان می‌دهد: کد برنامه،
-        کتابخانه‌ها، پشته و <Ltr>vvar</Ltr>. حافظهٔ هسته در این نقشه نیست، چون
-        فرایند اصلاً اجازهٔ دیدن آن را ندارد.
+        <strong>مرحلهٔ دوم، اجرای دستور syscall:</strong> پردازنده دستور ویژهٔ{' '}
+        <Ltr>syscall</Ltr> را اجرا می‌کند و کنترل از سطح دسترسی{' '}
+        <Ltr>User</Ltr> به <Ltr>Kernel</Ltr> منتقل می‌شود.
       </p>
-
-      <h2>مسیر یک system call</h2>
       <p>
-        یک <Ltr>syscall</Ltr> شبیه صدا زدن یک تابع معمولی نیست. مراحل زیر را
-        در نظر بگیرید:
+        <strong>مرحلهٔ سوم، ورود به Kernel:</strong> کد ورودی{' '}
+        <Ltr>System Call</Ltr> در هسته اجرا می‌شود. پردازنده و کد هسته وضعیت لازم
+        را ذخیره می‌کنند و اجرای کد در <Ltr>Kernel Stack</Ltr> همان thread ادامه
+        پیدا می‌کند.
       </p>
-      <ol>
-        <li>
-          برنامه شمارهٔ <Ltr>syscall</Ltr> را در ثبات <Ltr>rax</Ltr> و
-          آرگومان‌ها را در ثبات‌های دیگر می‌گذارد.
-        </li>
-        <li>
-          دستور <Ltr>syscall</Ltr> اجرا می‌شود و پردازنده از <Ltr>ring 3</Ltr>{' '}
-          به <Ltr>ring 0</Ltr> می‌رود.
-        </li>
-        <li>
-          هسته روی <Ltr>kernel stack</Ltr> همان فرایند بالا می‌آید؛ نه روی پشتهٔ
-          <Ltr>user space</Ltr>.
-        </li>
-        <li>
-          شمارهٔ فراخوانی در <Ltr>sys_call_table</Ltr> جست‌وجو می‌شود و تابع
-          هستهٔ مربوطه اجرا می‌شود.
-        </li>
-        <li>
-          هسته ورودی‌های <Ltr>user</Ltr> را اعتبارسنجی می‌کند؛ مثلاً pointer
-          مسیر فایل با <Ltr>copy_from_user</Ltr> کپی می‌شود.
-        </li>
-        <li>
-          عملیات واقعی انجام می‌شود: <Ltr>VFS</Ltr>، <Ltr>page cache</Ltr>،
-          درایور یا پشتهٔ شبکه.
-        </li>
-        <li>
-          نتیجه در <Ltr>rax</Ltr> قرار می‌گیرد و با <Ltr>sysret</Ltr> به{' '}
-          <Ltr>ring 3</Ltr> برمی‌گردیم.
-        </li>
-      </ol>
-      <Callout variant="info" title="چرا kernel stack جداست؟">
+      <p>
+        <strong>مرحلهٔ چهارم، اجرای عملیات:</strong> هسته شمارهٔ{' '}
+        <Ltr>syscall</Ltr> را بررسی می‌کند و مسیر اجرایی مربوط به آن را انتخاب
+        می‌کند. برای مثال اگر درخواست <Ltr>read()</Ltr> باشد، مسیر مدیریت خواندن
+        اطلاعات اجرا می‌شود و بخش‌هایی مانند <Ltr>VFS</Ltr>،{' '}
+        <Ltr>Page Cache</Ltr> و درایور ذخیره‌سازی درگیر می‌شوند.
+      </p>
+      <p>
+        <strong>مرحلهٔ پنجم، بازگشت نتیجه:</strong> پس از پایان عملیات، هسته
+        نتیجه را آماده می‌کند و کنترل را به <Ltr>User Space</Ltr> برمی‌گرداند. در{' '}
+        <Ltr>x86_64</Ltr> مقدار بازگشتی در <Ltr>rax</Ltr> قرار می‌گیرد.
+      </p>
+      <Callout variant="info" title="جزئیات ورود و خروج به معماری بستگی دارد">
         <p>
-          پشتهٔ <Ltr>user space</Ltr> در حافظه‌ای است که برنامه می‌تواند آزادانه
-          آن را تغییر دهد. اگر هسته روی همان پشته اجرا می‌شد، یک برنامهٔ خراب یا
-          مخرب می‌توانست داده‌های هسته را دستکاری کند. به همین دلیل هر thread یک{' '}
-          <Ltr>kernel stack</Ltr> جداگانه دارد.
+          جزئیات دقیق ورود و خروج از هسته به معماری پردازنده و نسخه و پیکربندی
+          هسته بستگی دارد. در مسیر معمول <Ltr>x86_64</Ltr> از سازوکارهایی مانند{' '}
+          <Ltr>syscall</Ltr> و <Ltr>sysret</Ltr> استفاده می‌شود.
         </p>
       </Callout>
 
-      <h2>copy_from_user و copy_to_user</h2>
+      <h2>User Stack و Kernel Stack چه تفاوتی دارند؟</h2>
       <p>
-        هسته هیچ‌وقت به pointerهای <Ltr>user space</Ltr> اعتماد نمی‌کند. اگر
-        برنامه بگوید «این آدرس را بخوان»، هسته اول بررسی می‌کند که آدرس واقعاً
-        داخل حافظهٔ همان فرایند باشد. برای انتقال داده بین دو فضا از توابع
-        <Ltr>copy_from_user</Ltr> و <Ltr>copy_to_user</Ltr> استفاده می‌شود.
+        هر thread برای اجرای دستورات خود به پشته نیاز دارد. اما اجرای برنامه در{' '}
+        <Ltr>User Space</Ltr> و اجرای کد هسته به یک پشتهٔ مشترک متکی نیستند؛ به
+        همین دلیل هر thread علاوه بر <Ltr>User Stack</Ltr>، یک{' '}
+        <Ltr>Kernel Stack</Ltr> هم دارد.
       </p>
       <p>
-        اگر آدرس نامعتبر باشد، به‌جای اینکه هسته سقوط کند، یک خطای کنترل‌شده
-        برمی‌گردد. برنامهٔ زیر عمداً یک آدرس نامعتبر به <Ltr>read</Ltr> می‌دهد:
+        <Ltr>User Stack</Ltr> در فضای آدرس مجازی <Ltr>User Space</Ltr> قرار
+        دارد و برای نگهداری متغیرهای محلی، اطلاعات فراخوانی توابع، آدرس بازگشت
+        توابع و مدیریت توابع تو در تو استفاده می‌شود. این پشته تحت کنترل برنامه
+        است.
+      </p>
+      <p>
+        <Ltr>Kernel Stack</Ltr> برای اجرای کدهای هسته هنگام پردازش درخواست‌های
+        سیستم‌عامل استفاده می‌شود. وقتی برنامه‌ای یک <Ltr>System Call</Ltr>{' '}
+        اجرا می‌کند، کد هسته برای انجام عملیات از <Ltr>Kernel Stack</Ltr> همان
+        thread استفاده می‌کند.
+      </p>
+      <Callout variant="info" title="چرا دو پشتهٔ جدا داریم؟">
+        <p>
+          چون <Ltr>User Stack</Ltr> توسط برنامه قابل تغییر است و هسته نباید
+          اجرای کد حساس خود را به حافظه‌ای بسپارد که برنامه بتواند آزادانه آن را
+          دستکاری کند. بنابراین <Ltr>Kernel Stack</Ltr> بخشی از سازوکار جداسازی
+          و محافظت از اجرای هسته است.
+        </p>
+      </Callout>
+
+      <h2>Kernel چگونه از حافظهٔ User Space اطلاعات می‌گیرد؟</h2>
+      <p>
+        درخواست <Ltr>read()</Ltr> معمولاً سه آرگومان اصلی دارد:{' '}
+        <Ltr>fd</Ltr> (شناسهٔ فایل)، <Ltr>buffer</Ltr> (آدرسی که داده باید در آن
+        قرار بگیرد) و <Ltr>size</Ltr> (تعداد بایت‌های درخواستی). نکتهٔ مهم این
+        است که <Ltr>buffer</Ltr> یک آدرس در فضای حافظهٔ <Ltr>User Space</Ltr>{' '}
+        است.
+      </p>
+      <CodeBlock code="read(fd, buffer, size);" language="c" filename="signature" />
+      <p>
+        هسته نمی‌تواند بدون بررسی به هر آدرسی که برنامه ارائه می‌کند اعتماد کند.
+        برای همین در مسیرهای انتقال داده بین دو فضا از توابعی مانند{' '}
+        <Ltr>copy_from_user()</Ltr> (از <Ltr>User</Ltr> به{' '}
+        <Ltr>Kernel</Ltr>) و <Ltr>copy_to_user()</Ltr> (از <Ltr>Kernel</Ltr> به{' '}
+        <Ltr>User</Ltr>) استفاده می‌شود. هسته همچنین معتبر بودن دسترسی به حافظه
+        را بررسی می‌کند؛ اگر آدرس نامعتبر باشد، عملیات می‌تواند با خطای{' '}
+        <Ltr>EFAULT</Ltr> مواجه شود.
+      </p>
+      <p>
+        برنامهٔ زیر عمداً یک آدرس نامعتبر را به <Ltr>read()</Ltr> می‌دهد:
       </p>
       <CodeBlock code={efaulDemo} language="c" filename="bad-read.c" />
       <CodeBlock code={efaulOutput} language="bash" filename="terminal" />
       <p>
-        مقدار <Ltr>errno=14</Ltr> همان <Ltr>EFAULT</Ltr> است؛ یعنی{' '}
-        <Ltr>Bad address</Ltr>. برنامه خطا را می‌بیند، اما سیستم سالم می‌ماند.
-        این دقیقاً همان مرز امنیتی است که در نمودار بالا دیدید.
+        برنامه درخواست خواندن ۱۰ بایت را می‌دهد و آدرس <Ltr>0x1</Ltr> را به‌عنوان
+        مقصد ارائه می‌کند. هسته نمی‌تواند داده را در این آدرس معتبر{' '}
+        <Ltr>User Space</Ltr> قرار دهد، پس عملیات با خطای <Ltr>EFAULT</Ltr>{' '}
+        مواجه می‌شود. مقدار <Ltr>errno=14</Ltr> همان <Ltr>Bad address</Ltr> است.
+        نکتهٔ مهم این است که خطا به‌صورت کنترل‌شده به برنامه برگردانده می‌شود و
+        هسته به‌خاطر یک آدرس نامعتبر در برنامه سقوط نمی‌کند.
       </p>
 
-      <h2>چرا خطای یک برنامه کل سیستم را نمی‌اندازد</h2>
+      <h2>چرا خطای یک برنامه کل سیستم را نمی‌اندازد؟</h2>
       <p>
-        فرض کنید یک برنامهٔ <Ltr>C</Ltr> به آدرس <Ltr>0x0</Ltr> بنویسد. پردازنده
-        یک <Ltr>page fault</Ltr> می‌دهد و کنترل به هسته می‌رسد. هسته بررسی
-        می‌کند که خطا از <Ltr>user space</Ltr> آمده است؛ پس به فرایند سیگنال{' '}
-        <Ltr>SIGSEGV</Ltr> می‌فرستد. فقط همان فرایند می‌میرد و بقیهٔ سیستم به کار
-        خود ادامه می‌دهد.
+        یکی از مهم‌ترین مزایای جداسازی، افزایش پایداری سیستم است. فرض کنید
+        برنامه‌ای به‌اشتباه تلاش می‌کند در یک آدرس حافظهٔ غیرمجاز بنویسد:
       </p>
-      <CodeBlock code={segfaultDemo} language="bash" filename="terminal" />
+      <CodeBlock code={segfaultDemo} language="c" filename="crash.c" />
+      <CodeBlock code={segfaultOutput} language="bash" filename="terminal" />
+      <p>چه اتفاقی افتاد؟</p>
+      <ol>
+        <li>برنامه تلاش کرد به یک آدرس حافظهٔ غیرمجاز دسترسی پیدا کند.</li>
+        <li>پردازنده یک <Ltr>Page Fault</Ltr> ایجاد کرد.</li>
+        <li>کنترل به هسته منتقل شد تا خطای حافظه بررسی شود.</li>
+        <li>
+          هسته تشخیص داد دسترسی نامعتبر از <Ltr>User Space</Ltr> آمده است.
+        </li>
+        <li>سیگنال <Ltr>SIGSEGV</Ltr> به فرایند ارسال شد.</li>
+        <li>
+          فرایند متوقف شد، اما سایر فرایندهای سیستم به کار خود ادامه دادند.
+        </li>
+      </ol>
       <p>
-        خط <Ltr>dmesg</Ltr> نشان می‌دهد هسته خطا را ثبت کرده است: آدرس خطا،{' '}
-        <Ltr>instruction pointer</Ltr> و نام برنامه. اگر همین نوع خطا داخل خود
-        هسته رخ دهد، نتیجه متفاوت است و می‌تواند <Ltr>oops</Ltr> یا{' '}
-        <Ltr>kernel panic</Ltr> شود؛ چون آن‌جا دیگر مرزی وجود ندارد که خطا را
-        مهار کند.
+        این نشان می‌دهد هسته می‌تواند بسیاری از خطاهای برنامه‌های{' '}
+        <Ltr>User Space</Ltr> را در همان محدوده مهار کند. اما اگر خطا در خود
+        هسته رخ دهد، وضعیت متفاوت است. هسته به منابع حساس دسترسی دارد و یک خطای
+        جدی می‌تواند نتیجه‌ای مانند <Ltr>Kernel Oops</Ltr> یا{' '}
+        <Ltr>Kernel Panic</Ltr> داشته باشد؛ در چنین حالتی ممکن است یک عملیات
+        هسته متوقف شود، یک درایور از کار بیفتد، سیستم ناپایدار شود یا کل سیستم
+        restart شود. به همین دلیل باگ‌های هسته معمولاً پیامدهای جدی‌تری نسبت به
+        باگ‌های برنامه‌های معمولی دارند.
       </p>
 
-      <h2>page cache؛ چرا خواندن دوم سریع‌تر است</h2>
+      <h2>System Call را با strace ببینیم</h2>
       <p>
-        وقتی فایلی را می‌خوانید، داده در <Ltr>page cache</Ltr> که بخشی از حافظهٔ
-        هسته است نگه داشته می‌شود. خواندن بعدی همان فایل به دیسک نمی‌رود؛ هسته
-        داده را از حافظهٔ خودش با <Ltr>copy_to_user</Ltr> به buffer برنامه کپی
-        می‌کند. به همین دلیل اجرای دوم یک دستور معمولاً بسیار سریع‌تر است:
+        ابزار <Ltr>strace</Ltr> یکی از ابزارهای مهم عیب‌یابی در لینوکس است که{' '}
+        <Ltr>System Call</Ltr>های یک فرایند را نمایش می‌دهد. ابتدا مطمئن شوید
+        نصب است:
+      </p>
+      <CodeBlock code="$ strace --version" language="bash" filename="terminal" />
+      <p>حالا دستور زیر را اجرا کنید:</p>
+      <CodeBlock code={straceDemo} language="bash" filename="terminal" />
+      <p>این خروجی را بررسی کنیم:</p>
+      <ul>
+        <li>
+          <strong>باز کردن فایل:</strong>{' '}
+          <Ltr>openat(AT_FDCWD, "/etc/hosts", O_RDONLY) = 3</Ltr> یعنی برنامه
+          درخواست باز کردن فایل را داده، هسته آن را باز کرده و{' '}
+          <Ltr>File Descriptor</Ltr> شمارهٔ ۳ را برگردانده است.
+        </li>
+        <li>
+          <strong>خواندن اطلاعات:</strong>{' '}
+          <Ltr>read(3, "127.0.0.1 localhost\n", 4096) = 20</Ltr> یعنی برنامه از
+          فایل شمارهٔ ۳ خوانده و در این مثال ۲۰ بایت دریافت کرده است.
+        </li>
+        <li>
+          <strong>رسیدن به انتهای فایل:</strong> <Ltr>read(3, "", 4096) = 0</Ltr>{' '}
+          یعنی مقدار صفر برگشته که نشان‌دهندهٔ رسیدن به <Ltr>EOF</Ltr> است.
+        </li>
+        <li>
+          <strong>بستن فایل:</strong> <Ltr>close(3) = 0</Ltr> یعنی{' '}
+          <Ltr>File Descriptor</Ltr> بسته شده است.
+        </li>
+      </ul>
+      <p>
+        هر یک از این <Ltr>syscall</Ltr>ها یک درخواست از <Ltr>User Space</Ltr> به{' '}
+        <Ltr>Kernel Space</Ltr> است. نکتهٔ مهم این است که <Ltr>strace</Ltr>{' '}
+        فراخوانی‌های سیستمی را نشان می‌دهد، نه تمام توابعی را که برنامه اجرا
+        می‌کند؛ بسیاری از توابع کتابخانه‌ای اصلاً به <Ltr>System Call</Ltr> نیاز
+        ندارند.
+      </p>
+
+      <h2>Page Cache و ارتباطش با Kernel Space</h2>
+      <p>
+        یکی از وظایف هسته مدیریت حافظه و افزایش کارایی عملیات ورودی و خروجی است.{' '}
+        <Ltr>Page Cache</Ltr> بخشی از حافظهٔ سیستم است که هسته از آن برای نگهداری
+        موقت دادهٔ فایل‌ها استفاده می‌کند. اگر دادهٔ موردنیاز در{' '}
+        <Ltr>Page Cache</Ltr> نباشد، هسته آن را از فضای ذخیره‌سازی می‌خواند و
+        صفحات فایل ممکن است در <Ltr>Page Cache</Ltr> باقی بمانند. خواندن دوبارهٔ
+        همان فایل، وقتی داده هنوز در cache است، بدون مراجعهٔ مجدد به دیسک فیزیکی
+        انجام می‌شود.
+      </p>
+      <p>
+        برای دیدن این رفتار می‌توانید از دستور <Ltr>time</Ltr> استفاده کنید و
+        بلافاصله همان دستور را دوباره اجرا کنید:
       </p>
       <CodeBlock code={cacheDemo} language="bash" filename="terminal" />
       <p>
-        اعداد بالا نمونه‌اند و به دیسک و اندازهٔ فایل بستگی دارند؛ مهم این است که
-        بار دوم مسیر دیسک حذف می‌شود. <Ltr>page cache</Ltr> مال برنامه نیست و
-        برنامه نمی‌تواند مستقیم آن را بخواند؛ همیشه یک کپی در مرز انجام می‌شود.
+        در بسیاری از شرایط اجرای دوم سریع‌تر است، چون بخش زیادی از دادهٔ فایل در{' '}
+        <Ltr>Page Cache</Ltr> قرار دارد. البته این موضوع به اندازهٔ فایل، وضعیت
+        cache، نوع ذخیره‌سازی و شرایط سیستم بستگی دارد و تضمینی نیست که اجرای دوم
+        همیشه سریع‌تر باشد.
       </p>
+      <Callout variant="tip" title="Page Cache متعلق به هسته است، نه یک فرایند">
+        <p>
+          برنامه‌ها برای خواندن عادی فایل از طریق <Ltr>read()</Ltr> داده را در
+          buffer خودشان دریافت می‌کنند. روش‌هایی مانند <Ltr>mmap()</Ltr> هم وجود
+          دارند که امکان نگاشت فایل به فضای آدرس مجازی فرایند را فراهم می‌کنند،
+          اما <Ltr>Page Cache</Ltr> همچنان در حافظهٔ هسته است.
+        </p>
+      </Callout>
 
-      <h2>ابزارهای مشاهده</h2>
+      <h2>مشاهدهٔ اطلاعات User Space و Kernel Space</h2>
       <p>
-        برای بررسی رفتار واقعی مرز <Ltr>user/kernel</Ltr> این ابزارها کافی‌اند:
+        لینوکس ابزارهای مختلفی برای مشاهدهٔ وضعیت فرایندها و اطلاعات حافظه در
+        اختیار ما می‌گذارد. چند مورد کاربردی:
       </p>
       <CodeBlock code={toolsDemo} language="bash" filename="terminal" />
-      <ul>
-        <li>
-          <Ltr>strace</Ltr>: فراخوانی‌های سیستمی و خطاهای آن‌ها.
-        </li>
-        <li>
-          <Ltr>/proc/&lt;pid&gt;/maps</Ltr>: نقشهٔ حافظهٔ <Ltr>user space</Ltr>.
-        </li>
-        <li>
-          <Ltr>/proc/meminfo</Ltr>: وضعیت حافظه و <Ltr>page cache</Ltr>.
-        </li>
-        <li>
-          <Ltr>dmesg</Ltr>: پیام‌های هسته، از جمله <Ltr>segfault</Ltr> و خطاهای
-          درایور.
-        </li>
-      </ul>
+      <p>
+        هر فرایند یک فضای آدرس مجازی دارد و <Ltr>/proc/&lt;pid&gt;/maps</Ltr>{' '}
+        نگاشت‌های این فضا را نشان می‌دهد؛ بخش‌هایی مانند کد برنامه، حافظهٔ
+        قابل‌خواندن و نوشتن، <Ltr>Stack</Ltr>، کتابخانه‌های اشتراکی و{' '}
+        <Ltr>vvar</Ltr>:
+      </p>
+      <CodeBlock code={mapsDemo} language="bash" filename="terminal" />
+      <p>
+        توجه کنید که این فایل نگاشت‌های فضای آدرس مجازی فرایند را نشان می‌دهد، نه
+        نقشهٔ کامل حافظهٔ هسته. برای دیدن وضعیت کلی حافظه و شاخص‌های cache از{' '}
+        <Ltr>/proc/meminfo</Ltr> استفاده کنید، و برای دیدن پیام‌های هسته (از جمله
+        درایورها، سخت‌افزار، خطاهای حافظه و <Ltr>Segmentation Fault</Ltr>ها) از{' '}
+        <Ltr>dmesg</Ltr> استفاده کنید. در برخی توزیع‌ها برای مشاهدهٔ پیام‌های
+        هسته به دسترسی <Ltr>root</Ltr> یا مجوزهای مشخص نیاز دارید.
+      </p>
 
       <h2>اشتباهات رایج</h2>
       <ul>
         <li>
-          <strong>«user space یعنی بدون دسترسی به سخت‌افزار»:</strong> دسترسی
-          مستقیم ندارد، اما با <Ltr>syscall</Ltr> می‌تواند از هسته بخواهد هر
-          کاری را انجام دهد.
+          <strong>«User Space یعنی برنامه هیچ دسترسی به سخت‌افزار ندارد»:</strong>{' '}
+          برنامه دسترسی مستقیم ممتاز ندارد، اما می‌تواند از طریق{' '}
+          <Ltr>System Call</Ltr> از خدمات هسته استفاده کند.
         </li>
         <li>
-          <strong>«syscall مثل یک تابع معمولی است»:</strong> هر فراخوانی تغییر
-          حلقهٔ CPU، ذخیره و بازیابی وضعیت و بررسی ورودی دارد؛ رایگان نیست.
+          <strong>«کاربر root در Kernel Space اجرا می‌شود»:</strong> خیر؛{' '}
+          <Ltr>root</Ltr> بودن سطح مجوزها را تغییر می‌دهد، نه سطح اجرای کد در
+          پردازنده.
         </li>
         <li>
-          <strong>«root یعنی kernel space»:</strong> نه؛ برنامهٔ{' '}
-          <Ltr>root</Ltr> هنوز در <Ltr>ring 3</Ltr> است.
+          <strong>«System Call همان فراخوانی تابع معمولی است»:</strong> خیر؛{' '}
+          <Ltr>System Call</Ltr> باعث انتقال کنترل از <Ltr>User Mode</Ltr> به{' '}
+          <Ltr>Kernel Mode</Ltr> می‌شود و سربار مخصوص خود را دارد.
         </li>
         <li>
-          <strong>«kernel space همیشه امن است»:</strong> نه؛ باگ در هسته به کل
-          سیستم دسترسی دارد و خطرناک‌تر است.
+          <strong>«تمام توابع کتابخانه‌ای باعث اجرای System Call می‌شوند»:</strong>{' '}
+          خیر؛ بسیاری از توابع در همان <Ltr>User Space</Ltr> اجرا می‌شوند و برخی
+          هم از سازوکارهایی مانند <Ltr>vDSO</Ltr> استفاده می‌کنند.
         </li>
         <li>
-          <strong>«page cache مال برنامه است»:</strong> نه؛ در حافظهٔ هسته است و
-          داده با کپی به برنامه می‌رسد.
+          <strong>«اگر یک برنامه Crash کند، سیستم‌عامل هم Crash می‌کند»:</strong>{' '}
+          در حالت معمول خیر؛ هسته خطای فرایند را مدیریت می‌کند و اجازه نمی‌دهد
+          خرابی یک برنامه به سایر فرایندها سرایت کند.
         </li>
         <li>
-          <strong>«null pointer کل سیستم را می‌اندازد»:</strong> نه؛ هسته خطای
-          فرایند را مهار می‌کند و <Ltr>SIGSEGV</Ltr> می‌فرستد.
+          <strong>«تمام حافظهٔ سیستم در اختیار Kernel است»:</strong> خیر؛ هر
+          فرایند فضای آدرس مجازی خودش را دارد و هسته هم فضای آدرس و ساختارهای
+          حافظهٔ مخصوص خود را مدیریت می‌کند.
         </li>
       </ul>
 
-      <DeepDive title="جزئیات ABI، vDSO و جداسازی صفحه‌ها">
-        <DeepDiveSection title="قرارداد ثبات‌ها در x86_64">
+      <h2>جمع‌بندی</h2>
+      <p>
+        <Ltr>User Space</Ltr> محیط اجرای برنامه‌های کاربردی است؛ برنامه‌هایی
+        مانند <Ltr>Bash</Ltr>، <Ltr>Nginx</Ltr>، <Ltr>Python</Ltr> و{' '}
+        <Ltr>PostgreSQL</Ltr> در این فضا اجرا می‌شوند و دسترسی مستقیمی به منابع
+        حساس ندارند. <Ltr>Kernel Space</Ltr> محیط اجرای هسته است که مدیریت
+        حافظه، زمان‌بندی فرایندها، فایل‌سیستم، شبکه و ارتباط با سخت‌افزار را بر
+        عهده دارد.
+      </p>
+      <p>
+        برنامه‌ها برای استفاده از خدمات هسته از <Ltr>System Call</Ltr> استفاده
+        می‌کنند؛ این سازوکار یک مرز مشخص میان اجرای برنامه و عملیات هسته ایجاد
+        می‌کند. این جداسازی امنیت سیستم را افزایش می‌دهد، از دسترسی مستقیم
+        برنامه‌ها به منابع حساس جلوگیری می‌کند، اثر خطاهای برنامه‌ها را محدود
+        نگه می‌دارد و یک رابط استاندارد برای ارتباط برنامه‌ها با سیستم‌عامل
+        فراهم می‌کند. درک این مفاهیم برای ادامهٔ مسیر یادگیری لینوکس ضروری است؛
+        چون موضوعاتی مانند <Ltr>Process Management</Ltr>،{' '}
+        <Ltr>Memory Management</Ltr>، <Ltr>Namespace</Ltr>، <Ltr>Cgroup</Ltr> و
+        کانتینرها همگی به نوعی با همین معماری ارتباط دارند.
+      </p>
+
+      <DeepDive title="جزئیات ABI، vDSO، KPTI و Kernel Stack">
+        <DeepDiveSection title="System Call ABI در معماری x86_64">
           <p>
-            شمارهٔ <Ltr>syscall</Ltr> در <Ltr>rax</Ltr> است و آرگومان‌ها به
-            ترتیب در <Ltr>rdi</Ltr>، <Ltr>rsi</Ltr>، <Ltr>rdx</Ltr>،{' '}
-            <Ltr>r10</Ltr>، <Ltr>r8</Ltr> و <Ltr>r9</Ltr> قرار می‌گیرند. مقدار
-            برگشتی هم در <Ltr>rax</Ltr> است. خطاها به‌صورت عدد منفی برمی‌گردند؛
-            مثلاً <Ltr>-14</Ltr> یعنی <Ltr>EFAULT</Ltr>. دستور{' '}
-            <Ltr>syscall</Ltr> ثبات‌های <Ltr>rcx</Ltr> و <Ltr>r11</Ltr> را هم
-            تغییر می‌دهد.
+            <Ltr>ABI</Ltr> مخفف <Ltr>Application Binary Interface</Ltr> است و
+            مجموعه‌ای از قراردادها را مشخص می‌کند که برنامه‌های کامپایل‌شده برای
+            ارتباط با سیستم‌عامل باید رعایت کنند. در <Ltr>Linux x86_64</Ltr>{' '}
+            قرارداد فراخوانی <Ltr>System Call</Ltr> به این شکل است:
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>مورد</th>
+                <th><Ltr>Register</Ltr></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>شمارهٔ <Ltr>System Call</Ltr></td>
+                <td><Ltr>rax</Ltr></td>
+              </tr>
+              <tr>
+                <td>آرگومان اول</td>
+                <td><Ltr>rdi</Ltr></td>
+              </tr>
+              <tr>
+                <td>آرگومان دوم</td>
+                <td><Ltr>rsi</Ltr></td>
+              </tr>
+              <tr>
+                <td>آرگومان سوم</td>
+                <td><Ltr>rdx</Ltr></td>
+              </tr>
+              <tr>
+                <td>آرگومان چهارم</td>
+                <td><Ltr>r10</Ltr></td>
+              </tr>
+              <tr>
+                <td>آرگومان پنجم</td>
+                <td><Ltr>r8</Ltr></td>
+              </tr>
+              <tr>
+                <td>آرگومان ششم</td>
+                <td><Ltr>r9</Ltr></td>
+              </tr>
+              <tr>
+                <td>مقدار بازگشتی</td>
+                <td><Ltr>rax</Ltr></td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            در این معماری خطاهای <Ltr>System Call</Ltr> معمولاً به شکل مقادیر
+            منفی در محدودهٔ مشخصی در <Ltr>rax</Ltr> برگردانده می‌شوند؛ مثلاً{' '}
+            <Ltr>-14</Ltr> یعنی <Ltr>EFAULT</Ltr>. لایهٔ کتابخانه‌ای مانند{' '}
+            <Ltr>glibc</Ltr> این مقادیر را به خروجی استاندارد برنامه تبدیل
+            می‌کند و برای مثال <Ltr>errno</Ltr> را تنظیم می‌کند. به همین دلیل
+            رفتار یک <Ltr>System Call</Ltr> در سطح هسته با تابعی که برنامه‌نویس
+            در <Ltr>C</Ltr> فراخوانی می‌کند دقیقاً یکسان نیست.
           </p>
         </DeepDiveSection>
-        <DeepDiveSection title="vDSO؛ وقتی syscall لازم نیست">
+        <DeepDiveSection title="vDSO؛ وقتی System Call لازم نیست">
           <p>
-            بعضی فراخوانی‌های پرتکرار مثل <Ltr>clock_gettime</Ltr> و{' '}
-            <Ltr>gettimeofday</Ltr> از طریق <Ltr>vDSO</Ltr> در خود{' '}
-            <Ltr>user space</Ltr> اجرا می‌شوند. هسته یک صفحهٔ حافظهٔ فقط‌خواندنی
-            در اختیار برنامه می‌گذارد که کد و دادهٔ لازم را دارد؛ بنابراین خواندن
-            زمان نیازی به تغییر حلقهٔ CPU ندارد.
+            همهٔ درخواست‌های برنامه‌ها الزاماً به <Ltr>System Call</Ltr> منجر
+            نمی‌شوند. برنامه‌ها به‌دفعات به اطلاعات زمان نیاز دارند و اگر هر بار
+            برای دریافت زمان مجبور به ورود به هسته باشند، سربار غیرضروری ایجاد
+            می‌شود. لینوکس برای این کار از <Ltr>vDSO</Ltr> یا{' '}
+            <Ltr>Virtual Dynamic Shared Object</Ltr> استفاده می‌کند که بخشی از
+            کد و داده را در فضای آدرس مجازی فرایند در اختیار برنامه می‌گذارد.
+            برای مثال <Ltr>clock_gettime()</Ltr> در شرایط مناسب می‌تواند از طریق{' '}
+            <Ltr>vDSO</Ltr> و بدون <Ltr>System Call</Ltr> کامل اجرا شود؛ اگر
+            شرایط فراهم نباشد، مسیر جایگزین مبتنی بر <Ltr>System Call</Ltr>{' '}
+            استفاده می‌شود.
           </p>
         </DeepDiveSection>
         <DeepDiveSection title="KPTI و هزینهٔ عبور از مرز">
           <p>
-            در سیستم‌های امروزی، صفحه‌های حافظهٔ هسته در حالت{' '}
-            <Ltr>user</Ltr> معمولاً از جدول صفحه‌های فرایند حذف می‌شوند (
-            <Ltr>KPTI</Ltr>). هنگام <Ltr>syscall</Ltr>، هسته باید جدول صفحه‌ها
-            را عوض کند و برگرداند. این کار امنیت را بیشتر می‌کند، اما هر عبور از
-            مرز کمی گران‌تر می‌شود؛ به همین دلیل کاهش تعداد <Ltr>syscall</Ltr>ها
-            در برنامه‌های حساس به کارایی مهم است.
+            یکی از راهکارهای کاهش اثر حملاتی مانند <Ltr>Meltdown</Ltr> در لینوکس{' '}
+            <Ltr>KPTI</Ltr> یا <Ltr>Kernel Page Table Isolation</Ltr> است. در
+            برخی پیکربندی‌ها، <Ltr>KPTI</Ltr> باعث می‌شود نگاشت بخش عمده‌ای از
+            حافظهٔ هسته هنگام اجرای برنامه‌های <Ltr>User Space</Ltr> از جدول
+            صفحه‌های مورد استفادهٔ آن‌ها حذف شود. در نتیجه هنگام ورود به هسته و
+            بازگشت به <Ltr>User Space</Ltr> ممکن است نیاز به تغییر جدول صفحه‌ها
+            باشد. این کار لایهٔ امنیتی اضافه‌ای ایجاد می‌کند اما می‌تواند سربار
+            عملکردی نیز داشته باشد. <Ltr>KPTI</Ltr> یک ویژگی وابسته به معماری،
+            سخت‌افزار و پیکربندی هسته است.
           </p>
         </DeepDiveSection>
-        <DeepDiveSection title="kernel stack و خوابیدن فرایند">
+        <DeepDiveSection title="اندازهٔ Kernel Stack">
           <p>
-            هر thread در <Ltr>x86_64</Ltr> یک <Ltr>kernel stack</Ltr> کوچک
-            (معمولاً ۱۶ کیلوبایت) دارد. کد هسته روی آن اجرا می‌شود و اگر فرایند
-            برای <Ltr>I/O</Ltr> بخوابد، وضعیتش همین‌جا ذخیره می‌شود. استفادهٔ
-            زیاد از پشته یا خوابیدن در Context نامناسب می‌تواند باعث خرابی هسته
-            شود؛ به همین دلیل کد هسته با کد <Ltr>user space</Ltr> قواعد متفاوتی
-            دارد.
+            هر thread در لینوکس <Ltr>Kernel Stack</Ltr> مخصوص خودش را دارد که
+            برای اجرای کدهای هسته هنگام وقفه‌ها، <Ltr>System Call</Ltr>ها و سایر
+            مسیرهای اجرایی استفاده می‌شود. اندازهٔ آن به معماری، نسخهٔ هسته و
+            تنظیمات زمان ساخت بستگی دارد؛ برای مثال در <Ltr>x86_64</Ltr> معمولاً
+            کوچک است (حدود ۱۶ کیلوبایت). چون فضای <Ltr>Kernel Stack</Ltr> محدود
+            است، توسعه‌دهندگان هسته باید در استفاده از توابع بازگشتی و
+            متغیرهای محلی بزرگ احتیاط کنند.
           </p>
         </DeepDiveSection>
       </DeepDive>
