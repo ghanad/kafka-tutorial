@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { Info, X } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useFocusTrap } from '../../hooks/useFocusTrap'
@@ -46,12 +47,12 @@ export function FontSettingsModal({ open, onClose }: FontSettingsModalProps) {
 
   if (!open) return null
 
-  return (
+  return createPortal(
     <motion.div
       initial={shouldReduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.18 }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-5"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-md sm:p-5"
     >
       <motion.div
         ref={dialogRef}
@@ -129,6 +130,7 @@ export function FontSettingsModal({ open, onClose }: FontSettingsModalProps) {
           </aside>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   )
 }
