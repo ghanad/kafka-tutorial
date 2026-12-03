@@ -10,7 +10,6 @@ import {
   PanelRightOpen,
   Search,
   Sun,
-  Type,
   X,
 } from 'lucide-react'
 import { useActiveCourse } from '../../hooks/useActiveCourse'
@@ -34,6 +33,7 @@ import { FontSettingsModal } from '../ui/FontSettingsModal'
 import { Ltr } from '../ui/Ltr'
 import { ProgressBar } from '../ui/ProgressBar'
 import { SiteLogo } from '../ui/SiteLogo'
+import { TypographyMark } from '../ui/TypographyMark'
 
 interface HeaderProps {
   onOpenSidebar: () => void
@@ -382,7 +382,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
               'border border-slate-200 dark:border-slate-800',
             )}
           >
-            <Type className="h-5 w-5 text-slate-700 dark:text-slate-300" aria-hidden="true" />
+            <TypographyMark className="h-5 w-5 text-slate-700 dark:text-slate-300" />
           </button>
 
           <button

@@ -13,7 +13,6 @@ import {
   RotateCcw,
   ShieldAlert,
   Trash2,
-  Type,
   Upload,
 } from 'lucide-react'
 import { Badge } from '../components/ui/Badge'
@@ -23,6 +22,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card'
 import { FontSettingsPanel } from '../components/ui/FontSettingsPanel'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { Tabs } from '../components/ui/Tabs'
+import { TypographyMark } from '../components/ui/TypographyMark'
 import {
   courses,
   findCourseForLesson,
@@ -483,7 +483,7 @@ export function ProgressPage({ course }: { course?: Course }) {
                 اندازه قلم، نوع فونت و فاصله خطوط متن درس‌ها را مطابق سلیقه خود تنظیم کنید.
               </p>
             </div>
-            <Type className="h-5 w-5 text-slate-400" aria-hidden="true" />
+            <TypographyMark className="h-5 w-5 text-slate-400" />
           </CardHeader>
           <CardContent className="p-5">
             <FontSettingsPanel />
