@@ -4,7 +4,6 @@ import { useActiveCourse } from '../../hooks/useActiveCourse'
 import { useCloudSync } from '../../hooks/useCloudSync'
 import { useTypography } from '../../hooks/useTypography'
 import { AuthGateModal } from '../auth/AuthGateModal'
-import { Footer } from './Footer'
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
 
@@ -56,7 +55,6 @@ export function Layout() {
         </main>
       </div>
 
-      <Footer />
       <AuthGateModal />
     </div>
   )
