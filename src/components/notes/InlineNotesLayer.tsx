@@ -753,7 +753,10 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
 
     return (
       <>
-        <div className="pointer-events-none absolute inset-0 z-[9]" aria-hidden="true">
+        <div
+          className="pointer-events-none absolute inset-0 z-[9] mix-blend-multiply dark:mix-blend-screen"
+          aria-hidden="true"
+        >
           {textHighlights.map((highlight) => {
             const color = highlightsById.get(highlight.id)?.color ?? 'yellow'
             const isActive = highlight.id === flashHighlightId
@@ -763,16 +766,16 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
                   <span
                     key={`${highlight.id}-${index}`}
                     className={cn(
-                      'absolute rounded-[3px] transition-colors',
+                      'absolute rounded-[4px] transition-colors',
                       isActive
                         ? HIGHLIGHT_RECT_ACTIVE_CLASSES[color]
                         : HIGHLIGHT_RECT_CLASSES[color],
                     )}
                     style={{
-                      top: rect.top,
+                      top: rect.top - 1,
                       left: rect.left,
                       width: rect.width,
-                      height: rect.height,
+                      height: rect.height + 2,
                     }}
                   />
                 ))}
@@ -781,7 +784,10 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
           })}
         </div>
 
-        <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
+        <div
+          className="pointer-events-none absolute inset-0 z-10 mix-blend-multiply dark:mix-blend-screen"
+          aria-hidden="true"
+        >
           {noteHighlights.map((highlight) => {
             const isActive = highlight.id === flashNoteId || highlight.id === editingId
             return (
@@ -790,16 +796,16 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
                   <span
                     key={`${highlight.id}-${index}`}
                     className={cn(
-                      'absolute rounded-[3px] transition-colors',
+                      'absolute rounded-[4px] transition-colors',
                       isActive
-                        ? 'bg-amber-300/60 dark:bg-amber-400/30'
-                        : 'bg-amber-300/40 dark:bg-amber-400/20',
+                        ? 'bg-amber-300 dark:bg-amber-800'
+                        : 'bg-amber-200 dark:bg-amber-900',
                     )}
                     style={{
-                      top: rect.top,
+                      top: rect.top - 1,
                       left: rect.left,
                       width: rect.width,
-                      height: rect.height,
+                      height: rect.height + 2,
                     }}
                   />
                 ))}
