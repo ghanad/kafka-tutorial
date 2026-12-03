@@ -193,6 +193,25 @@ export function Header({ onOpenSidebar }: HeaderProps) {
     if (courseMenuRef.current) courseMenuRef.current.open = false
   }
 
+  useEffect(() => {
+    function handlePointerDown(event: PointerEvent) {
+      const menu = courseMenuRef.current
+      if (!menu || !menu.open) return
+      if (!menu.contains(event.target as Node)) menu.open = false
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') closeCourseMenu()
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-950/95">
       <div className="mx-auto flex h-16 max-w-[1500px] items-center gap-2 px-3 sm:gap-3 sm:px-4">
