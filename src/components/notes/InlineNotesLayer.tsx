@@ -204,6 +204,11 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
     const setHighlightColor = useAppStore((state) => state.setHighlightColor)
     const deleteHighlight = useAppStore((state) => state.deleteHighlight)
     const isDesktop = useMediaQuery('(min-width: 768px)')
+    const isCoarsePointer = useMediaQuery('(pointer: coarse)')
+    // On phones the browser draws its own selection callout right next to the
+    // selected text, so an anchored toolbar ends up hidden underneath it.
+    // A fixed bottom bar keeps the actions reachable and out of the way.
+    const useBottomToolbar = !isDesktop || isCoarsePointer
     const { isSignedIn } = useAuth()
     const requestLogin = useAuthGate((state) => state.requestLogin)
 
@@ -228,6 +233,7 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
     const flashTimerRef = useRef(0)
     const highlightFlashTimerRef = useRef(0)
     const returnFocusRef = useRef<HTMLElement | null>(null)
+    const draftScrollYRef = useRef(0)
 
     useEffect(() => {
       notesRef.current = notes
@@ -485,10 +491,18 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
     useEffect(() => {
       if (!draft) return
 
-      const handleScroll = () => setDraft(null)
+      draftScrollYRef.current = window.scrollY
+      // Touch selection handles can nudge the page by a few pixels, which
+      // would otherwise dismiss the bottom bar the moment it appears.
+      const threshold = useBottomToolbar ? 16 : 0
+      const handleScroll = () => {
+        if (Math.abs(window.scrollY - draftScrollYRef.current) > threshold) {
+          setDraft(null)
+        }
+      }
       window.addEventListener('scroll', handleScroll, { passive: true })
       return () => window.removeEventListener('scroll', handleScroll)
-    }, [draft])
+    }, [draft, useBottomToolbar])
 
     useEffect(() => {
       function handlePointerDown(event: PointerEvent) {
@@ -824,24 +838,42 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
               ref={toolbarRef}
               role="toolbar"
               aria-label="هایلایت و یادداشت روی متن انتخاب‌شده"
-              style={getToolbarStyle(draft.rect)}
-              className="fixed z-[70] flex items-center gap-1 rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/95"
+              style={useBottomToolbar ? undefined : getToolbarStyle(draft.rect)}
+              className={cn(
+                'fixed z-[70] flex items-center rounded-2xl border border-slate-200/90 bg-white/95 shadow-soft backdrop-blur dark:border-slate-700 dark:bg-slate-900/95',
+                useBottomToolbar
+                  ? 'inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] justify-center gap-1.5 p-1.5'
+                  : 'gap-1 p-1',
+              )}
             >
               <button
                 type="button"
                 onClick={startEditing}
-                className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-amber-100 px-2.5 text-xs font-bold text-amber-800 transition-colors hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-amber-950 dark:text-amber-200 dark:hover:bg-amber-900"
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl bg-amber-100 font-bold text-amber-800 transition-colors hover:bg-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:bg-amber-950 dark:text-amber-200 dark:hover:bg-amber-900',
+                  useBottomToolbar ? 'h-9 px-2.5 text-xs' : 'h-8 px-2.5 text-xs',
+                )}
               >
                 <PencilLine className="h-3.5 w-3.5" aria-hidden="true" />
                 {draft.existingNoteId ? 'ویرایش یادداشت' : 'یادداشت'}
               </button>
 
               <span
-                className="mx-0.5 h-6 w-px bg-slate-200 dark:bg-slate-700"
+                className={cn(
+                  'mx-0.5 w-px bg-slate-200 dark:bg-slate-700',
+                  useBottomToolbar ? 'h-7' : 'h-6',
+                )}
                 aria-hidden="true"
               />
 
-              <div className="flex items-center gap-1" role="group" aria-label="رنگ هایلایت">
+              <div
+                className={cn(
+                  'flex items-center',
+                  useBottomToolbar ? 'gap-1.5' : 'gap-1',
+                )}
+                role="group"
+                aria-label="رنگ هایلایت"
+              >
                 {HIGHLIGHT_COLOR_OPTIONS.map((option) => {
                   const isActive = draftHighlightColor === option.id
                   return (
@@ -853,7 +885,8 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
                       aria-pressed={isActive}
                       title={`هایلایت ${option.label}`}
                       className={cn(
-                        'flex h-7 w-7 items-center justify-center rounded-full border border-black/10 text-slate-700 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-white/15',
+                        'flex items-center justify-center rounded-full border border-black/10 text-slate-700 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 dark:border-white/15',
+                        useBottomToolbar ? 'h-8 w-8' : 'h-7 w-7',
                         option.swatch,
                         isActive && 'ring-2 ring-slate-500 dark:ring-slate-300',
                       )}
@@ -872,7 +905,10 @@ export const InlineNotesLayer = forwardRef<InlineNotesLayerHandle, InlineNotesLa
                   onClick={removeDraftHighlight}
                   aria-label="حذف هایلایت"
                   title="حذف هایلایت"
-                  className="ms-0.5 flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400"
+                  className={cn(
+                    'ms-0.5 flex items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:hover:bg-rose-950/40 dark:hover:text-rose-400',
+                    useBottomToolbar ? 'h-8 w-8' : 'h-7 w-7',
+                  )}
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
