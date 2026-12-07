@@ -91,7 +91,7 @@ const kafkaSectionsInput: CourseSectionInput[] = [
         title: 'Brokerها، Controller و KRaft',
         description:
           'نقش Broker و Controller، تفاوت معماری KRaft با دوره ZooKeeper و انتخاب کنترلر در خوشه.',
-        readingTime: 10,
+        readingTime: 18,
         sectionId: 'architecture',
         status: 'published',
       },
@@ -101,7 +101,7 @@ const kafkaSectionsInput: CourseSectionInput[] = [
         title: 'Leader و Follower در هر Partition',
         description:
           'چرا هر Partition یک Leader دارد، Followerها چگونه همگام می‌شوند و خواندن از کجا انجام می‌شود.',
-        readingTime: 8,
+        readingTime: 15,
         sectionId: 'architecture',
         status: 'published',
       },
