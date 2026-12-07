@@ -1,6 +1,7 @@
 import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { Ltr } from '../../components/ui/Ltr'
+import { DeepDive } from '../../components/ui/DeepDive'
 import { RetentionSimulator } from '../../components/simulators/RetentionSimulator'
 import { CompactionSimulator } from '../../components/simulators/CompactionSimulator'
 
@@ -79,8 +80,11 @@ export function RetentionCompactionContent() {
       <ul>
         <li>
           <strong>زمان:</strong> <Ltr>retention.ms</Ltr> (پیش‌فرض ۶۰۴۸۰۰۰۰۰
-          میلی‌ثانیه، یعنی ۷ روز). سگمنت‌هایی که جدیدترین رکوردشان از این مدت
-          قدیمی‌تر باشد حذف می‌شوند.
+          میلی‌ثانیه، یعنی ۷ روز). کافکا برای هر سگمنت <strong>جدیدترین
+          timestamp</strong> موجود در آن را می‌سنجد؛ اگر این زمان از پنجره
+          نگهداری قدیمی‌تر باشد، سگمنت واجد حذف می‌شود. همان timestampی که در
+          درس سگمنت‌ها درباره <Ltr>CreateTime</Ltr> و <Ltr>LogAppendTime</Ltr>{' '}
+          دیدیم.
         </li>
         <li>
           <strong>حجم:</strong> <Ltr>retention.bytes</Ltr> (پیش‌فرض ‎-۱ یعنی
@@ -96,14 +100,16 @@ export function RetentionCompactionContent() {
 
       <h3>حذف در سطح سگمنت، نه رکورد</h3>
       <p>
-        مهم‌ترین نکته Retention این است که کافکا رکوردها را تک‌تک حذف نمی‌کند؛ فقط
-        سگمنت‌هایی را حذف می‌کند که <strong>همه رکوردهایشان</strong> واجد شرط حذف
-        باشند. حتی اگر بعضی رکوردهای یک سگمنت منقضی شده باشند، تا وقتی یک رکورد
-        زنده در آن سگمنت باشد، کل سگمنت می‌ماند. سگمنت فعال هم معمولاً حذف
-        نمی‌شود، چون سگمنت آخر است و رکوردهای تازه در آن نوشته می‌شوند. اما این
-        قانون مطلق نیست: اگر همه رکوردهای سگمنت فعال از retention قدیمی‌تر شوند و{' '}
-        <Ltr>high watermark</Ltr> به انتهای لاگ برسد، کافکا می‌تواند یک سگمنت خالی
-        جدید بسازد و سگمنت قبلی را حذف کند.
+        مهم‌ترین نکته Retention این است که کافکا رکوردها را تک‌تک حذف نمی‌کند؛
+        سگمنت‌هایی را حذف می‌کند که <strong>همه رکوردهایشان</strong> واجد شرط
+        حذف باشند. حتی اگر بعضی رکوردهای یک سگمنت منقضی شده باشند، تا وقتی یک
+        رکورد زنده در آن سگمنت باشد، کل سگمنت می‌ماند.
+      </p>
+      <p>
+        Retention معمولاً فقط سگمنت‌های <strong>بسته</strong> را بررسی می‌کند.
+        سگمنت فعال از حذف مستثناست، چون سگمنت آخر است و ممکن است رکورد تازه در
+        آن نوشته شود. در شرایط خاص کافکا می‌تواند سگمنت فعال را هم از چرخه
+        نوشتن خارج و سپس حذف کند؛ جزئیاتش را در بلوک زیر ببینید.
       </p>
       <p>
         نتیجه این است که حجم واقعی داده همیشه کمی بیشتر از حد انتظار است و نقطه
@@ -114,6 +120,21 @@ export function RetentionCompactionContent() {
         فقط حداقل ۱ MiB را ذکر می‌کند؛ بنابراین عملاً بزرگ‌ترین مقدار قابل تنظیم
         2,147,483,647 بایت (حدود ۲ GiB) است.
       </p>
+      <DeepDive title="چه زمانی سگمنت فعال هم حذف می‌شود؟">
+        <p>
+          اگر همه رکوردهای سگمنت فعال از <Ltr>retention.ms</Ltr> قدیمی‌تر شوند و{' '}
+          <Ltr>high watermark</Ltr> به انتهای لاگ رسیده باشد (یعنی همه
+          رکوردهای نوشته‌شده به اندازه کافی تکرار شده‌اند)، کافکا اول یک سگمنت
+          خالی جدید با base offset بعدی می‌سازد، سگمنت قبلی را می‌بندد و بعد آن
+          را واجد حذف می‌کند. بدون این سگمنت خالی، جای تازه‌ای برای نوشتن رکورد
+          بعدی نمی‌ماند.
+        </p>
+        <p>
+          این حالت عملاً وقتی رخ می‌دهد که جریان داده متوقف شده باشد؛ تا وقتی
+          رکورد تازه می‌رسد، سگمنت فعال همیشه timestamp تازه دارد و از پنجره
+          retention جدیدتر است.
+        </p>
+      </DeepDive>
 
       <h3>یک مثال عددی</h3>
       <p>
@@ -130,11 +151,23 @@ export function RetentionCompactionContent() {
         می‌تواند بیشتر باشد، چون سگمنت فعال تا پر شدن یا چرخش حذف نمی‌شود.
       </p>
       <p>
+        یک نکته پیش از محاسبه: پیش‌فرض <Ltr>segment.ms</Ltr> (معادل بروکری{' '}
+        <Ltr>log.roll.hours</Ltr>) حدود ۷ روز است؛ پس سگمنت حتی بدون پر شدن
+        حجم، با گذشت زمان هم بسته می‌شود. در ادامه فرض کنید چرخش زمانی هنوز رخ
+        نداده (مثلاً <Ltr>segment.ms</Ltr> را بزرگ‌تر گذاشته‌اید) تا اثر صرفاً
+        حجمی را جدا ببینیم.
+      </p>
+      <p>
         حالا اگر <Ltr>retention.bytes</Ltr> را روی ۵۰۰ مگابایت (برای هر پارتیشن)
-        بگذارید، با <Ltr>segment.bytes</Ltr> پیش‌فرض ۱ GiB هیچ سگمنت بسته‌ای وجود
-        ندارد؛ سگمنت فعال ۷۰۰ مگابایتی هنوز بسته نشده و در این مثال حتی یک سگمنت
-        کامل هم پر نمی‌شود، پس حذف حجمی عملاً اتفاق نمی‌افتد. برای اینکه سیاست حجمی زودتر از زمانی عمل کند،
-        باید <Ltr>segment.bytes</Ltr> را کوچک‌تر از <Ltr>retention.bytes</Ltr>{' '}
+        بگذارید، با <Ltr>segment.bytes</Ltr> پیش‌فرض ۱ GiB هنوز هیچ سگمنت بسته‌ای
+        وجود ندارد: سگمنت فعال ۷۰۰ مگابایتی به سقف حجم یک سگمنت نرسیده و در این
+        مثال حتی یک سگمنت کامل هم پر نمی‌شود. پس با اینکه حجم پارتیشن از{' '}
+        <Ltr>retention.bytes</Ltr> رد شده، چون سگمنت واجد حذفی نیست، حذف حجمی
+        عملاً اتفاق نمی‌افتد.
+      </p>
+      <p>
+        برای اینکه سیاست حجمی زودتر از زمانی عمل کند، باید{' '}
+        <Ltr>segment.bytes</Ltr> را کوچک‌تر از <Ltr>retention.bytes</Ltr>{' '}
         انتخاب کنید؛ مثلاً با <Ltr>segment.bytes=104857600</Ltr> (۱۰۰ MiB) و{' '}
         <Ltr>retention.bytes=524288000</Ltr> (۵۰۰ MiB)، پس از عبور از سقف،
         قدیمی‌ترین سگمنت‌های ۱۰۰ مگابایتی حذف می‌شوند. در این حالت سقف اسمی کل
@@ -149,17 +182,88 @@ export function RetentionCompactionContent() {
         filename="configure-retention.sh"
       />
       <p>
-        تنظیمات در سطح تاپیک، تنظیمات پیش‌فرض بروکر را بازنویسی می‌کنند. در این
-        درس <Ltr>retention.ms</Ltr>، <Ltr>retention.bytes</Ltr>،{' '}
-        <Ltr>segment.bytes</Ltr>، <Ltr>cleanup.policy</Ltr>،{' '}
-        <Ltr>delete.retention.ms</Ltr>، <Ltr>min.cleanable.dirty.ratio</Ltr> و{' '}
-        <Ltr>file.delete.delay.ms</Ltr> سطح تاپیک‌اند؛ معادل بروکرشان به ترتیب{' '}
-        <Ltr>log.retention.ms</Ltr>، <Ltr>log.retention.bytes</Ltr>،{' '}
-        <Ltr>log.segment.bytes</Ltr>، <Ltr>log.cleanup.policy</Ltr>،{' '}
-        <Ltr>log.cleaner.delete.retention.ms</Ltr>،{' '}
-        <Ltr>log.cleaner.min.cleanable.ratio</Ltr> و{' '}
-        <Ltr>log.segment.delete.delay.ms</Ltr> است. <Ltr>segment.ms</Ltr> هم
-        سطح تاپیک دارد و معادل بروکرش <Ltr>log.roll.ms</Ltr> است.
+        تنظیمات سطح تاپیک، پیش‌فرض بروکر را بازنویسی می‌کنند. برای اینکه ارتباط
+        این تنظیم‌ها را راحت‌تر ببینید، هر config تاپیک را کنار معادل بروکری‌اش
+        آورده‌ایم:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>سطح تاپیک</th>
+            <th>سطح بروکر</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <Ltr>retention.ms</Ltr>
+            </td>
+            <td>
+              <Ltr>log.retention.ms</Ltr>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>retention.bytes</Ltr>
+            </td>
+            <td>
+              <Ltr>log.retention.bytes</Ltr>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>segment.bytes</Ltr>
+            </td>
+            <td>
+              <Ltr>log.segment.bytes</Ltr>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>segment.ms</Ltr>
+            </td>
+            <td>
+              <Ltr>log.roll.ms</Ltr>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>cleanup.policy</Ltr>
+            </td>
+            <td>
+              <Ltr>log.cleanup.policy</Ltr>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>delete.retention.ms</Ltr>
+            </td>
+            <td>
+              <Ltr>log.cleaner.delete.retention.ms</Ltr>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>min.cleanable.dirty.ratio</Ltr>
+            </td>
+            <td>
+              <Ltr>log.cleaner.min.cleanable.ratio</Ltr>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>file.delete.delay.ms</Ltr>
+            </td>
+            <td>
+              <Ltr>log.segment.delete.delay.ms</Ltr>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        <Ltr>segment.ms</Ltr> هم سطح تاپیک دارد و معادل بروکرش{' '}
+        <Ltr>log.roll.ms</Ltr> است؛ اگر هیچ‌کدام تنظیم نشده باشند،{' '}
+        <Ltr>log.roll.hours</Ltr> استفاده می‌شود.
       </p>
       <p>
         دستور <Ltr>--describe</Ltr> فقط overrideهای داینامیک تاپیک را نشان
@@ -178,6 +282,14 @@ export function RetentionCompactionContent() {
         می‌دارد و رکوردهای قدیمی‌تر همان کلید را حذف می‌کند.
       </p>
       <p>
+        این تعریف را دقیق‌تر کنیم: Compaction یک عملیات پس‌زمینه است و بلافاصله
+        بعد از نوشتن رکورد جدید اجرا نمی‌شود. تا وقتی <Ltr>Log Cleaner</Ltr>{' '}
+        نوبت سگمنت‌های قدیمی را نرسانده، ممکن است برای یک کلید چند نسخه در لاگ
+        ببینید؛ حتی بعد از پاک‌سازی هم نسخه‌های قدیمی‌تر ممکن است در بخش dirty
+        یا در سگمنت فعال باقی بمانند. پس مصرف‌کننده باید این وضعیت موقت را تحمل
+        کند و آخرین مقدار هر کلید را نگه دارد.
+      </p>
+      <p>
         این کار یک لاگ رویداد را به چیزی شبیه یک جدول کلید-مقدار تبدیل می‌کند.
         به همین دلیل <Ltr>Kafka Streams</Ltr> برای هر <Ltr>State Store</Ltr> یک{' '}
         <Ltr>changelog topic</Ltr> نگه می‌دارد که به‌طور پیش‌فرض compacted است؛{' '}
@@ -194,6 +306,12 @@ export function RetentionCompactionContent() {
       </p>
 
       <h3>چند قانون مهم Compaction</h3>
+      <p>
+        پاک‌سازی واقعی را <Ltr>Log Cleaner</Ltr> انجام می‌دهد: یک فرایند
+        پس‌زمینه در بروکر که سگمنت‌های واجد شرایط را بررسی می‌کند و نسخه‌های
+        قدیمی‌تر هر کلید را حذف می‌کند. Cleaner هر سگمنت را جدا بررسی می‌کند و
+        فقط سگمنت‌های بسته را دست می‌زند.
+      </p>
       <ul>
         <li>
           در تاپیک compact هر رکورد باید کلید داشته باشد. broker رکورد بدون کلید
@@ -220,8 +338,8 @@ export function RetentionCompactionContent() {
           چه مدت بماند تا مصرف‌کننده‌های دیرتر هم متوجه حذف شوند.
         </li>
         <li>
-          پاک‌سازی وقتی اجرا می‌شود که نسبت حجم بخش dirty به حجم کل لاگِ قابل
-          پاک‌سازی (بخش clean + بخش dirty) از{' '}
+          Cleaner وقتی سگمنتی را پاک می‌کند که نسبت حجم بخش dirty به حجم کل
+          لاگِ قابل پاک‌سازی (بخش clean + بخش dirty) از{' '}
           <Ltr>min.cleanable.dirty.ratio</Ltr> (پیش‌فرض ۰٫۵) بیشتر شود. سگمنت
           فعال و سگمنت‌های داخل <Ltr>min.compaction.lag.ms</Ltr> در این نسبت حساب
           نمی‌شوند.
@@ -252,7 +370,7 @@ export function RetentionCompactionContent() {
         مهم‌ترین نکته در گام هشتم دیده می‌شود: رکوردهای آفست ۰ و ۱ حدود ۱۲ روز قدمت
         دارند ولی هنوز روی دیسک هستند. دلیلش این است که کافکا برای هر رکورد جدا
         تصمیم نمی‌گیرد؛ کل سگمنت بسته را بر اساس <strong>جدیدترین</strong> رکوردش
-        می‌سنجد. تا وقتی جدیدترین رکورد یک سگمنت از <Ltr>retention.ms</Ltr>{' '}
+        می‌سنجد. تا وقتی جدیدترین timestamp یک سگمنت از <Ltr>retention.ms</Ltr>{' '}
         قدیمی‌تر نشود، هیچ فایلی از آن سگمنت حذف نمی‌شود.
       </p>
 
@@ -335,6 +453,16 @@ export function RetentionCompactionContent() {
         retention قدیمی‌تر شده، حذف می‌شود؛ پس این ترکیب برای کلیدهایی که باید
         همیشه بمانند مناسب نیست.
       </p>
+      <p>
+        این پیامد را با یک مثال ببینید: فرض کنید تاپیک وضعیت سفارش‌ها آخرین مقدار{' '}
+        <Ltr className="font-mono">order-1</Ltr> را در یک سگمنت قدیمی دارد و پس
+        از آن برای این کلید رکورد جدیدی نوشته نشده. اگر آن سگمنت به‌خاطر{' '}
+        <Ltr>retention.ms</Ltr> حذف شود، آخرین وضعیت <Ltr>order-1</Ltr> هم از
+        لاگ می‌رود، حتی اگر هیچ رکورد جدیدتری جایگزینش نشده باشد. بنابراین{' '}
+        <Ltr>compact,delete</Ltr> برای نگهداری دائمی آخرین وضعیت کلیدها مناسب
+        نیست؛ آن را برای داده‌ای به کار ببرید که هم نسخه‌های قدیمی‌اش بی‌ارزش
+        می‌شود و هم خود کلید ممکن است منقضی شود (مثل پنجره‌های زمانی).
+      </p>
       <CodeBlock
         code={compactDeleteConfig}
         language="bash"
@@ -376,6 +504,15 @@ export function RetentionCompactionContent() {
         برای حذف یک کلید از تاپیک compact باید رکوردی با همان کلید و{' '}
         <Ltr>value=null</Ltr> بفرستید (Tombstone). صرفاً نفرستادن مقدار جدید یا
         پاک‌نکردن کلید، آن کلید را از جدول حذف نمی‌کند.
+      </Callout>
+      <Callout variant="warning" title="مصرف‌کننده عقب‌مانده و Tombstone">
+        Tombstone بلافاصله حذف نمی‌شود و تا <Ltr>delete.retention.ms</Ltr>{' '}
+        (پیش‌فرض ۲۴ ساعت) در لاگ می‌ماند تا مصرف‌کننده‌های دیرتر هم متوجه حذف
+        کلید شوند. اما اگر مصرف‌کننده‌ای بیشتر از این بازه عقب بماند، ممکن است
+        Tombstone پیش از رسیدن او پاک شده باشد و دیگر متوجه حذف آن کلید نشود.
+        سیستم‌هایی که وضعیت را از ابتدای یک compacted topic بازسازی می‌کنند باید
+        در محدوده زمانی مناسب نسبت به <Ltr>delete.retention.ms</Ltr> پردازش
+        کنند.
       </Callout>
       <Callout variant="warning" title="Timestamp و Retention">
         Retention بر اساس بزرگ‌ترین timestamp رکوردهای هر سگمنت سنجیده می‌شود.
