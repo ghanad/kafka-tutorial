@@ -3,6 +3,7 @@ import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
 import { PartitionScalerSimulator } from '../../components/simulators/PartitionScalerSimulator'
+import { PartitionOrderingExplainer } from '../../components/simulators/PartitionOrderingExplainer'
 
 const topicTree = `orders
   ├── Partition 0
@@ -183,6 +184,13 @@ export function TopicsPartitionsContent() {
           </tr>
         </tbody>
       </table>
+      <p>
+        در توضیح تعاملی زیر همین سناریو را گام‌به‌گام می‌بینید: ابتدا همه رکوردها
+        در یک پارتیشن نوشته می‌شوند و ترتیب خواندن با ترتیب تولید یکی است؛ سپس
+        همان رکوردها بین سه پارتیشن پخش می‌شوند و می‌بینید که فقط ترتیب درون هر
+        پارتیشن حفظ می‌شود.
+      </p>
+      <PartitionOrderingExplainer />
 
       <h3>حفظ ترتیب پیام‌های مرتبط با Key</h3>
       <p>
