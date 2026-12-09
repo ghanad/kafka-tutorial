@@ -13,7 +13,7 @@ const redisSectionsInput: CourseSectionInput[] = [
         title: 'Redis چیست و چه مشکلی را حل می‌کند؟',
         description:
           'Redis به زبان ساده: یک ساختار داده درون حافظه، چرا وجودش لازم است و چه جای خالی‌ای در معماری برنامه پر می‌کند.',
-        readingTime: 7,
+        readingTime: 5,
         sectionId: 'redis-intro',
         status: 'published',
       },
