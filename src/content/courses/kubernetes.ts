@@ -561,7 +561,7 @@ const kubernetesSectionsInput: CourseSectionInput[] = [
         title: 'Service و انواع آن (ClusterIP، NodePort، LoadBalancer، ExternalName، Headless)',
         description:
           'چرا IP پادها پایدار نیست و هر نوع Service چه کاری انجام می‌دهد.',
-        readingTime: 9,
+        readingTime: 10,
         sectionId: 'k8s-networking',
         status: 'published',
       },

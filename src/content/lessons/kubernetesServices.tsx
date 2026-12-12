@@ -59,7 +59,7 @@ spec:
   type: ExternalName
   externalName: db.internal.example.com`
 
-const headlessYaml = `apiVersion: v1
+const headlessStatefulSetYaml = `apiVersion: v1
 kind: Service
 metadata:
   name: shop-db-headless
@@ -69,13 +69,42 @@ spec:
   selector:
     app: shop-db
   ports:
-    - port: 5432
-      targetPort: 5432`
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: shop-db
+  namespace: shop
+spec:
+  serviceName: shop-db-headless   # همین‌جا به سرویس headless وصل می‌شود
+  replicas: 3
+  selector:
+    matchLabels:
+      app: shop-db
+  template:
+    metadata:
+      labels:
+        app: shop-db
+    spec:
+      containers:
+        - name: postgres
+          image: registry.local/postgres:16
+          ports:
+            - name: postgres
+              containerPort: 5432`
 
-const headlessDig = `$ dig +short shop-db-headless.shop.svc.cluster.local
+const headlessDig = `# نام سرویس: آدرس همهٔ پادهای سالم
+$ dig +short shop-db-headless.shop.svc.cluster.local
 10.244.1.7
 10.244.2.3
-10.244.2.9`
+10.244.2.9
+
+# نام یک پاد مشخص: فقط آدرس همان پاد
+$ dig +short shop-db-1.shop-db-headless.shop.svc.cluster.local
+10.244.2.3`
 
 const debugCommands = `# فهرست سرویس‌ها و آدرس‌هایشان
 kubectl get svc -n shop
@@ -242,28 +271,119 @@ export function KubernetesServicesContent() {
 
       <h2>Headless: بدون آدرس مجازی</h2>
       <p>
-        گاهی آدرس مجازی و پخش بار خودکار دقیقاً همان چیزی است که نمی‌خواهید.
-        در <Ltr>StatefulSet</Ltr>ها، پایگاه‌داده‌های خوشه‌ای و کلاینت‌های{' '}
-        <Ltr>gRPC</Ltr>، برنامه باید فهرست پادها را ببیند و خودش تصمیم بگیرد.
-        راه‌حل، سرویسی با <Ltr>clusterIP: None</Ltr> است که به آن{' '}
-        <Ltr>Headless</Ltr> می‌گویند.
+        تا اینجا همهٔ سرویس‌ها یک آدرس مجازی داشتند که ترافیک را بین پادها پخش
+        می‌کرد. اما بعضی برنامه‌ها دقیقاً همین پخش بار خودکار را نمی‌خواهند؛
+        می‌خواهند بدانند چند پاد وجود دارد و هر کدام کیست. نمونهٔ روشن، یک
+        خوشهٔ پایگاه‌داده است: یک پاد اصلی (primary) و دو پاد تکرارشونده
+        (replica). اگر همهٔ درخواست‌ها را به‌صورت تصادفی بین این سه پخش کنید،
+        نوشتن ممکن است به replica برسد و شکست بخورد.
+      </p>
+      <p>
+        راه‌حل، سرویسی با <Ltr>clusterIP: None</Ltr> است. به این حالت{' '}
+        <Ltr>Headless</Ltr> می‌گویند: هیچ <Ltr>IP</Ltr> مجازی ساخته نمی‌شود و
+        هیچ ترافیکی هم پروکسی نمی‌شود. تنها کاری که می‌کند این است که{' '}
+        <Ltr>DNS</Ltr> را وادار می‌کند آدرس تک‌تک پادهای عضو را برگرداند.
       </p>
       <CodeBlock
-        code={headlessYaml}
+        code={headlessStatefulSetYaml}
         language="yaml"
         filename="shop-db-headless.yaml"
       />
       <p>
-        در این حالت <Ltr>DNS</Ltr> به‌جای یک <Ltr>IP</Ltr>، آدرس همهٔ پادهای
-        سالم را برمی‌گرداند:
+        سرویس به‌تنهایی کافی نیست؛ برای اینکه هر پاد نام پایدار خودش را داشته
+        باشد، معمولاً آن را به یک <Ltr>StatefulSet</Ltr> وصل می‌کنید. فیلد{' '}
+        <Ltr>serviceName</Ltr> همان پیوند است. نتیجه این است که پادها نام‌هایی
+        مثل <Ltr>shop-db-0</Ltr>، <Ltr>shop-db-1</Ltr> و <Ltr>shop-db-2</Ltr>{' '}
+        می‌گیرند و این نام‌ها با بازسازی پاد عوض نمی‌شوند.
       </p>
       <CodeBlock code={headlessDig} language="bash" filename="bash" />
       <p>
-        دیگر هیچ لایه‌ای به‌جای شما انتخاب نمی‌کند؛ هر اتصال به یک{' '}
-        <Ltr>IP</Ltr> مشخص می‌رود و پخش بار و تلاش دوباره به عهدهٔ برنامه است.
-        این آزادی برای پایگاه‌دادهٔ خوشه‌ای لازم است، اما برای یک وب‌سرویس ساده
-        دردسر اضافه است.
+        تفاوت را ببینید: پرسیدن نام سرویس، فهرست همهٔ <Ltr>IP</Ltr>ها را
+        برمی‌گرداند، اما پرسیدن نام یک پاد فقط آدرس همان پاد را. این نام کامل
+        به این شکل ساخته می‌شود:{' '}
+        <Ltr>&lt;pod&gt;.&lt;service&gt;.&lt;namespace&gt;.svc.cluster.local</Ltr>
+        . همین قابلیت است که به هر پاد هویت شبکه‌ای پایدار می‌دهد.
       </p>
+
+      <h3>یک مثال واقعی: خوشهٔ سه‌نودی پایگاه‌داده</h3>
+      <p>
+        فرض کنید سه پاد پایگاه‌داده داریم و <Ltr>shop-db-0</Ltr> نقش primary
+        دارد. پادهای replica در فایل تنظیمات خودشان می‌نویسند «به{' '}
+        <Ltr>shop-db-0.shop-db-headless.shop.svc.cluster.local:5432</Ltr> وصل
+        شو» و نیازی به دانستن <Ltr>IP</Ltr> ندارند. اگر <Ltr>shop-db-0</Ltr>{' '}
+        روی نود دیگری بازسازی شود و <Ltr>IP</Ltr> تازه بگیرد، نامش همان می‌ماند
+        و <Ltr>DNS</Ltr> آدرس تازه را برمی‌گرداند.
+      </p>
+      <p>
+        کلاینتی که می‌خواهد بخواند، می‌تواند فهرست کامل را بگیرد و خودش یکی را
+        انتخاب کند؛ مثلاً یک replica را برای خواندن. در زمان جابه‌جایی نقش
+        primary هم برنامه می‌تواند با پرسیدن دوبارهٔ <Ltr>DNS</Ltr> وضعیت تازه
+        را ببیند، به شرطی که خودش منطق تشخیص و تلاش دوباره داشته باشد.
+      </p>
+      <Callout variant="info" title="چرا این برای StatefulSet لازم است؟">
+        پادهای <Ltr>StatefulSet</Ltr> برخلاف <Ltr>Deployment</Ltr>ها هویت
+        دارند: نام ثابت، حجم ذخیره‌سازی ثابت و ترتیب راه‌اندازی. اعضای یک خوشه
+        باید بتوانند یکدیگر را با نام صدا بزنند تا رأی‌گیری، همگام‌سازی و
+        انتخاب رهبر ممکن شود. یک <Ltr>ClusterIP</Ltr> معمولی این هویت را از
+        بین می‌برد، چون همه پشت یک آدرس پنهان می‌شوند.
+      </Callout>
+
+      <h3>کاربردهای رایج Headless</h3>
+      <ul>
+        <li>
+          <strong>پایگاه‌داده‌ها و سامانه‌های خوشه‌ای:</strong> مثل{' '}
+          <Ltr>PostgreSQL</Ltr>، <Ltr>MySQL</Ltr>،{' '}
+          <Ltr>Elasticsearch</Ltr>، <Ltr>Kafka</Ltr> و <Ltr>ZooKeeper</Ltr> که
+          هر عضو باید آدرس بقیه را بداند.
+        </li>
+        <li>
+          <strong>کلاینت‌هایی با پخش بار سمت خودشان:</strong> در{' '}
+          <Ltr>gRPC</Ltr>، یک اتصال طولانی به یک پاد می‌چسبد و پخش بار سطح
+          اتصال فایدهٔ کمی دارد. کلاینت می‌تواند فهرست پادها را از{' '}
+          <Ltr>DNS</Ltr> بگیرد و هر درخواست را به پاد دیگری بفرستد.
+        </li>
+        <li>
+          <strong>سرویس‌هایی که باید تک‌تک اعضا را آدرس‌دهی کنند:</strong> مثل
+          ارسال دستور به یک پاد مشخص برای نگه‌داری یا عیب‌یابی.
+        </li>
+      </ul>
+      <p>
+        در همهٔ این موارد، برنامه باید خودش پخش بار، تشخیص خرابی و تلاش دوباره
+        را انجام دهد. <Ltr>Headless</Ltr> فقط فهرست را می‌دهد؛ بقیهٔ کار با
+        شماست.
+      </p>
+
+      <h3>نکته‌هایی که در عمل به آن‌ها می‌خورید</h3>
+      <ul>
+        <li>
+          فقط پادهای <Ltr>Ready</Ltr> در <Ltr>DNS</Ltr> ظاهر می‌شوند. اگر
+          اعضای خوشه برای راه‌اندازی اولیه باید یکدیگر را ببینند،{' '}
+          <Ltr>publishNotReadyAddresses: true</Ltr> را روی سرویس بگذارید تا
+          پادهای آماده‌نشده هم آدرس داشته باشند.
+        </li>
+        <li>
+          رکوردهای <Ltr>DNS</Ltr> کش می‌شوند. کلاینتی که فهرست را یک بار
+          گرفته، تا پایان <Ltr>TTL</Ltr> فهرست قدیمی را می‌بیند؛ پس تغییر
+          پادها فوراً دیده نمی‌شود.
+        </li>
+        <li>
+          اگر پورت را در سرویس نام بدهید (مثل <Ltr>name: postgres</Ltr>)،
+          رکورد <Ltr>SRV</Ltr> هم ساخته می‌شود که نام میزبان و پورت را با هم
+          برمی‌گرداند. بعضی کلاینت‌ها و کتابخانه‌ها همین رکورد را می‌خوانند.
+        </li>
+        <li>
+          <Ltr>Headless</Ltr> بدون selector هم ممکن است: در این حالت خودتان
+          <Ltr>EndpointSlice</Ltr> را می‌سازید و آدرس‌ها را دستی تعیین می‌کنید.
+          برای سرویس‌های بیرونی یا موارد خاص به کار می‌آید.
+        </li>
+      </ul>
+      <Callout variant="warning" title="Headless جایگزین متعادل‌کنندهٔ بار نیست">
+        هیچ لایه‌ای بین کلاینت و پادها نیست. اگر برنامه فقط اولین{' '}
+        <Ltr>IP</Ltr> را انتخاب کند، همهٔ بار روی یک پاد می‌افتد و با مرگ آن
+        پاد، اتصال قطع می‌شود. برای وب‌سرویس معمولی <Ltr>ClusterIP</Ltr>{' '}
+        انتخاب درست است؛ <Ltr>Headless</Ltr> را فقط وقتی انتخاب کنید که
+        واقعاً به هویت تک‌تک پادها نیاز دارید.
+      </Callout>
 
       <h2>کدام نوع را انتخاب کنم؟</h2>
       <table>
@@ -415,7 +535,8 @@ export function KubernetesServicesContent() {
         </li>
         <li>
           <Ltr>ExternalName</Ltr> فقط یک نام <Ltr>DNS</Ltr> است و{' '}
-          <Ltr>Headless</Ltr> آدرس تک‌تک پادها را می‌دهد، بدون پخش بار.
+          <Ltr>Headless</Ltr> آدرس و نام پایدار تک‌تک پادها را می‌دهد، بدون
+          پخش بار.
         </li>
         <li>
           <Ltr>port</Ltr>، <Ltr>targetPort</Ltr> و <Ltr>selector</Ltr> سه
