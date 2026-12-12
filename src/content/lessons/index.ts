@@ -270,6 +270,12 @@ export const lessonContents: Record<string, LessonContent> = {
       'KubernetesCiliumKubeProxyContent',
     ),
   },
+  'k8s-services': {
+    Content: lazyLesson(
+      () => import('./kubernetesServices'),
+      'KubernetesServicesContent',
+    ),
+  },
   'k8s-kube-proxy': {
     Content: lazyLesson(
       () => import('./kubernetesKubeProxy'),

@@ -563,7 +563,7 @@ const kubernetesSectionsInput: CourseSectionInput[] = [
           'چرا IP پادها پایدار نیست و هر نوع Service چه کاری انجام می‌دهد.',
         readingTime: 9,
         sectionId: 'k8s-networking',
-        status: 'planned',
+        status: 'published',
       },
       {
         id: 'k8s-endpointslice',
