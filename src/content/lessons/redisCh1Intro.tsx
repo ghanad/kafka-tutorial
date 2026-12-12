@@ -2,6 +2,7 @@ import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
+import { RedisCacheExplainer } from '../../components/simulators/RedisCacheExplainer'
 
 export function RedisWhatIsContent() {
   return (
@@ -108,6 +109,9 @@ export function RedisWhatIsContent() {
         (<Ltr>Cache</Ltr>) است. اما کاربردهای <Ltr>Redis</Ltr> به کش محدود
         نمی‌شود.
       </p>
+
+      <p>در توضیح زیر مسیر اولین درخواست و یک درخواست تکراری را می‌بینید.</p>
+      <RedisCacheExplainer />
 
       <h3>چند کاربرد رایج Redis</h3>
       <ul>
