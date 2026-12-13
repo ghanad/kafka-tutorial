@@ -43,7 +43,7 @@ const redisSectionsInput: CourseSectionInput[] = [
         title: 'Redis در برابر Memcached و دیتابیس‌های سنتی',
         description:
           'کجا Redis برنده است، کجا Memcached کافی است و چرا Redis جایگزین دیتابیس اصلی نیست.',
-        readingTime: 7,
+        readingTime: 8,
         sectionId: 'redis-intro',
         status: 'published',
       },
