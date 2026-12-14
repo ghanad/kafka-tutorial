@@ -885,16 +885,80 @@ export function RedisConfigContent() {
   return (
     <>
       <p className="text-base font-medium leading-8 text-slate-800 dark:text-slate-200">
-        رفتار <Ltr>Redis</Ltr> را فایل <Ltr>redis.conf</Ltr> تعیین می‌کند.
-        بعضی تنظیمات فقط هنگام راه‌اندازی خوانده می‌شوند و بعضی را می‌توان در
-        زمان اجرا با <Ltr>CONFIG SET</Ltr> تغییر داد.
+        در درس قبل <Ltr>Redis</Ltr> را اجرا کردیم، اما با پیش‌فرض‌ها. سقف حافظه،
+        محل نوشتن فایل داده، سیاست حذف کلید و پایداری، همه با پیکربندی تعیین
+        می‌شوند. در این درس می‌بینیم تنظیمات از کجا خوانده می‌شوند، چطور مقدار
+        فعلی را ببینیم و چطور بدون ری‌استارت تغییرشان دهیم.
       </p>
 
-      <h2>نمونه‌ای از تنظیمات مهم</h2>
+      <h2>تنظیمات از کجا می‌آید</h2>
+      <p>
+        تنظیمات <Ltr>Redis</Ltr> سه منبع دارد و ترتیب اعمال آن‌ها مهم است: فایل
+        پیکربندی، آرگومان‌های خط فرمان و دستور <Ltr>CONFIG SET</Ltr> در زمان
+        اجرا. هر منبعی که دیرتر اعمال شود، مقدار قبلی را کنار می‌زند.
+      </p>
+      <ul>
+        <li>
+          فایل <Ltr>redis.conf</Ltr> هنگام راه‌اندازی خوانده می‌شود.
+        </li>
+        <li>
+          آرگومان‌های خط فرمان بعد از فایل اعمال می‌شوند و مقدار فایل را
+          بازنویسی می‌کنند.
+        </li>
+        <li>
+          <Ltr>CONFIG SET</Ltr> فقط تنظیمات فرایند در حال اجرا را تغییر می‌دهد و
+          به فایل دست نمی‌زند.
+        </li>
+      </ul>
+      <CodeBlock
+        language="bash"
+        code={`# اجرا با فایل پیکربندی
+redis-server /etc/redis/redis.conf
+
+# همان فایل، اما با پورت متفاوت فقط برای همین اجرا
+redis-server /etc/redis/redis.conf --port 6380
+
+# کدام فایل واقعا استفاده شده است؟
+redis-cli INFO server | grep config_file
+config_file:/etc/redis/redis.conf`}
+      />
+      <p>
+        خط آخر مهم است: اگر مطمئن نیستید سرویس با کدام فایل بالا آمده، به‌جای
+        حدس زدن از <Ltr>INFO server</Ltr> بپرسید. اگر سرویس بدون فایل اجرا شده
+        باشد، مقدار <Ltr>config_file</Ltr> خالی است.
+      </p>
+
+      <Callout variant="info" title="در Docker فایل نمونه به‌طور خودکار خوانده نمی‌شود">
+        <p>
+          ایمیج رسمی <Ltr>Redis</Ltr> یک فایل نمونه دارد، اما آن را به‌طور
+          پیش‌فرض بارگذاری نمی‌کند. باید مسیر فایل را صریح بدهید:
+        </p>
+        <CodeBlock
+          className="mt-3"
+          language="bash"
+          code={`docker run -d --name redis \\
+  -v "$PWD/redis.conf:/usr/local/etc/redis/redis.conf:ro" \\
+  redis:7-alpine redis-server /usr/local/etc/redis/redis.conf`}
+        />
+        <p>
+          در این مثال فایل فقط‌خواندنی mount شده است؛ پس
+          <Ltr> CONFIG REWRITE</Ltr> روی آن شکست می‌خورد. اگر می‌خواهید تغییرات
+          در فایل بنشیند، mount را قابل‌نوشتن کنید یا فایل را روی میزبان ویرایش
+          و کانتینر را ری‌استارت کنید.
+        </p>
+      </Callout>
+
+      <h2>ساختار فایل redis.conf</h2>
+      <p>
+        هر خط یک پارامتر است: نام پارامتر و بعد آرگومان‌هایش، جدا شده با فاصله.
+        خط‌های خالی و خطوطی که با <Ltr>#</Ltr> شروع می‌شوند نادیده گرفته
+        می‌شوند.
+      </p>
       <CodeBlock
         language="text"
         filename="redis.conf"
-        code={`bind 127.0.0.1
+        code={`# فقط از loopback گوش بده
+bind 127.0.0.1
 protected-mode yes
 port 6379
 
@@ -906,53 +970,325 @@ maxmemory-policy allkeys-lru
 appendonly yes
 appendfsync everysec
 
-# امنیت
-requirepass a-strong-password`}
+# محل فایل‌های داده
+dir /var/lib/redis
+dbfilename dump.rdb`}
       />
+      <p>
+        مقدارهای حافظه واحد می‌پذیرند؛ <Ltr>512mb</Ltr> یعنی ۵۱۲ مگابایت و
+        <Ltr> 1gb</Ltr> یعنی یک گیگابایت. اگر واحد ننویسید، عدد به بایت تفسیر
+        می‌شود. همین قاعده در <Ltr>CONFIG SET</Ltr> هم برقرار است.
+      </p>
 
-      <h2>خواندن تنظیمات در زمان اجرا</h2>
+      <h2>پارامترهایی که باید بشناسید</h2>
+      <p>
+        فهرست کامل پارامترها بیش از صد مورد است و در این درس جای همه نیست. این
+        جدول نقشه راه است: بدانید هر تنظیم چه کاری می‌کند و جزئیاتش را در فصل
+        مربوط بخوانید.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>پارامتر</th>
+            <th>مقدار پیش‌فرض</th>
+            <th>چرا مهم است</th>
+            <th>جزئیات در</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <Ltr>bind</Ltr> و <Ltr>protected-mode</Ltr>
+            </td>
+            <td>
+              <Ltr>127.0.0.1</Ltr> (فقط loopback) و <Ltr>yes</Ltr>
+            </td>
+            <td>چه کسی می‌تواند به سرور وصل شود</td>
+            <td>فصل امنیت و شبکه</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>maxmemory</Ltr>
+            </td>
+            <td>
+              <Ltr>0</Ltr> (بدون سقف)
+            </td>
+            <td>بدون سقف، رشد حافظه در نهایت به کمبود حافظه سیستم می‌رسد</td>
+            <td>فصل مدیریت حافظه</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>maxmemory-policy</Ltr>
+            </td>
+            <td>
+              <Ltr>noeviction</Ltr>
+            </td>
+            <td>وقتی حافظه پر شد، چه کلیدی حذف شود</td>
+            <td>فصل مدیریت حافظه</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>appendonly</Ltr> و <Ltr>appendfsync</Ltr>
+            </td>
+            <td>
+              <Ltr>no</Ltr> و <Ltr>everysec</Ltr>
+            </td>
+            <td>در crash چه مقدار نوشتن از دست می‌رود</td>
+            <td>فصل پایداری داده</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>save</Ltr>
+            </td>
+            <td>
+              <Ltr>3600 1 300 100 60 10000</Ltr>
+            </td>
+            <td>هر چند وقت یک snapshot از داده گرفته شود</td>
+            <td>فصل RDB</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>dir</Ltr> و <Ltr>dbfilename</Ltr>
+            </td>
+            <td>
+              <Ltr>./</Ltr> و <Ltr>dump.rdb</Ltr>
+            </td>
+            <td>فایل داده کجا نوشته شود</td>
+            <td>فصل پایداری داده</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>requirepass</Ltr>
+            </td>
+            <td>خالی</td>
+            <td>آیا کلاینت باید رمز بدهد</td>
+            <td>فصل امنیت</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>خواندن تنظیمات با CONFIG GET</h2>
+      <p>
+        مقدار فعلی هر پارامتر را می‌توان از سرور پرسید؛ بدون خواندن فایل و بدون
+        ری‌استارت.
+      </p>
       <CodeBlock
         language="bash"
-        code={`redis-cli CONFIG GET maxmemory
+        code={`127.0.0.1:6379> CONFIG GET maxmemory
 1) "maxmemory"
 2) "536870912"
 
-redis-cli CONFIG GET maxmemory-policy
+127.0.0.1:6379> CONFIG GET maxmemory-policy
 1) "maxmemory-policy"
 2) "allkeys-lru"`}
       />
-
       <p>
-        <Ltr>CONFIG GET</Ltr> با یک الگو هم کار می‌کند؛ مثلاً
-        <Ltr> CONFIG GET maxmemory*</Ltr> همه تنظیمات مرتبط را برمی‌گرداند.
+        خروجی یک جفت نام و مقدار است و مقدار همیشه رشته برمی‌گردد؛ مثلاً
+        <Ltr> 536870912</Ltr> همان ۵۱۲ مگابایت است که به بایت نمایش داده شده.
+        برای دیدن چند پارامتر مرتبط می‌توانید الگو بدهید:
       </p>
-
-      <h2>تغییر تنظیمات بدون ری‌استارت</h2>
       <CodeBlock
         language="bash"
-        code={`redis-cli CONFIG SET maxmemory-policy allkeys-lfu
+        code={`127.0.0.1:6379> CONFIG GET maxmemory*
+1) "maxmemory"
+2) "536870912"
+3) "maxmemory-policy"
+4) "allkeys-lru"
+5) "maxmemory-samples"
+6) "5"
+...
+
+# Redis 7 و بالاتر: چند الگو در یک دستور
+127.0.0.1:6379> CONFIG GET save appendonly
+1) "save"
+2) "3600 1 300 100 60 10000"
+3) "appendonly"
+4) "no"`}
+      />
+      <p>
+        ترتیب جفت‌های نام و مقدار در خروجی تضمین‌شده نیست؛ آن را مثل یک مجموعه
+        بخوانید، نه یک فهرست مرتب.
+      </p>
+      <Callout variant="warning" title="CONFIG GET فایل را نمی‌خواند">
+        <p>
+          این دستور مقدار <em>فعلی</em> فرایند را نشان می‌دهد. اگر بعد از
+          <Ltr> CONFIG SET</Ltr> هنوز <Ltr>CONFIG REWRITE</Ltr> نزده باشید،
+          خروجی با محتوای فایل یکی نیست. برای دیدن آنچه بعد از ری‌استارت اعمال
+          می‌شود، باید فایل را بخوانید.
+        </p>
+      </Callout>
+
+      <h2>تغییر تنظیمات بدون ری‌استارت</h2>
+      <p>
+        <Ltr>CONFIG SET</Ltr> مقدار جدید را در همان لحظه در حافظه می‌نشاند و از
+        دستور بعدی اثر می‌کند.
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`127.0.0.1:6379> CONFIG SET maxmemory-policy allkeys-lfu
 OK
 
-# ماندگار کردن تغییرات در فایل
-redis-cli CONFIG REWRITE
+127.0.0.1:6379> CONFIG SET maxmemory 1gb
+OK
+
+# Redis 7 و بالاتر: چند پارامتر در یک دستور
+127.0.0.1:6379> CONFIG SET maxmemory 1gb maxmemory-policy allkeys-lfu
 OK`}
       />
+      <p>
+        در <Ltr>Redis 7</Ltr> و بالاتر، چند پارامتر در یک دستور به‌صورت یکجا
+        اعمال می‌شوند؛ اگر یکی از آن‌ها نامعتبر باشد، هیچ‌کدام تغییر نمی‌کند. در
+        نسخه‌های قدیمی‌تر هر دستور فقط یک پارامتر می‌پذیرفت.
+      </p>
+      <p>
+        تغییر حالت پایداری هم به همین شکل ممکن است. با
+        <Ltr> CONFIG SET appendonly yes</Ltr>، سرور یک فایل <Ltr>AOF</Ltr> اولیه
+        از داده فعلی می‌سازد و از آن به بعد نوشتن‌ها را در آن ثبت می‌کند؛ دقیقاً
+        مثل سروری که از ابتدا با <Ltr>AOF</Ltr> بالا آمده باشد.
+      </p>
 
-      <Callout variant="warning" title="همه تنظیمات قابل تغییر نیستند">
+      <h3>پارامترهایی که با CONFIG SET تغییر نمی‌کنند</h3>
+      <p>
+        بعضی تنظیمات به ساختار فرایند گره خورده‌اند و فقط هنگام راه‌اندازی معنا
+        دارند. برای این‌ها سرور خطا برمی‌گرداند:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`127.0.0.1:6379> CONFIG SET daemonize yes
+(error) ERR CONFIG SET failed (possibly related to argument 'daemonize') - can't set immutable config
+
+127.0.0.1:6379> CONFIG SET dir /data
+(error) ERR CONFIG SET failed (possibly related to argument 'dir') - can't set protected config`}
+      />
+      <p>
+        <Ltr>daemonize</Ltr>، <Ltr>logfile</Ltr>، <Ltr>databases</Ltr> و
+        <Ltr> pidfile</Ltr> از این دست‌اند. <Ltr>dir</Ltr> وضعیت دیگری دارد:
+        از نظر فنی قابل تغییر است، اما در <Ltr>Redis 7</Ltr> جزو تنظیمات
+        محافظت‌شده حساب می‌شود و به‌طور پیش‌فرض از <Ltr>CONFIG SET</Ltr> رد
+        می‌شود. برای هر دو گروه، راه عملی ویرایش فایل و ری‌استارت است.
+      </p>
+      <Callout variant="info" title="port استثناست">
         <p>
-          پارامترهایی مثل <Ltr>port</Ltr> یا <Ltr>dir</Ltr> فقط هنگام
-          راه‌اندازی خوانده می‌شوند. برای این‌ها باید فایل را ویرایش و سرویس را
-          ری‌استارت کنید.
+          برخلاف تصور رایج، <Ltr>port</Ltr> از <Ltr>Redis 6.2</Ltr> به بعد با
+          <Ltr> CONFIG SET</Ltr> قابل تغییر است و سرور روی پورت جدید گوش می‌دهد.
+          اما کلاینت‌های موجود باید دوباره وصل شوند و فایروال هم باید اجازه بدهد.
+          در محیط production، تغییر پورت معمولاً با ویرایش فایل و ری‌استارت
+          کنترل‌شده انجام می‌شود.
         </p>
       </Callout>
 
-      <Callout variant="tip" title="CONFIG REWRITE را فراموش نکنید">
+      <h2>ماندگار کردن تغییر با CONFIG REWRITE</h2>
+      <p>
+        <Ltr>CONFIG SET</Ltr> فقط حافظه را عوض می‌کند؛ با ری‌استارت بعدی همه‌چیز
+        به مقدار فایل برمی‌گردد. برای اینکه تغییر بماند، بعد از تنظیم دستور
+        <Ltr> CONFIG REWRITE</Ltr> را بزنید.
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`127.0.0.1:6379> CONFIG SET maxmemory-policy allkeys-lfu
+OK
+
+127.0.0.1:6379> CONFIG REWRITE
+OK`}
+      />
+      <p>
+        این دستور فایل را از صفر بازنویسی نمی‌کند. فقط تفاوت‌های تنظیمات فعلی با
+        فایل را اعمال می‌کند: کامنت‌ها و ترتیب خطوط حفظ می‌شوند، پارامتری که
+        از قبل در فایل بود در همان خط به‌روز می‌شود و پارامتر تازه با مقدار
+        غیرپیش‌فرض به انتهای فایل اضافه می‌شود. نوشتن فایل هم به‌صورت اتمیک
+        انجام می‌شود تا با crash وسط کار، فایل نیمه‌کاره نماند.
+      </p>
+      <Callout variant="warning" title="بدون فایل پیکربندی، rewrite ممکن نیست">
         <p>
-          <Ltr>CONFIG SET</Ltr> فقط حافظه را تغییر می‌دهد. اگر
-          <Ltr> CONFIG REWRITE</Ltr> نزنید، با ری‌استارت بعدی تنظیمات به مقدار
-          قبلی برمی‌گردد.
+          اگر سرور بدون فایل اجرا شده باشد، <Ltr>CONFIG REWRITE</Ltr> خطای
+          <Ltr> The server is running without a config file</Ltr> می‌دهد. همین
+          اتفاق در کانتینری می‌افتد که فایل را فقط‌خواندنی mount کرده یا تنظیمات
+          را از <Ltr>ConfigMap</Ltr> در <Ltr>Kubernetes</Ltr> خوانده است.
         </p>
       </Callout>
+
+      <h2>اشتباه‌های رایج</h2>
+      <ul>
+        <li>
+          <strong>ویرایش فایل بدون ری‌استارت.</strong> فایل فقط هنگام
+          راه‌اندازی خوانده می‌شود؛ تا ری‌استارت، تغییری در رفتار سرور نمی‌بینید.
+        </li>
+        <li>
+          <strong>CONFIG SET بدون CONFIG REWRITE.</strong> تنظیم تا ری‌استارت
+          بعدی دوام دارد و بعد بی‌صدا به مقدار قبلی برمی‌گردد.
+        </li>
+        <li>
+          <strong>فرض یکی‌بودن CONFIG GET و فایل.</strong> برای فهمیدن اینکه بعد
+          از ری‌استارت چه اعمال می‌شود، فایل را بخوانید نه خروجی
+          <Ltr> CONFIG GET</Ltr>.
+        </li>
+        <li>
+          <strong>کم‌کردن maxmemory زیر مصرف فعلی.</strong> سرور بلافاصله تلاش
+          می‌کند با سیاست حذف جا باز کند؛ اگر سیاست
+          <Ltr> noeviction</Ltr> باشد، نوشتن‌ها با خطای کمبود حافظه رد می‌شوند.
+        </li>
+        <li>
+          <strong>تغییر bind یا port بدون هماهنگی.</strong> ممکن است
+          مانیتورینگ، فایروال یا کلاینت‌ها ارتباطشان را از دست بدهند.
+        </li>
+      </ul>
+
+      <DeepDive title="جزئیات فایل پیکربندی و رفتار rewrite">
+        <DeepDiveSection title="واحدهای حافظه">
+          <p>
+            <Ltr>1k</Ltr> هزار بایت است و <Ltr>1kb</Ltr> هزار‌وبیست‌وچهار بایت.
+            همین تفاوت بین <Ltr>m</Ltr> و <Ltr>mb</Ltr> و بین <Ltr>g</Ltr> و
+            <Ltr>gb</Ltr> هم هست. عدد بدون واحد، بایت حساب می‌شود. برای
+            <Ltr> maxmemory</Ltr> در عمل همیشه واحد را بنویسید تا اشتباه پیش
+            نیاید.
+          </p>
+        </DeepDiveSection>
+
+        <DeepDiveSection title="save با چند جفت مقدار">
+          <p>
+            <Ltr>save</Ltr> دو عدد می‌گیرد: تعداد ثانیه و تعداد تغییر. یعنی
+            «اگر در این بازه این‌قدر کلید تغییر کرد، snapshot بگیر». می‌توانید
+            چند شرط را در یک خط یا چند خط بنویسید؛ شرط‌ها با هم جمع می‌شوند، نه
+            اینکه همدیگر را بازنویسی کنند. برای خاموش کردن کامل snapshotها از
+            <Ltr> save ""</Ltr> استفاده کنید.
+          </p>
+        </DeepDiveSection>
+
+        <DeepDiveSection title="include و ترتیب اعمال">
+          <p>
+            با <Ltr>include /path/to/other.conf</Ltr> می‌توانید فایل دیگری را
+            وارد کنید؛ محتوای آن فایل همان‌جا پردازش می‌شود. برای پارامترهای
+            معمولی، مقداری که دیرتر خوانده شود جای قبلی را می‌گیرد؛ پس ترتیب
+            <Ltr> include</Ltr> و خطوط بعد از آن مهم است. این قابلیت برای جدا
+            کردن تنظیمات محیط (توسعه، staging، production) کاربرد دارد.
+          </p>
+        </DeepDiveSection>
+
+        <DeepDiveSection title="الگو در CONFIG GET">
+          <p>
+            الگو به سبک glob است: <Ltr>*</Ltr> هر رشته‌ای، <Ltr>?</Ltr> یک
+            کاراکتر و <Ltr>[abc]</Ltr> یکی از کاراکترهای داخل کروشه. با
+            <Ltr> CONFIG GET *</Ltr> همه پارامترها برمی‌گردند که خروجی پرحجمی
+            است؛ بهتر است با الگوی باریک‌تر شروع کنید.
+          </p>
+        </DeepDiveSection>
+
+        <DeepDiveSection title="rewrite چگونه فایل را سالم نگه می‌دارد">
+          <p>
+            <Ltr>CONFIG REWRITE</Ltr> محتوای جدید را با یک
+            <Ltr> write</Ltr> می‌نویسد که از فایل قبلی کوچک‌تر نباشد؛ اگر لازم
+            باشد انتهای فایل را با کامنت پر می‌کند و بعد فایل را به اندازه واقعی
+            کوتاه می‌کند. نتیجه این است که در بدترین حالت یا فایل قدیمی را
+            دارید یا فایل جدید، نه چیزی بین این دو.
+          </p>
+        </DeepDiveSection>
+      </DeepDive>
+
+      <p>
+        حالا می‌دانید رفتار سرور از کجا می‌آید و چطور بدون ری‌استارت تغییرش
+        دهید. در درس بعد سراغ خود داده می‌رویم: کلیدها، نام‌گذاری درست، انقضا با
+        <Ltr> TTL</Ltr> و اینکه چرا <Ltr>KEYS</Ltr> در production خطرناک است.
+      </p>
     </>
   )
 }

@@ -63,7 +63,7 @@ const redisSectionsInput: CourseSectionInput[] = [
         title: 'فایل redis.conf و دستورهای CONFIG GET/SET',
         description:
           'ساختار فایل پیکربندی، پارامترهای مهم و تغییر تنظیمات در زمان اجرا با CONFIG.',
-        readingTime: 7,
+        readingTime: 10,
         sectionId: 'redis-intro',
         status: 'published',
       },
