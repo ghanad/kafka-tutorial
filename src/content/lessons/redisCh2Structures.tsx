@@ -1,6 +1,6 @@
 import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
-import { DeepDive } from '../../components/ui/DeepDive'
+import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
 
 export function RedisKeysContent() {
@@ -577,75 +577,281 @@ export function RedisListsContent() {
   return (
     <>
       <p className="text-base font-medium leading-8 text-slate-800 dark:text-slate-200">
-        <Ltr>List</Ltr> در <Ltr>Redis</Ltr> یک دنباله مرتب از رشته‌هاست که
-        می‌توان از سر یا ته آن درج و حذف کرد. همین دو سر بودن، آن را برای صف و
-        پشته مناسب می‌کند.
+        فرض کنید سفارش‌های یک فروشگاه اینترنتی باید در صف بمانند تا کارگرها
+        یکی‌یکی آن‌ها را پردازش کنند. <Ltr>List</Ltr> در <Ltr>Redis</Ltr> یک
+        دنباله مرتب از رشته‌هاست که می‌توان از سر یا ته آن درج و حذف کرد. همین
+        دو سر بودن، آن را برای ساختن صف و پشته مناسب می‌کند.
       </p>
 
-      <h2>صف و پشته</h2>
+      <h2>صف و پشته: انتخاب سر و ته</h2>
+      <p>
+        <Ltr>Redis</Ltr> سر لیست را سمت چپ و ته آن را سمت راست در نظر می‌گیرد.
+        برای صف (<Ltr>FIFO</Ltr>) باید از یک سر درج کنیم و از سر مخالف برداریم؛
+        برای پشته (<Ltr>LIFO</Ltr>) باید هر دو عمل از یک سر انجام شوند.
+      </p>
       <table>
         <thead>
           <tr>
             <th>الگو</th>
             <th>درج</th>
             <th>برداشت</th>
+            <th>ترتیب خروج</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>صف (FIFO)</td>
-            <td><Ltr>LPUSH</Ltr> یا <Ltr>RPUSH</Ltr></td>
-            <td>سر مخالف</td>
+            <td>صف (<Ltr>FIFO</Ltr>)</td>
+            <td><Ltr>LPUSH</Ltr></td>
+            <td><Ltr>RPOP</Ltr></td>
+            <td>قدیمی‌ترین عضو اول</td>
           </tr>
           <tr>
-            <td>پشته (LIFO)</td>
+            <td>صف (<Ltr>FIFO</Ltr>)</td>
+            <td><Ltr>RPUSH</Ltr></td>
+            <td><Ltr>LPOP</Ltr></td>
+            <td>قدیمی‌ترین عضو اول</td>
+          </tr>
+          <tr>
+            <td>پشته (<Ltr>LIFO</Ltr>)</td>
             <td><Ltr>LPUSH</Ltr></td>
             <td><Ltr>LPOP</Ltr></td>
+            <td>جدیدترین عضو اول</td>
+          </tr>
+          <tr>
+            <td>پشته (<Ltr>LIFO</Ltr>)</td>
+            <td><Ltr>RPUSH</Ltr></td>
+            <td><Ltr>RPOP</Ltr></td>
+            <td>جدیدترین عضو اول</td>
           </tr>
         </tbody>
       </table>
-      <CodeBlock
-        language="bash"
-        code={`LPUSH jobs job:1
-LPUSH jobs job:2
-RPOP jobs            # "job:1" (صف)
-
-LPUSH stack a b c
-LPOP stack           # "c" (پشته)`}
-      />
-
-      <h2>صف مسدودشونده با BLPOP</h2>
       <p>
-        اگر کارگر (worker) روی لیست خالی <Ltr>LPOP</Ltr> بزند، بلافاصله
-        <Ltr> nil</Ltr> می‌گیرد و باید در حلقه polling کند. دستور
-        <Ltr> BLPOP</Ltr> تا آمدن یک عضو یا پایان مهلت مسدود می‌ماند و بار
-        بی‌فایده روی سرور نمی‌گذارد.
+        در صف زیر، <Ltr>LPUSH</Ltr> هر سفارش تازه را به سر لیست اضافه می‌کند، پس
+        <Ltr> RPOP</Ltr> از ته لیست قدیمی‌ترین سفارش را برمی‌دارد:
       </p>
       <CodeBlock
         language="bash"
-        code={`# در یک ترمینال: تا ۰ ثانیه یعنی بی‌نهایت منتظر بمان
-BLPOP jobs 0
+        code={`LPUSH orders order:1001
+LPUSH orders order:1002
+LRANGE orders 0 -1      # ["order:1002", "order:1001"]
 
-# در ترمینال دیگر
-LPUSH jobs job:3`}
+RPOP orders             # "order:1001" — قدیمی‌ترین سفارش`}
       />
-
-      <h2>بازه و اندازه</h2>
+      <p>
+        در پشته، هر دو عمل از سر لیست انجام می‌شوند. توجه کنید که
+        <Ltr> LPUSH</Ltr> با چند آرگومان، مقدارها را به‌ترتیب از چپ به راست به
+        سر اضافه می‌کند؛ بنابراین آخرین مقدار در سر لیست می‌نشیند:
+      </p>
       <CodeBlock
         language="bash"
-        code={`LLEN jobs
-LRANGE jobs 0 -1       # همه اعضا
-LTRIM jobs 0 99        # فقط ۱۰۰ عضو آخر بماند`}
+        code={`LPUSH stack a b c
+LRANGE stack 0 -1       # ["c", "b", "a"]
+LPOP stack              # "c"`}
       />
 
-      <Callout variant="warning" title="صف با List تضمین‌شده نیست">
+      <h2>دسترسی به عنصرها و اندازه لیست</h2>
+      <p>
+        ایندکس <Ltr>0</Ltr> به سر لیست اشاره می‌کند و <Ltr>-1</Ltr> به ته آن.
+        دستورهای فراوانی برای خواندن، تغییر و جست‌وجو در <Ltr>List</Ltr> وجود
+        دارد:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`LLEN orders
+LRANGE orders 0 -1              # همه اعضا، از سر تا ته
+LINDEX orders 0                 # جدیدترین عضو در صف LPUSH
+LINDEX orders -1                # قدیمی‌ترین عضو در صف LPUSH
+
+LSET orders 0 order:1003
+LINSERT orders BEFORE order:1001 order:1000
+LREM orders 1 order:1002        # حذف اولین عضو برابر با مقدار داده‌شده
+LPOS orders order:1001`}
+      />
+      <p>
+        درج و حذف از دو سر لیست هزینه ثابت <Ltr>O(1)</Ltr> دارد، اما
+        <Ltr> LINDEX</Ltr> و دستورهایی که به میانه لیست دست می‌زنند باید لیست را
+        پیمایش کنند و <Ltr>O(N)</Ltr> هستند. پس <Ltr>List</Ltr> جای آرایه با
+        دسترسی تصادفی سریع را نمی‌گیرد. همچنین وقتی آخرین عضو یک
+        <Ltr> List</Ltr> حذف شود، خود کلید هم به‌صورت خودکار از
+        <Ltr> Redis</Ltr> حذف می‌شود.
+      </p>
+
+      <h2>محدودکردن طول صف با LTRIM</h2>
+      <p>
+        برای اینکه صف بی‌نهایت رشد نکند، می‌توان طول آن را با <Ltr>LTRIM</Ltr>
+        محدود کرد. بازه <Ltr>start</Ltr> و <Ltr>stop</Ltr> هر دو شامل می‌شوند و
+        نتیجه به جهت درج بستگی دارد:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`# صف با LPUSH + RPOP: جدیدترین‌ها ابتدای لیست‌اند
+LTRIM orders 0 99       # 100 عضو جدیدتر می‌مانند؛ قدیمی‌ترها از ته حذف می‌شوند
+
+# صف با RPUSH + LPOP: جدیدترین‌ها انتهای لیست‌اند
+LTRIM orders -100 -1    # 100 عضو جدیدتر می‌مانند؛ قدیمی‌ترها از سر حذف می‌شوند`}
+      />
+      <p>
+        اگر لیست کمتر از ۱۰۰ عضو داشته باشد، <Ltr>LTRIM</Ltr> همه آن‌ها را نگه
+        می‌دارد.
+      </p>
+
+      <h2>صف مسدودشونده با BLPOP</h2>
+      <p>
+        اگر کارگر (<Ltr>worker</Ltr>) روی لیست خالی <Ltr>LPOP</Ltr> بزند،
+        بلافاصله <Ltr>nil</Ltr> می‌گیرد و باید در یک حلقه <Ltr>polling</Ltr>
+        کند. دستور <Ltr>BLPOP</Ltr> به‌جای این چرخه، اتصال کارگر را تا رسیدن یک
+        عضو یا پایان مهلت مسدود نگه می‌دارد. مهم است که این کار اتصال همان کلاینت
+        را مسدود می‌کند، نه سرور <Ltr>Redis</Ltr> را؛ <Ltr>Redis</Ltr> در این
+        مدت به بقیه کلاینت‌ها سرویس می‌دهد.
+      </p>
+      <p>
+        مهلت زمانی به ثانیه است و به‌عنوان آخرین آرگومان می‌آید. مقدار
+        <Ltr> 0</Ltr> یعنی بدون محدودیت زمانی منتظر بماند:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`# ترمینال 1: مقدار 0 یعنی بدون محدودیت زمانی منتظر بماند
+BLPOP orders 0
+# خروجی وقتی سفارش برسد: ["orders", "order:1003"]
+
+# ترمینال 2
+LPUSH orders order:1003`}
+      />
+      <p>
+        اگر مهلت تمام شود، پاسخ <Ltr>nil</Ltr> است. اگر چند کارگر روی یک کلید
+        منتظر باشند، <Ltr>Redis</Ltr> به ترتیب رسیدنِ انتظار، عضوها را تحویل
+        می‌دهد. اگر به چند کلید نیاز دارید،
+        <Ltr> BLPOP key1 key2 timeout</Ltr> کلیدها را به همان ترتیب بررسی
+        می‌کند و از اولین کلید غیرخالی برمی‌دارد. دستور <Ltr>BRPOP</Ltr> هم
+        همان رفتار را برای ته لیست دارد.
+      </p>
+
+      <h2>صف قابل‌اعتماد: نکته‌ای که باید بدانید</h2>
+      <Callout variant="warning" title="LPOP و RPOP به‌تنهایی تحویل تضمین‌شده ندارند">
         <p>
-          اگر worker وسط پردازش crash کند، عضو از لیست برداشته شده و از دست
-          می‌رود. برای صف قابل‌اعتماد به <Ltr>Streams</Ltr> با
-          <Ltr> consumer group</Ltr> و <Ltr>ACK</Ltr> نیاز دارید؛ اما برای صف
-          ساده و کم‌اهمیت، همین <Ltr>List</Ltr> کافی است.
+          اگر کارگر بعد از برداشتن عضو و پیش از پایان پردازش <Ltr>crash</Ltr>
+          کند، آن عضو از لیست حذف شده و از دست می‌رود. <Ltr>List</Ltr> به‌تنهایی
+          سازوکار <Ltr>ACK</Ltr> ندارد.
+        </p>
+        <p>
+          برای صف قابل‌اعتمادتر می‌توان با <Ltr>LMOVE</Ltr> یا
+          <Ltr> BLMOVE</Ltr> (از <Ltr>Redis 6.2</Ltr>) کار را به‌صورت اتمیک از
+          لیست انتظار به یک لیست «درحال‌پردازش» منتقل کرد، پس از موفقیت حذفش کرد
+          و کارهای گیرکرده را بازیابی کرد؛ اما مدیریت مهلت و بازیابی به عهده
+          برنامه است. <Ltr>Streams</Ltr> با <Ltr>consumer group</Ltr> و
+          <Ltr> Pending Entries List</Ltr> و دستورهایی مثل <Ltr>XACK</Ltr> و
+          <Ltr> XCLAIM</Ltr> این چرخه را آماده‌تر پشتیبانی می‌کند. جزئیات صف کار
+          در درس «صف کار (<Ltr>Job Queue</Ltr>) و <Ltr>Delayed Queue</Ltr>» و
+          <Ltr> Streams</Ltr> در درس اختصاصی آن بررسی می‌شود. برای کارهای ساده
+          و کم‌اهمیت، همان <Ltr>List</Ltr> کافی است.
         </p>
       </Callout>
+
+      <h2>اشتباه‌های رایج</h2>
+      <ul>
+        <li>
+          استفاده از <Ltr>LPUSH</Ltr> و <Ltr>LPOP</Ltr> برای صف و انتظار ترتیب
+          <Ltr> FIFO</Ltr>؛ این ترکیب پشته (<Ltr>LIFO</Ltr>) می‌سازد. صف به دو
+          سر مخالف نیاز دارد.
+        </li>
+        <li>
+          نوشتن <Ltr>LTRIM orders 0 99</Ltr> بدون توجه به جهت درج؛ در صف
+          <Ltr> RPUSH + LPOP</Ltr> این دستور قدیمی‌ترین‌ها را نگه می‌دارد و
+          سفارش‌های تازه را حذف می‌کند.
+        </li>
+        <li>
+          استفاده از <Ltr>LPOP</Ltr> به‌عنوان صف کار قابل‌اعتماد بدون
+          <Ltr> ACK</Ltr>؛ <Ltr>crash</Ltr> کارگر باعث گم‌شدن کار می‌شود.
+        </li>
+        <li>
+          دسترسی مکرر به میانه یک <Ltr>List</Ltr> بزرگ با <Ltr>LINDEX</Ltr>؛ این
+          دسترسی‌ها <Ltr>O(N)</Ltr> هستند و <Ltr>List</Ltr> برای دسترسی تصادفی
+          سنگین ساخته نشده است.
+        </li>
+      </ul>
+
+      <DeepDive title="ساختار داخلی و پیچیدگی List">
+        <DeepDiveSection title="پیاده‌سازی داخلی">
+          <p>
+            در نسخه‌های جدید <Ltr>Redis</Ltr>، <Ltr>List</Ltr> با ساختار
+            <Ltr> quicklist</Ltr> پیاده‌سازی می‌شود: زنجیره‌ای دوطرفه از گره‌ها
+            که هر گره چند عضو را در یک <Ltr>listpack</Ltr> فشرده نگه می‌دارد.
+            در نسخه‌های قدیمی‌تر از <Ltr>ziplist</Ltr> و پیش از آن از لیست
+            پیوندی ساده استفاده می‌شد. به همین دلیل درج و حذف از دو سر ارزان است،
+            اما رسیدن به میانه لیست نیازمند پیمایش گره‌ها و اعضای آن‌هاست.
+          </p>
+        </DeepDiveSection>
+        <DeepDiveSection title="جدول پیچیدگی">
+          <table>
+            <thead>
+              <tr>
+                <th>دستور</th>
+                <th>پیچیدگی</th>
+                <th>توضیح</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><Ltr>LPUSH</Ltr> / <Ltr>RPUSH</Ltr></td>
+                <td><Ltr>O(1)</Ltr> برای هر عضو</td>
+                <td>برای <Ltr>k</Ltr> عضو در یک فراخوانی <Ltr>O(k)</Ltr></td>
+              </tr>
+              <tr>
+                <td><Ltr>LPOP</Ltr> / <Ltr>RPOP</Ltr></td>
+                <td><Ltr>O(1)</Ltr></td>
+                <td>حذف از سر یا ته</td>
+              </tr>
+              <tr>
+                <td><Ltr>LLEN</Ltr></td>
+                <td><Ltr>O(1)</Ltr></td>
+                <td>طول لیست</td>
+              </tr>
+              <tr>
+                <td><Ltr>LINDEX</Ltr></td>
+                <td><Ltr>O(N)</Ltr></td>
+                <td>پیمایش تا ایندکس موردنظر</td>
+              </tr>
+              <tr>
+                <td><Ltr>LRANGE</Ltr></td>
+                <td><Ltr>O(S+N)</Ltr></td>
+                <td>فاصله از سر به‌علاوه تعداد اعضای بازه</td>
+              </tr>
+              <tr>
+                <td><Ltr>LINSERT</Ltr> / <Ltr>LSET</Ltr></td>
+                <td><Ltr>O(N)</Ltr></td>
+                <td>یافتن محل درج یا ایندکس</td>
+              </tr>
+              <tr>
+                <td><Ltr>LREM</Ltr></td>
+                <td><Ltr>O(N)</Ltr></td>
+                <td>پیمایش برای یافتن اعضا</td>
+              </tr>
+              <tr>
+                <td><Ltr>LTRIM</Ltr></td>
+                <td><Ltr>O(N)</Ltr></td>
+                <td>متناسب با تعداد عناصر حذف‌شده</td>
+              </tr>
+            </tbody>
+          </table>
+        </DeepDiveSection>
+        <p>
+          چون <Ltr>Redis</Ltr> تک‌نخی است، دستورهایی مثل <Ltr>LREM</Ltr> یا
+          <Ltr> LTRIM</Ltr> روی یک لیست خیلی بزرگ می‌توانند اجرای بقیه دستورها
+          را برای مدت بیشتری معطل کنند؛ به همین دلیل <Ltr>List</Ltr>های بزرگ
+          به‌عنوان <Ltr>big key</Ltr> خطرناک‌اند و در فصل مدیریت حافظه بررسی
+          می‌شوند.
+        </p>
+      </DeepDive>
+
+      <h2>جمع‌بندی</h2>
+      <p>
+        <Ltr>List</Ltr> دنباله‌ای از رشته‌ها با درج و حذف سریع در دو سر است: صف
+        با دو سر مخالف و پشته با یک سر ساخته می‌شود، <Ltr>BLPOP</Ltr> انتظار
+        برای عضو تازه را بدون <Ltr>polling</Ltr> ممکن می‌کند، و تحویل تضمین‌شده
+        به سازوکار پردازش و <Ltr>ACK</Ltr> نیاز دارد. در درس بعد به
+        <Ltr> Hash</Ltr> می‌رویم؛ جایی که به‌جای دنباله‌ای از رشته‌ها، یک آبجکت
+        با چند فیلد نام‌دار را زیر یک کلید نگه می‌داریم.
+      </p>
     </>
   )
 }
