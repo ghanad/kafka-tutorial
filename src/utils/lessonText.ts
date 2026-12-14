@@ -39,9 +39,13 @@ export function extractLessonText(root: HTMLElement): string {
 
   removeFigures(clone)
 
-  // Controls and icons should never leak into the copied prose.
+  // Controls, icons, and code block headers (file/language labels) should never
+  // leak into the copied prose. In particular, a bare "bash" line in the copied
+  // text can trip uBlock Origin's generic ClickFix clipboard filter.
   clone
-    .querySelectorAll('button, input, select, textarea, svg')
+    .querySelectorAll(
+      'button, input, select, textarea, svg, [data-lesson-copy-ignore]',
+    )
     .forEach((node) => node.remove())
 
   // Collapsed deep dives still hold lesson text, so expand them in the clone.

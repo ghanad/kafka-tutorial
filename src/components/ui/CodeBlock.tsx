@@ -59,6 +59,7 @@ export function CodeBlock({
       )}
     >
       <div
+        data-lesson-copy-ignore
         className={cn(
           'flex items-center justify-between gap-3 border-b px-4 py-2.5',
           isDark ? 'border-white/10 bg-white/5' : 'border-slate-200 bg-slate-50',
