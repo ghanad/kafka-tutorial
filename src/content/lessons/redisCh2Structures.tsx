@@ -2,6 +2,7 @@ import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
+import { RedisListsExplainer } from '../../components/simulators/RedisListsExplainer'
 
 export function RedisKeysContent() {
   return (
@@ -725,6 +726,14 @@ LPUSH orders order:1003`}
         می‌کند و از اولین کلید غیرخالی برمی‌دارد. دستور <Ltr>BRPOP</Ltr> هم
         همان رفتار را برای ته لیست دارد.
       </p>
+      <p>
+        توضیح تعاملی زیر همین دو صحنه را گام‌به‌گام نشان می‌دهد: تغییر سر و ته
+        لیست در صف و پشته، و اینکه <Ltr>BLPOP</Ltr> چگونه کارگر منتظر را بیدار
+        می‌کند. به گام ۴ از بخش «صف مسدودشونده» نگاه کنید؛ آنجا لیست بعد از
+        تحویل عضو دوباره خالی می‌شود، چون <Ltr>Redis</Ltr> عضو را مستقیم به
+        کارگر منتظر داده است.
+      </p>
+      <RedisListsExplainer />
 
       <h2>صف قابل‌اعتماد: نکته‌ای که باید بدانید</h2>
       <Callout variant="warning" title="LPOP و RPOP به‌تنهایی تحویل تضمین‌شده ندارند">
