@@ -2,6 +2,7 @@ import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
+import { RedisKeysExplainer } from '../../components/simulators/RedisKeysExplainer'
 import { RedisListsExplainer } from '../../components/simulators/RedisListsExplainer'
 
 export function RedisKeysContent() {
@@ -211,6 +212,17 @@ SCAN 17408 MATCH session:* COUNT 100
           </tr>
         </tbody>
       </table>
+
+      <p>
+        توضیح تعاملی زیر دو موضوع این درس را گام‌به‌گام نشان می‌دهد: در بخش اول
+        عمر یک کلید و اثر <Ltr>SET</Ltr>، <Ltr>EXPIRE</Ltr>، <Ltr>GETEX</Ltr> و
+        <Ltr> PERSIST</Ltr> روی <Ltr>TTL</Ltr> را می‌بینید و در بخش دوم پیمایش
+        تکه‌تکه با <Ltr>SCAN</Ltr> و رفتار <Ltr>MATCH</Ltr> و
+        <Ltr> COUNT</Ltr>. به گام ۳ بخش اول نگاه کنید؛ همان‌جا
+        <Ltr> SET</Ltr> بدون <Ltr>KEEPTTL</Ltr> انقضای کلید را پاک می‌کند. در
+        گام ۳ بخش دوم هم کلیدی که وسط پیمایش اضافه می‌شود از قلم می‌افتد.
+      </p>
+      <RedisKeysExplainer />
 
       <Callout variant="warning" title="SCAN تضمین کامل نمی‌دهد">
         <p>
