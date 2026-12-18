@@ -100,7 +100,7 @@ const redisSectionsInput: CourseSectionInput[] = [
         slug: 'redis-lists',
         title: 'Lists: صف و پشته، LPUSH/RPOP و BLPOP',
         description:
-          'ساخت صف ساده و صف مسدودشونده با Lists و تفاوت رفتار سر و ته لیست.',
+          'ساخت صف و پشته با Lists، انتظار Worker با BLPOP و نگهداری آخرین اعضا با LTRIM.',
         readingTime: 9,
         sectionId: 'redis-data-structures',
         status: 'published',

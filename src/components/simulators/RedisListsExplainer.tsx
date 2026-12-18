@@ -4,7 +4,7 @@ import { ExplainerFrame, boxClass } from './ExplainerFrame'
 import type { Mark } from './ExplainerFrame'
 import { Ltr } from '../ui/Ltr'
 
-type Stage = 1 | 2
+type Stage = 1 | 2 | 3
 
 type WorkerStatus = 'idle' | 'blocked' | 'served'
 type WorkerId = 'A' | 'B'
@@ -43,8 +43,8 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         لیست <Ltr>orders</Ltr> خالی است و <Ltr>LLEN orders</Ltr> برابر ۰ است. سر
         لیست (<Ltr>index 0</Ltr>) سمت چپ و ته آن (<Ltr>index -1</Ltr>) سمت راست
-        است؛ <Ltr>LPUSH</Ltr> از سر اضافه می‌کند و <Ltr>RPOP</Ltr> از ته
-        برمی‌دارد.
+        است؛ برای صف <Ltr>FIFO</Ltr> از <Ltr>LPUSH</Ltr> برای ورود و
+        <Ltr>RPOP</Ltr> برای خروج استفاده می‌کنیم.
       </>
     ),
   },
@@ -58,8 +58,9 @@ const SNAPSHOTS: Snapshot[] = [
     flow: { type: 'LPUSH' },
     caption: (
       <>
-        <Ltr>LPUSH orders order:1001</Ltr> مقدار <Ltr>order:1001</Ltr> را به سر
-        لیست اضافه کرد. حالا تنها عضو لیست است.
+        <Ltr>LPUSH orders order:1001</Ltr> عضو را به سر (سمت چپ) اضافه کرد.
+        حالا <Ltr>order:1001</Ltr> تنها عضو لیست است و در
+        <Ltr>index 0</Ltr> نشسته.
       </>
     ),
   },
@@ -73,9 +74,9 @@ const SNAPSHOTS: Snapshot[] = [
     flow: { type: 'LPUSH' },
     caption: (
       <>
-        <Ltr>LPUSH orders order:1002</Ltr> عضو تازه را به سر اضافه کرد؛ پس
-        <Ltr> order:1002</Ltr> در <Ltr>index 0</Ltr> نشست و
-        <Ltr> order:1001</Ltr> به سمت ته رفت.
+        <Ltr>LPUSH orders order:1002</Ltr> سفارش تازه‌تر را به سر اضافه کرد. پس
+        <Ltr>order:1002</Ltr> در <Ltr>index 0</Ltr> نشست و
+        <Ltr>order:1001</Ltr> به سمت ته رفت.
       </>
     ),
   },
@@ -89,9 +90,9 @@ const SNAPSHOTS: Snapshot[] = [
     flow: { type: 'LPUSH' },
     caption: (
       <>
-        <Ltr>LPUSH orders order:1003</Ltr> هم به سر اضافه شد. لیست از سر به ته
-        برابر <Ltr>order:1003</Ltr>، <Ltr>order:1002</Ltr> و
-        <Ltr> order:1001</Ltr> است.
+        <Ltr>LPUSH orders order:1003</Ltr> هم به سر اضافه شد. ترتیب لیست از سر
+        به ته برابر <Ltr>order:1003</Ltr>، <Ltr>order:1002</Ltr> و
+        <Ltr>order:1001</Ltr> است؛ یعنی قدیمی‌ترین سفارش در ته لیست مانده.
       </>
     ),
   },
@@ -104,31 +105,148 @@ const SNAPSHOTS: Snapshot[] = [
     flow: { type: 'RPOP' },
     caption: (
       <>
-        <Ltr>RPOP orders</Ltr> از ته لیست برداشت و <Ltr>order:1001</Ltr> را
-        برگرداند؛ قدیمی‌ترین سفارش اول خارج شد، پس ترکیب <Ltr>LPUSH</Ltr> و
-        <Ltr> RPOP</Ltr> یک صف <Ltr>FIFO</Ltr> است.
+        <Ltr>RPOP orders</Ltr> از ته لیست برداشت و <Ltr>"order:1001"</Ltr> را
+        برگرداند. قدیمی‌ترین سفارش اول خارج شد؛ ترکیب <Ltr>LPUSH</Ltr> و
+        <Ltr>RPOP</Ltr> یک صف <Ltr>FIFO</Ltr> است.
       </>
     ),
   },
   {
     stage: 1,
-    command: 'LPOP orders',
-    result: '"order:1003"',
+    command: 'RPOP orders',
+    result: '"order:1002"',
     resultMark: 'ok',
-    items: ['order:1002'],
-    flow: { type: 'LPOP' },
+    items: ['order:1003'],
+    flow: { type: 'RPOP' },
     caption: (
       <>
-        حالا <Ltr>LPOP orders</Ltr> از سر لیست برداشت و <Ltr>order:1003</Ltr> را
-        برگرداند؛ تازه‌ترین عضو اول خارج شد. همین نشان می‌دهد
-        <Ltr> LPUSH</Ltr> و <Ltr>LPOP</Ltr> پشته <Ltr>LIFO</Ltr> می‌سازند و
-        انتخاب سر و ته تعیین‌کننده است.
+        <Ltr>RPOP orders</Ltr> این بار <Ltr>"order:1002"</Ltr> را برگرداند؛
+        سفارش‌ها به همان ترتیب ثبت از صف خارج می‌شوند.
+      </>
+    ),
+  },
+  {
+    stage: 1,
+    command: 'RPOP orders',
+    result: '"order:1003"',
+    resultMark: 'ok',
+    items: [],
+    flow: { type: 'RPOP' },
+    caption: (
+      <>
+        آخرین سفارش صف هم با <Ltr>RPOP orders</Ltr> خارج شد و لیست دوباره خالی
+        است. اگر همین حالا دوباره <Ltr>RPOP</Ltr> بزنیم، چون لیستی نیست، پاسخ
+        فوری <Ltr>nil</Ltr> است.
       </>
     ),
   },
   {
     stage: 2,
-    command: 'LRANGE jobs 0 -1',
+    command: 'LRANGE stack 0 -1',
+    result: '(empty list)',
+    resultMark: 'muted',
+    items: [],
+    caption: (
+      <>
+        لیست <Ltr>stack</Ltr> خالی است. برای پشته <Ltr>LIFO</Ltr> هر دو عمل درج
+        و برداشت از یک سر انجام می‌شوند: <Ltr>LPUSH</Ltr> برای ورود و
+        <Ltr>LPOP</Ltr> برای خروج، هر دو از سمت چپ.
+      </>
+    ),
+  },
+  {
+    stage: 2,
+    command: 'LPUSH stack undo:1',
+    result: '(integer) 1',
+    resultMark: 'ok',
+    items: ['undo:1'],
+    highlightIndex: 0,
+    flow: { type: 'LPUSH' },
+    caption: (
+      <>
+        <Ltr>LPUSH stack undo:1</Ltr> اولین اقدام را ذخیره کرد. حالا
+        <Ltr>undo:1</Ltr> تنها عضو لیست است.
+      </>
+    ),
+  },
+  {
+    stage: 2,
+    command: 'LPUSH stack undo:2',
+    result: '(integer) 2',
+    resultMark: 'ok',
+    items: ['undo:2', 'undo:1'],
+    highlightIndex: 0,
+    flow: { type: 'LPUSH' },
+    caption: (
+      <>
+        <Ltr>LPUSH stack undo:2</Ltr> عضو تازه را به سر اضافه کرد؛ چون سر همان
+        سمت برداشت است، <Ltr>undo:2</Ltr> زودتر از <Ltr>undo:1</Ltr> بیرون
+        خواهد آمد.
+      </>
+    ),
+  },
+  {
+    stage: 2,
+    command: 'LPUSH stack undo:3',
+    result: '(integer) 3',
+    resultMark: 'ok',
+    items: ['undo:3', 'undo:2', 'undo:1'],
+    highlightIndex: 0,
+    flow: { type: 'LPUSH' },
+    caption: (
+      <>
+        <Ltr>LPUSH stack undo:3</Ltr> هم به سر آمد. ترتیب لیست از سر به ته
+        <Ltr>undo:3</Ltr>، <Ltr>undo:2</Ltr> و <Ltr>undo:1</Ltr> است.
+      </>
+    ),
+  },
+  {
+    stage: 2,
+    command: 'LPOP stack',
+    result: '"undo:3"',
+    resultMark: 'ok',
+    items: ['undo:2', 'undo:1'],
+    flow: { type: 'LPOP' },
+    caption: (
+      <>
+        <Ltr>LPOP stack</Ltr> از سر برداشت و <Ltr>"undo:3"</Ltr> را برگرداند؛
+        آخرین عضوی که وارد شده بود، اولین عضو خارج شد. این همان رفتار پشته
+        <Ltr>LIFO</Ltr> است.
+      </>
+    ),
+  },
+  {
+    stage: 2,
+    command: 'LPOP stack',
+    result: '"undo:2"',
+    resultMark: 'ok',
+    items: ['undo:1'],
+    flow: { type: 'LPOP' },
+    caption: (
+      <>
+        <Ltr>LPOP stack</Ltr> حالا <Ltr>"undo:2"</Ltr> را برگرداند. در پشته،
+        برگرداندن آخرین اقدام برای <Ltr>Undo</Ltr> طبیعی است.
+      </>
+    ),
+  },
+  {
+    stage: 2,
+    command: 'LPOP stack',
+    result: '"undo:1"',
+    resultMark: 'ok',
+    items: [],
+    flow: { type: 'LPOP' },
+    caption: (
+      <>
+        آخرین عضو هم با <Ltr>LPOP stack</Ltr> خارج شد و لیست خالی شد. تفاوت صف
+        و پشته فقط در سمت برداشت بود: اینجا <Ltr>LPOP</Ltr> از همان سمت
+        <Ltr>LPUSH</Ltr> خارج کرد.
+      </>
+    ),
+  },
+  {
+    stage: 3,
+    command: 'LRANGE orders 0 -1',
     result: '(empty list)',
     resultMark: 'muted',
     items: [],
@@ -138,15 +256,15 @@ const SNAPSHOTS: Snapshot[] = [
     ],
     caption: (
       <>
-        لیست <Ltr>jobs</Ltr> خالی است و هنوز هیچ کارگری منتظر نیست. کارگرها
+        لیست <Ltr>orders</Ltr> خالی است و هنوز هیچ کارگری منتظر نیست. کارگرها
         می‌توانستند مرتب با <Ltr>LPOP</Ltr> تلاش کنند و <Ltr>nil</Ltr> بگیرند؛
         به‌جای آن از <Ltr>BLPOP</Ltr> استفاده می‌کنیم.
       </>
     ),
   },
   {
-    stage: 2,
-    command: 'BLPOP jobs 0    # worker A',
+    stage: 3,
+    command: 'BLPOP orders 0    # worker A',
     result: 'blocked',
     resultMark: 'warn',
     items: [],
@@ -157,16 +275,16 @@ const SNAPSHOTS: Snapshot[] = [
     ],
     caption: (
       <>
-        کارگر <Ltr>A</Ltr> دستور <Ltr>BLPOP jobs 0</Ltr> را اجرا کرد. چون لیست
-        خالی است، اتصال <Ltr>A</Ltr> مسدود شد و در انتظار نشست؛ مقدار
-        <Ltr> 0</Ltr> یعنی مهلت نامحدود. سرور <Ltr>Redis</Ltr> مسدود نشده و به
+        کارگر <Ltr>A</Ltr> دستور <Ltr>BLPOP orders 0</Ltr> را اجرا کرد. چون
+        لیست خالی است، اتصال <Ltr>A</Ltr> مسدود شد و در انتظار نشست؛ مقدار
+        <Ltr>0</Ltr> یعنی مهلت نامحدود. سرور <Ltr>Redis</Ltr> مسدود نشده و به
         بقیه کلاینت‌ها سرویس می‌دهد.
       </>
     ),
   },
   {
-    stage: 2,
-    command: 'BLPOP jobs 0    # worker B',
+    stage: 3,
+    command: 'BLPOP orders 0    # worker B',
     result: 'waiting after A',
     resultMark: 'warn',
     items: [],
@@ -177,57 +295,58 @@ const SNAPSHOTS: Snapshot[] = [
     ],
     caption: (
       <>
-        کارگر <Ltr>B</Ltr> هم <Ltr>BLPOP jobs 0</Ltr> زد و در صف انتظار بعد از
-        <Ltr> A</Ltr> قرار گرفت. <Ltr>Redis</Ltr> منتظران یک کلید را به ترتیب
-        رسیدن نگه می‌دارد؛ پس اگر کاری برسد، اول به <Ltr>A</Ltr> می‌رسد.
+        کارگر <Ltr>B</Ltr> هم <Ltr>BLPOP orders 0</Ltr> زد و در صف انتظار بعد
+        از <Ltr>A</Ltr> قرار گرفت. <Ltr>Redis</Ltr> منتظران یک کلید را به ترتیب
+        رسیدن نگه می‌دارد؛ پس اگر سفارشی برسد، اول به <Ltr>A</Ltr> می‌رسد.
       </>
     ),
   },
   {
-    stage: 2,
-    command: 'LPUSH jobs job:7',
-    result: '["jobs", "job:7"] → A',
+    stage: 3,
+    command: 'RPUSH orders order:1001',
+    result: '["orders", "order:1001"] → A',
     resultMark: 'ok',
     items: [],
-    flow: { type: 'serve', worker: 'A', item: 'job:7' },
+    flow: { type: 'serve', worker: 'A', item: 'order:1001' },
     workers: [
-      { id: 'A', status: 'served', result: '["jobs", "job:7"]' },
+      { id: 'A', status: 'served', result: '["orders", "order:1001"]' },
       { id: 'B', status: 'blocked' },
     ],
     caption: (
       <>
-        <Ltr>LPUSH jobs job:7</Ltr> عضو را به سر لیست اضافه کرد. چون کارگر
-        <Ltr> A</Ltr> از قبل منتظر بود، <Ltr>Redis</Ltr> همان عضو را به
-        <Ltr> A</Ltr> تحویل داد و <Ltr>BLPOP</Ltr> او مقدار
-        <Ltr> ["jobs", "job:7"]</Ltr> را برگرداند. لیست دوباره خالی است و
-        <Ltr> A</Ltr> حالا مشغول پردازش است.
+        <Ltr>RPUSH orders order:1001</Ltr> سفارش را به ته لیست اضافه کرد. چون
+        کارگر <Ltr>A</Ltr> از قبل منتظر بود، <Ltr>Redis</Ltr> همان عضو را به او
+        تحویل داد و <Ltr>BLPOP</Ltr> مقدار
+        <Ltr>["orders", "order:1001"]</Ltr> را برگرداند. لیست دوباره خالی است و
+        <Ltr>A</Ltr> حالا مشغول پردازش است.
       </>
     ),
   },
   {
-    stage: 2,
-    command: 'LPUSH jobs job:8',
-    result: '["jobs", "job:8"] → B',
+    stage: 3,
+    command: 'RPUSH orders order:1002',
+    result: '["orders", "order:1002"] → B',
     resultMark: 'ok',
     items: [],
-    flow: { type: 'serve', worker: 'B', item: 'job:8' },
+    flow: { type: 'serve', worker: 'B', item: 'order:1002' },
     workers: [
-      { id: 'A', status: 'served', result: '["jobs", "job:7"]' },
-      { id: 'B', status: 'served', result: '["jobs", "job:8"]' },
+      { id: 'A', status: 'served', result: '["orders", "order:1001"]' },
+      { id: 'B', status: 'served', result: '["orders", "order:1002"]' },
     ],
     caption: (
       <>
-        با <Ltr>LPUSH jobs job:8</Ltr> نوبت به کارگر <Ltr>B</Ltr> رسید و او
-        <Ltr> ["jobs", "job:8"]</Ltr> را گرفت. اگر هیچ کارگری منتظر نبود، عضو
-        در لیست می‌ماند تا بعداً برداشته شود؛ <Ltr>BLPOP</Ltr> فقط منتظران همان
-        کلید را بیدار می‌کند.
+        با <Ltr>RPUSH orders order:1002</Ltr> نوبت به کارگر <Ltr>B</Ltr> رسید و
+        او <Ltr>["orders", "order:1002"]</Ltr> را گرفت. اگر هیچ کارگری منتظر
+        نبود، عضو در لیست می‌ماند تا بعداً برداشته شود؛ <Ltr>BLPOP</Ltr> فقط
+        منتظران همان کلید را بیدار می‌کند.
       </>
     ),
   },
 ]
 
-const STAGE_TWO_START = SNAPSHOTS.findIndex(
-  (snapshot) => snapshot.stage === 2,
+const STAGE_TWO_START = SNAPSHOTS.findIndex((snapshot) => snapshot.stage === 2)
+const STAGE_THREE_START = SNAPSHOTS.findIndex(
+  (snapshot) => snapshot.stage === 3,
 )
 
 const SLOT_X = [114, 236, 358, 480]
@@ -239,6 +358,10 @@ const QUEUE_SLOTS = [64, 170, 276]
 const QUEUE_SLOT_W = 92
 const QUEUE_SLOT_H = 58
 const QUEUE_SLOT_Y = 124
+
+const WORKER_A_Y = 118
+const WORKER_B_Y = 212
+const WORKER_H = 70
 
 function workerMark(worker: Worker, flow?: Flow): Mark {
   if (flow && 'worker' in flow && flow.worker === worker.id) {
@@ -301,12 +424,14 @@ export function RedisListsExplainer() {
 
   const context =
     snapshot.stage === 1
-      ? 'key: orders · pair: LPUSH + RPOP · indexes: 0 (head) .. -1 (tail)'
-      : 'key: jobs · BLPOP jobs 0 · workers: A, B · timeout: 0 (indefinite)'
+      ? 'key: orders · pattern: LPUSH head + RPOP tail · indexes: 0 (head) .. -1 (tail)'
+      : snapshot.stage === 2
+        ? 'key: stack · pattern: LPUSH head + LPOP head · indexes: 0 (head) .. -1 (tail)'
+        : 'key: orders · BLPOP orders 0 · workers: A, B · timeout: 0 (indefinite)'
 
   return (
     <ExplainerFrame
-      title="هر دستور چطور سر و ته List را تغییر می‌دهد و BLPOP چه زمانی کارگر را بیدار می‌کند؟"
+      title="چطور سمت برداشت، List را صف یا پشته می‌کند و BLPOP چه زمانی Worker را بیدار می‌کند؟"
       step={stepIndex}
       total={SNAPSHOTS.length}
       caption={snapshot.caption}
@@ -316,20 +441,25 @@ export function RedisListsExplainer() {
       context={<span>{context}</span>}
       stages={[
         {
-          label: '۱ · صف و پشته',
+          label: '۱ · صف (FIFO)',
           active: snapshot.stage === 1,
           onSelect: () => goTo(0),
         },
         {
-          label: '۲ · صف مسدودشونده BLPOP',
+          label: '۲ · پشته (LIFO)',
           active: snapshot.stage === 2,
           onSelect: () => goTo(STAGE_TWO_START),
+        },
+        {
+          label: '۳ · انتظار Worker',
+          active: snapshot.stage === 3,
+          onSelect: () => goTo(STAGE_THREE_START),
         },
       ]}
       figureLabel="نمایش گام‌به‌گام تغییرات یک List در Redis برای صف، پشته و انتظار کارگرها با BLPOP"
       viewBox="0 0 720 320"
       minWidth={640}
-      footnote="برای خوانایی، لیست با چند عضو و دو کارگر نمایش داده شده است؛ ترتیب اعضا و نتیجه دستورها همان رفتار واقعی Redis است."
+      footnote="برای خوانایی، لیست با حداکثر سه عضو و دو کارگر نمایش داده شده است. در صف و پشته فرض شده درج همیشه با LPUSH انجام می‌شود؛ ترتیب اعضا و خروجی دستورها همان رفتار واقعی Redis است."
     >
       <text
         x={360}
@@ -362,7 +492,7 @@ export function RedisListsExplainer() {
         </g>
       ) : null}
 
-      {snapshot.stage === 1 ? (
+      {snapshot.stage === 1 || snapshot.stage === 2 ? (
         <>
           <text
             x={SLOT_X[0] + SLOT_W / 2}
@@ -482,7 +612,19 @@ export function RedisListsExplainer() {
             textAnchor="middle"
             className="fill-slate-500 font-mono text-[11px] dark:fill-slate-400"
           >
-            LLEN orders = {snapshot.items.length}
+            {`LLEN ${snapshot.stage === 1 ? 'orders' : 'stack'} = ${
+              snapshot.items.length
+            }`}
+          </text>
+          <text
+            x={360}
+            y={262}
+            textAnchor="middle"
+            className="fill-slate-400 font-mono text-[10px] dark:fill-slate-500"
+          >
+            {snapshot.stage === 1
+              ? 'FIFO · LPUSH at head + RPOP at tail'
+              : 'LIFO · LPUSH at head + LPOP at head'}
           </text>
         </>
       ) : (
@@ -492,7 +634,7 @@ export function RedisListsExplainer() {
             y={108}
             className="fill-slate-600 font-mono text-xs font-bold dark:fill-slate-300"
           >
-            LIST jobs · LLEN 0
+            LIST orders · LLEN 0
           </text>
           {QUEUE_SLOTS.map((x) => (
             <g key={x}>
@@ -522,12 +664,12 @@ export function RedisListsExplainer() {
             y={108}
             className="fill-slate-600 font-mono text-xs font-bold dark:fill-slate-300"
           >
-            CLIENTS · BLPOP jobs 0
+            CLIENTS · BLPOP orders 0
           </text>
 
           {snapshot.workers?.map((worker) => {
             const isA = worker.id === 'A'
-            const cardY = isA ? 124 : 206
+            const cardY = isA ? WORKER_A_Y : WORKER_B_Y
             const mark = workerMark(worker, snapshot.flow)
             const statusText =
               worker.status === 'idle'
@@ -542,7 +684,7 @@ export function RedisListsExplainer() {
                   x={472}
                   y={cardY}
                   width={210}
-                  height={70}
+                  height={WORKER_H}
                   rx={10}
                   strokeWidth={2}
                   className={boxClass(mark)}
@@ -585,7 +727,7 @@ export function RedisListsExplainer() {
               if (isServing) {
                 const path = isA
                   ? 'M 368 153 H 472'
-                  : 'M 368 153 H 420 V 241 H 472'
+                  : 'M 368 153 H 420 V 247 H 472'
                 return (
                   <g key={`conn-${worker.id}`}>
                     <path
@@ -599,19 +741,17 @@ export function RedisListsExplainer() {
                       points={
                         isA
                           ? '472,153 460,147 460,159'
-                          : '472,241 460,235 460,247'
+                          : '472,247 460,241 460,253'
                       }
                       className="fill-primary-500 dark:fill-primary-400"
                     />
                     <text
-                      x={isA ? 420 : 438}
-                      y={isA ? 143 : 231}
+                      x={isA ? 420 : 446}
+                      y={isA ? 143 : 237}
                       textAnchor="middle"
                       className="fill-primary-700 font-mono text-[11px] font-bold dark:fill-primary-300"
                     >
-                      {snapshot.flow?.type === 'serve'
-                        ? snapshot.flow.item
-                        : ''}
+                      {snapshot.flow?.type === 'serve' ? snapshot.flow.item : ''}
                     </text>
                   </g>
                 )
@@ -620,7 +760,7 @@ export function RedisListsExplainer() {
               const active = isBlockingCall
               const path = isA
                 ? 'M 472 153 H 368'
-                : 'M 472 241 H 420 V 153 H 368'
+                : 'M 472 247 H 420 V 153 H 368'
 
               return (
                 <g key={`conn-${worker.id}`}>
@@ -645,8 +785,8 @@ export function RedisListsExplainer() {
                   />
                   {active ? (
                     <text
-                      x={isA ? 420 : 438}
-                      y={isA ? 143 : 231}
+                      x={isA ? 420 : 446}
+                      y={isA ? 143 : 237}
                       textAnchor="middle"
                       className="fill-primary-700 font-mono text-[11px] font-bold dark:fill-primary-300"
                     >
@@ -656,6 +796,15 @@ export function RedisListsExplainer() {
                 </g>
               )
             })}
+
+          <text
+            x={360}
+            y={306}
+            textAnchor="middle"
+            className="fill-slate-400 font-mono text-[10px] dark:fill-slate-500"
+          >
+            RPUSH appends at tail · BLPOP takes from head · LLEN orders = 0
+          </text>
         </>
       )}
     </ExplainerFrame>
