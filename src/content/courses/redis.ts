@@ -140,8 +140,8 @@ const redisSectionsInput: CourseSectionInput[] = [
         slug: 'redis-choosing-structure',
         title: 'انتخاب ساختمان‌داده مناسب برای هر مسئله',
         description:
-          'یک جدول تصمیم ساده: از الگوی دسترسی شروع کن و بعد ساختمان داده را انتخاب کن.',
-        readingTime: 8,
+          'از الگوی دسترسی شروع کن: String، Hash، List، Set یا Sorted Set؟ راهنمای انتخاب با مثال‌های واقعی.',
+        readingTime: 12,
         sectionId: 'redis-data-structures',
         status: 'published',
       },
