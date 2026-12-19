@@ -156,9 +156,9 @@ const redisSectionsInput: CourseSectionInput[] = [
       {
         id: 'redis-streams',
         slug: 'redis-streams',
-        title: 'Streams: XADD، XREAD و Consumer Group',
+        title: 'Redis Streams: XADD، XREAD و Consumer Group',
         description:
-          'یک log قابل‌ذخیره با گروه مصرف‌کننده؛ مقایسه مستقیم با Kafka و انتخاب بین آن‌ها.',
+          'ثبت رویداد با XADD، خواندن با XREAD، تقسیم کار با Consumer Group و مقایسه با List و Pub/Sub.',
         readingTime: 12,
         sectionId: 'redis-advanced-structures',
         status: 'published',

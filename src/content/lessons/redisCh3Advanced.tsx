@@ -1,113 +1,362 @@
 import { Callout } from '../../components/ui/Callout'
 import { CodeBlock } from '../../components/ui/CodeBlock'
-import { DeepDive } from '../../components/ui/DeepDive'
+import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
+import { RedisStreamsExplainer } from '../../components/simulators/RedisStreamsExplainer'
 
 export function RedisStreamsContent() {
   return (
     <>
       <p className="text-base font-medium leading-8 text-slate-800 dark:text-slate-200">
-        <Ltr>Stream</Ltr> یک لاگ فقط-افزودنی است که هر ورودی شناسه یکتا و
-        زمان‌محور دارد. برخلاف <Ltr>Pub/Sub</Ltr>، پیام‌ها باقی می‌مانند و
-        برخلاف <Ltr>List</Ltr>، چند مصرف‌کننده می‌توانند با تأیید مصرف کار کنند.
+        فرض کنید در یک فروشگاه اینترنتی، بعد از ثبت هر سفارش باید چند کار انجام
+        شود؛ ارسال پیامک، به‌روزرسانی موجودی انبار و صدور فاکتور.
+      </p>
+      <p>
+        لازم نیست کاربر منتظر انجام همه این کارها بماند. می‌توانیم رویداد ثبت
+        سفارش را در <Ltr>Redis</Ltr> ذخیره کنیم تا سرویس‌های مختلف آن را دریافت
+        و پردازش کنند.
+      </p>
+      <p>
+        اما اگر سرویس ارسال پیامک برای چند دقیقه از دسترس خارج شود، چه اتفاقی
+        برای سفارش‌های این مدت می‌افتد؟ اینجاست که{' '}
+        <strong>
+          <Ltr>Redis Streams</Ltr>
+        </strong>{' '}
+        به کار می‌آید.
       </p>
 
-      <h2>افزودن و خواندن ورودی</h2>
+      <h2>Stream چیست؟</h2>
+      <p>
+        <Ltr>Stream</Ltr> یک ساختار داده در <Ltr>Redis</Ltr> برای ثبت و نگهداری
+        دنباله‌ای از رویدادهاست. می‌توانید آن را مانند یک دفتر ثبت وقایع در نظر
+        بگیرید که اطلاعات جدید به انتهای آن اضافه می‌شوند.
+      </p>
+      <p>
+        هر پیام در <Ltr>Stream</Ltr> یک شناسه یکتا و مجموعه‌ای از فیلدها و
+        مقادیر دارد.
+      </p>
       <CodeBlock
-        language="bash"
-        code={`XADD orders * user 42 total 250
-# * یعنی شناسه را خود Redis بساز (timestamp-seq)
-1) "1735689600123-0"
+        language="text"
+        code={`Stream: orders
 
-XRANGE orders - +          # همه ورودی‌ها
-XREVRANGE orders + - COUNT 1
-XLEN orders`}
-      />
-
-      <h2>خواندن تدریجی با XREAD</h2>
-      <CodeBlock
-        language="bash"
-        code={`# آخرین ورودی‌های بعد از این شناسه را بگیر
-XREAD COUNT 10 STREAMS orders 1735689600123-0
-
-# بلوک‌شونده: تا آمدن ورودی جدید منتظر بمان
-XREAD BLOCK 0 STREAMS orders $`}
+1710000000000-0 → order_id: 101, amount: 500
+1710000000100-0 → order_id: 102, amount: 800
+1710000000200-0 → order_id: 103, amount: 300`}
       />
       <p>
-        علامت <Ltr>$</Ltr> یعنی «از این لحظه به بعد» و <Ltr>0</Ltr> یعنی «از
-        ابتدای استریم». این تفاوت برای طراحی یک مصرف‌کننده تازه حیاتی است.
+        نکته مهم این است که <strong>خواندن پیام باعث حذف آن نمی‌شود.</strong>{' '}
+        بنابراین سرویس‌های مختلف می‌توانند یک پیام را مستقل از یکدیگر بخوانند.
       </p>
 
-      <h2>گروه مصرف‌کننده</h2>
+      <h2>افزودن پیام با XADD</h2>
       <p>
-        با <Ltr>consumer group</Ltr> یک استریم بین چند worker تقسیم می‌شود و هر
-        ورودی فقط به یکی از آن‌ها می‌رسد. مصرف‌کننده بعد از پردازش، با
-        <Ltr> XACK</Ltr> تأیید می‌کند.
+        برای ثبت یک سفارش در <Ltr>Stream</Ltr> از دستور <Ltr>XADD</Ltr> استفاده
+        می‌کنیم:
       </p>
       <CodeBlock
         language="bash"
-        code={`XGROUP CREATE orders workers 0
-
-# worker 1: ورودی‌های تازه را بردار
-XREADGROUP GROUP workers worker-1 COUNT 1 STREAMS orders >
-
-XACK orders workers 1735689600123-0
-XPENDING orders workers     # ورودی‌های تأییدنشده`}
+        code={`XADD orders * order_id 101 amount 500`}
+      />
+      <p>خروجی نمونه:</p>
+      <CodeBlock language="text" code={`"1710000000000-0"`} />
+      <p>در این دستور:</p>
+      <ul>
+        <li>
+          <Ltr>orders</Ltr> نام <Ltr>Stream</Ltr> است.
+        </li>
+        <li>
+          <Ltr>*</Ltr> یعنی <Ltr>Redis</Ltr> خودش شناسه پیام را تولید کند.
+        </li>
+        <li>
+          <Ltr>order_id</Ltr> و <Ltr>amount</Ltr> اطلاعات سفارش هستند.
+        </li>
+      </ul>
+      <p>
+        شناسه تولیدشده از زمان برحسب میلی‌ثانیه و یک شماره ترتیبی تشکیل شده
+        است. اگر دو پیام در یک میلی‌ثانیه ثبت شوند، شماره ترتیبی آن‌ها را از هم
+        جدا می‌کند. <Ltr>Redis</Ltr> با استفاده از این شناسه‌ها ترتیب پیام‌ها را
+        حفظ می‌کند.
+      </p>
+      <p>دو سفارش دیگر هم اضافه کنیم:</p>
+      <CodeBlock
+        language="bash"
+        code={`XADD orders * order_id 102 amount 800
+XADD orders * order_id 103 amount 300`}
       />
 
-      <h2>مقایسه با Kafka</h2>
+      <h2>خواندن پیام‌ها با XREAD</h2>
+      <p>
+        برای خواندن پیام‌های <Ltr>Stream</Ltr> از دستور <Ltr>XREAD</Ltr> استفاده
+        می‌کنیم:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`XREAD COUNT 2 STREAMS orders 0-0`}
+      />
+      <p>خروجی ساده‌شده:</p>
+      <CodeBlock
+        language="text"
+        code={`1710000000000-0 → order_id: 101, amount: 500
+1710000000100-0 → order_id: 102, amount: 800`}
+      />
+      <p>
+        مقدار <Ltr>0-0</Ltr> یعنی خواندن را از ابتدای <Ltr>Stream</Ltr> شروع کن
+        و <Ltr>COUNT 2</Ltr> یعنی حداکثر دو پیام برگردان.
+      </p>
+      <p>
+        برای ادامه خواندن، کافی است شناسه آخرین پیام دریافتی را به{' '}
+        <Ltr>Redis</Ltr> بدهیم:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`XREAD STREAMS orders 1710000000100-0`}
+      />
+      <CodeBlock
+        language="text"
+        code={`1710000000200-0 → order_id: 103, amount: 300`}
+      />
+      <p>
+        در این روش، خود برنامه مسئول نگهداری آخرین شناسه خوانده‌شده است.
+      </p>
+      <Callout variant="warning" title="شناسه خواندن را گم نکنید">
+        <p>
+          اگر آخرین شناسه را فقط در حافظه برنامه نگه دارید و برنامه ری‌استارت
+          شود، ممکن است پیام‌ها را دوباره بخوانید یا با شروع از <Ltr>$</Ltr>{' '}
+          بخشی از پیام‌ها را از دست بدهید. برای هماهنگی بین چند مصرف‌کننده و
+          نگهداری وضعیت تحویل، از <Ltr>Consumer Group</Ltr> استفاده کنید.
+        </p>
+      </Callout>
+
+      <h3>منتظر ماندن برای پیام‌های جدید</h3>
+      <p>
+        اگر بخواهیم فقط سفارش‌هایی را دریافت کنیم که از این لحظه به بعد ثبت
+        می‌شوند، می‌توانیم بنویسیم:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`XREAD BLOCK 5000 STREAMS orders $`}
+      />
+      <p>
+        علامت <Ltr>$</Ltr> به انتهای فعلی <Ltr>Stream</Ltr> اشاره می‌کند و{' '}
+        <Ltr>BLOCK 5000</Ltr> به <Ltr>Redis</Ltr> می‌گوید حداکثر پنج ثانیه
+        منتظر پیام جدید بماند. اگر مقدار <Ltr>BLOCK</Ltr> را <Ltr>0</Ltr>{' '}
+        بگذاریم، انتظار نامحدود می‌شود.
+      </p>
+      <p>
+        به این ترتیب، برنامه مجبور نیست مرتباً از <Ltr>Redis</Ltr> بپرسد که آیا
+        پیام جدیدی وجود دارد یا نه.
+      </p>
+
+      <h2>Consumer Group چیست؟</h2>
+      <p>
+        فرض کنید تعداد سفارش‌های فروشگاه زیاد شده و یک پردازشگر به‌تنهایی
+        نمی‌تواند همه آن‌ها را پردازش کند.
+      </p>
+      <p>
+        تصمیم می‌گیریم سه پردازشگر یا <Ltr>Worker</Ltr> اجرا کنیم.
+      </p>
+      <p>
+        اگر هر سه از <Ltr>XREAD</Ltr> استفاده کنند، ممکن است هر سه یک سفارش را
+        دریافت و پردازش کنند. درحالی‌که ما می‌خواهیم سفارش‌ها بین آن‌ها تقسیم
+        شوند.
+      </p>
+      <p>
+        <strong>
+          <Ltr>Consumer Group</Ltr> یا گروه مصرف‌کنندگان، امکان تقسیم پیام‌ها بین
+          چند مصرف‌کننده را فراهم می‌کند.
+        </strong>
+      </p>
+      <CodeBlock
+        language="text"
+        code={`            Stream: orders
+          [101] [102] [103]
+                 │
+          Consumer Group
+        ┌────────┼────────┐
+        ↓        ↓        ↓
+     Worker 1 Worker 2 Worker 3
+       101      102      103`}
+      />
+      <p>
+        ابتدا یک گروه به نام <Ltr>processing</Ltr> ایجاد می‌کنیم:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`XGROUP CREATE orders processing 0-0`}
+      />
+      <p>
+        مقدار <Ltr>0-0</Ltr> یعنی گروه از ابتدای <Ltr>Stream</Ltr> بخواند تا
+        سفارش‌های موجود هم تحویل داده شوند؛ اگر به‌جای آن <Ltr>$</Ltr> بنویسیم،
+        گروه فقط پیام‌های تازه بعد از ساخت گروه را می‌بیند.
+      </p>
+      <p>حالا Worker اول یک پیام درخواست می‌کند:</p>
+      <CodeBlock
+        language="bash"
+        code={`XREADGROUP GROUP processing worker-1 COUNT 1 STREAMS orders >`}
+      />
+      <CodeBlock language="text" code={`order_id: 101, amount: 500`} />
+      <p>Worker دوم نیز یک پیام درخواست می‌کند:</p>
+      <CodeBlock
+        language="bash"
+        code={`XREADGROUP GROUP processing worker-2 COUNT 1 STREAMS orders >`}
+      />
+      <CodeBlock language="text" code={`order_id: 102, amount: 800`} />
+      <p>
+        علامت <Ltr>&gt;</Ltr> یعنی پیام‌هایی را دریافت کن که تاکنون به هیچ‌کدام
+        از اعضای این گروه تحویل داده نشده‌اند.
+      </p>
+      <p>
+        همان‌طور که می‌بینید، <Ltr>Redis</Ltr> دو سفارش متفاوت را به دو{' '}
+        <Ltr>Worker</Ltr> تحویل داده است.
+      </p>
+      <p>
+        در نمایش گام‌به‌گام زیر، این دو روش را کنار هم می‌بینید: دو خوانندهٔ
+        مستقل با <Ltr>XREAD</Ltr> از <Ltr>Stream</Ltr> می‌خوانند و سپس همان
+        پیام‌ها به اعضای گروه <Ltr>processing</Ltr> سپرده می‌شوند. به گام ۳
+        دقت کنید: خوانندهٔ دوم همان سفارش ۱۰۱ را می‌گیرد، در حالی که در گام ۶ و
+        ۷ دو عضو گروه دو سفارش متفاوت گرفته‌اند. در گام ۹ هم می‌بینید که{' '}
+        <Ltr>XACK</Ltr> سفارش ۱۰۱ را از <Ltr>Pending</Ltr> خارج می‌کند اما آن
+        را از <Ltr>Stream</Ltr> حذف نمی‌کند.
+      </p>
+      <RedisStreamsExplainer />
+
+      <h2>تأیید پردازش پیام با XACK</h2>
+      <p>
+        اگر یک <Ltr>Worker</Ltr> بعد از دریافت سفارش و قبل از پردازش آن از کار
+        بیفتد، چه می‌شود؟
+      </p>
+      <p>
+        <Ltr>Redis</Ltr> پیام‌های تحویل‌داده‌شده را تا زمانی که پردازش آن‌ها
+        تأیید نشده باشد، در وضعیت <Ltr>Pending</Ltr> یا در انتظار تأیید نگه
+        می‌دارد.
+      </p>
+      <p>
+        پس از پردازش موفق سفارش، <Ltr>Worker</Ltr> با دستور <Ltr>XACK</Ltr> این
+        موضوع را به <Ltr>Redis</Ltr> اطلاع می‌دهد:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`XACK orders processing 1710000000000-0`}
+      />
+      <CodeBlock language="text" code={`(integer) 1`} />
+      <p>
+        همچنین برای مشاهده وضعیت پیام‌های تأییدنشده می‌توانیم از دستور زیر
+        استفاده کنیم:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`XPENDING orders processing`}
+      />
+      <p>
+        بعد از تأیید سفارش ۱۰۱، هنوز سفارش ۱۰۲ نزد <Ltr>worker-2</Ltr> در
+        وضعیت <Ltr>Pending</Ltr> است.
+      </p>
+      <p>
+        این قابلیت امکان شناسایی و بازیابی کارهای نیمه‌تمام را فراهم می‌کند.
+        البته پردازش مجدد آن‌ها به منطق بازیابی در برنامه نیاز دارد.
+      </p>
+      <p>
+        توجه کنید که <Ltr>XACK</Ltr> پیام را از <Ltr>Stream</Ltr> حذف نمی‌کند؛
+        فقط پردازش آن را در گروه مربوطه تأیید می‌کند.
+      </p>
+
+      <DeepDive title="PEL و بازیابی پیام‌های معلق">
+        <p>
+          هر پیامی که به عضوی از گروه تحویل داده شده اما با <Ltr>XACK</Ltr>{' '}
+          تأیید نشده باشد، در فهرست ورودی‌های معلق یا{' '}
+          <Ltr>Pending Entries List</Ltr> (به‌اختصار <Ltr>PEL</Ltr>) باقی
+          می‌ماند. این فهرست برای هر مصرف‌کننده جداگانه نگهداری می‌شود.
+        </p>
+        <DeepDiveSection title="دیدن جزئیات Pending">
+          <p>
+            شکل خلاصه <Ltr>XPENDING</Ltr> تعداد کل، کمترین و بیشترین شناسه و
+            تعداد پیام‌های معلق هر مصرف‌کننده را نشان می‌دهد. با دادن بازه
+            شناسه، فهرست کامل با نام مصرف‌کننده و مدت زمان بی‌کاری هر پیام را
+            می‌بینید:
+          </p>
+          <CodeBlock
+            language="bash"
+            code={`XPENDING orders processing
+XPENDING orders processing - + 10`}
+          />
+        </DeepDiveSection>
+        <DeepDiveSection title="تحویل دوباره به Worker سالم">
+          <p>
+            اگر <Ltr>worker-1</Ltr> از کار افتاده باشد، می‌توانید پیام‌های معلق
+            آن را پس از مدتی بی‌کاری به <Ltr>worker-2</Ltr> منتقل کنید:
+          </p>
+          <CodeBlock
+            language="bash"
+            code={`XAUTOCLAIM orders processing worker-2 60000 0-0 COUNT 10`}
+          />
+          <p>
+            این دستور حداکثر ۱۰ پیام معلق را که بیش از ۶۰٬۰۰۰ میلی‌ثانیه تحویل
+            نشده‌اند از <Ltr>0-0</Ltr> به بعد بررسی می‌کند و به{' '}
+            <Ltr>worker-2</Ltr> می‌دهد. <Ltr>Redis</Ltr> شناسه بعدی برای ادامه
+            پیمایش، پیام‌های منتقل‌شده و شناسه پیام‌هایی را که دیگر در{' '}
+            <Ltr>Stream</Ltr> وجود ندارند برمی‌گرداند.
+          </p>
+        </DeepDiveSection>
+      </DeepDive>
+
+      <h2>تفاوت Streams با List و Pub/Sub</h2>
+      <p>
+        هر سه ساختار می‌توانند برای انتقال پیام استفاده شوند، اما تفاوت مهمی
+        در نحوه نگهداری و مصرف پیام‌ها دارند.
+      </p>
       <table>
         <thead>
           <tr>
             <th>ویژگی</th>
-            <th>Redis Stream</th>
-            <th>Kafka</th>
+            <th>
+              <Ltr>List</Ltr> (صف ساده)
+            </th>
+            <th>
+              <Ltr>Pub/Sub</Ltr>
+            </th>
+            <th>
+              <Ltr>Streams</Ltr>
+            </th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>ذخیره‌سازی</td>
-            <td>حافظه، با سقف و <Ltr>MAXLEN</Ltr></td>
-            <td>دیسک، با retention زمانی</td>
+            <td>نگهداری پیام برای مصرف بعدی</td>
+            <td>دارد</td>
+            <td>ندارد</td>
+            <td>دارد</td>
           </tr>
           <tr>
-            <td>مقیاس افقی</td>
-            <td>محدود؛ در Cluster شارد می‌شود</td>
-            <td>Native با پارتیشن‌های زیاد</td>
+            <td>امکان خواندن مجدد پیام مصرف‌شده</td>
+            <td>ندارد</td>
+            <td>ندارد</td>
+            <td>دارد</td>
           </tr>
           <tr>
-            <td>تضمین تحویل</td>
-            <td><Ltr>ACK</Ltr> و <Ltr>PEL</Ltr></td>
-            <td>offset و consumer group</td>
+            <td>تقسیم کار بین مصرف‌کنندگان</td>
+            <td>دارد</td>
+            <td>ندارد</td>
+            <td>دارد</td>
           </tr>
           <tr>
-            <td>مقیاس throughput</td>
-            <td>هزاران تا ده‌ها هزار در ثانیه</td>
-            <td>میلیون‌ها در ثانیه</td>
+            <td>تأیید پردازش داخلی</td>
+            <td>ندارد</td>
+            <td>ندارد</td>
+            <td>دارد</td>
           </tr>
         </tbody>
       </table>
-
-      <Callout variant="info" title="کدام را انتخاب کنیم؟">
+      <Callout variant="tip" title="کدام ساختار را انتخاب کنیم؟">
         <p>
-          اگر جریان رویداد سبک است و می‌خواهید کنار کش و وضعیت برنامه در یک
-          سیستم بماند، <Ltr>Stream</Ltr> کافی است. اگر حجم بالا، نگه‌داری
-          طولانی یا پردازش جریانی سنگین دارید، <Ltr>Kafka</Ltr> انتخاب درست‌تری
-          است.
+          اگر به یک صف ساده نیاز دارید، <Ltr>List</Ltr> انتخاب مناسبی است. اگر
+          هدف ارسال اعلان‌های لحظه‌ای است، <Ltr>Pub/Sub</Ltr> کاربرد دارد.
+        </p>
+        <p>
+          اما اگر می‌خواهید پیام‌ها را نگه دارید، بعداً به آن‌ها دسترسی داشته
+          باشید و پردازششان را بین چند مصرف‌کننده تقسیم کنید،{' '}
+          <Ltr>Streams</Ltr> انتخاب مناسب‌تری است.
         </p>
       </Callout>
-
-      <DeepDive title="PEL و بازیابی پیام‌های معلق">
-        <p>
-          هر ورودی که تحویل داده شده اما تأیید نشده، در <Ltr>Pending Entries
-          List</Ltr> می‌ماند. با <Ltr>XAUTOCLAIM</Ltr> می‌توانید ورودی‌های
-          یتیم یک worker ازکارافتاده را به worker سالم منتقل کنید.
-        </p>
-        <CodeBlock
-          language="bash"
-          code={`XAUTOCLAIM orders workers worker-2 60000 0-0 COUNT 10`}
-        />
-      </DeepDive>
     </>
   )
 }
