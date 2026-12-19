@@ -111,7 +111,7 @@ const redisSectionsInput: CourseSectionInput[] = [
         title: 'Hashes: ذخیره آبجکت و فیلدها',
         description:
           'ذخیره یک آبجکت با چند فیلد در یک کلید، به‌روزرسانی فیلد به‌تنهایی و مزایای حافظه‌ای.',
-        readingTime: 8,
+        readingTime: 12,
         sectionId: 'redis-data-structures',
         status: 'published',
       },
