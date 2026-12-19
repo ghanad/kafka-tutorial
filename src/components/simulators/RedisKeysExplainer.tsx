@@ -37,261 +37,282 @@ type Snapshot = TtlSnapshot | ScanSnapshot
 const SNAPSHOTS: Snapshot[] = [
   {
     stage: 1,
-    command: 'SET code 1234 EX 300',
-    result: 'OK',
+    command: 'SET edu:cache:course:42 "Redis Fundamentals" EX 300',
+    result: 'OK · TTL 300',
     resultMark: 'ok',
     exists: true,
-    value: '"1234"',
+    value: '"Redis Fundamentals"',
     ttl: 300,
     elapsed: 0,
     keyMark: 'active',
     caption: (
       <>
-        <Ltr>SET code 1234 EX 300</Ltr> کلید <Ltr>code</Ltr> را ساخت و انقضای آن
-        را ۳۰۰ ثانیه بعد گذاشت. تا وقتی کلید زنده است، <Ltr>TTL code</Ltr> عددی
-        نامنفی برمی‌گرداند (اینجا <Ltr>300</Ltr>) و نوار انقضا از سقف
-        <Ltr> 300</Ltr> ثانیه شروع می‌شود.
+        <Ltr>SET edu:cache:course:42 "Redis Fundamentals" EX 300</Ltr> کلید را
+        ساخت و انقضای آن را ۳۰۰ ثانیه بعد گذاشت. تا وقتی کلید زنده است،
+        <Ltr> TTL</Ltr> عددی نامنفی برمی‌گرداند (اینجا <Ltr>300</Ltr>) و نوار
+        انقضا از سقف <Ltr>300</Ltr> ثانیه شروع می‌شود.
       </>
     ),
   },
   {
     stage: 1,
-    command: 'GET code',
-    result: '"1234"',
+    command: 'TTL edu:cache:course:42',
+    result: '(integer) 280',
     resultMark: 'ok',
     exists: true,
-    value: '"1234"',
-    ttl: 240,
-    elapsed: 60,
+    value: '"Redis Fundamentals"',
+    ttl: 280,
+    elapsed: 20,
     keyMark: 'idle',
     caption: (
       <>
-        ۶۰ ثانیه بعد <Ltr>GET code</Ltr> مقدار <Ltr>"1234"</Ltr> را برگرداند.
-        خواندن کلید انقضا را تازه نمی‌کند؛ فقط زمان گذشته کم شده و
-        <Ltr> TTL code</Ltr> حالا <Ltr>240</Ltr> است.
+        حدود ۲۰ ثانیه بعد <Ltr>TTL edu:cache:course:42</Ltr> عدد{' '}
+        <Ltr>280</Ltr> را برگرداند. خواندن کلید انقضا را تازه نمی‌کند؛ فقط زمان
+        گذشته کم شده است.
       </>
     ),
   },
   {
     stage: 1,
-    command: 'SET code 5678',
-    result: 'OK',
-    resultMark: 'ok',
-    exists: true,
-    value: '"5678"',
-    ttl: -1,
-    elapsed: 60,
-    keyMark: 'warn',
-    caption: (
-      <>
-        حالا <Ltr>SET code 5678</Ltr> بدون گزینه <Ltr>EX</Ltr> اجرا شد و مقدار را
-        به <Ltr>5678</Ltr> تغییر داد، اما انقضای قبلی هم پاک شد:
-        <Ltr> TTL code</Ltr> حالا <Ltr>-1</Ltr> است، یعنی کلید دیگر منقضی
-        نمی‌شود. برای نگه‌داشتن انقضای قبلی باید <Ltr>KEEPTTL</Ltr> می‌دادید.
-      </>
-    ),
-  },
-  {
-    stage: 1,
-    command: 'EXPIRE code 120',
+    command: 'EXPIRE edu:cache:course:42 600',
     result: '(integer) 1',
     resultMark: 'ok',
     exists: true,
-    value: '"5678"',
-    ttl: 120,
-    elapsed: 60,
+    value: '"Redis Fundamentals"',
+    ttl: 600,
+    elapsed: 20,
     keyMark: 'active',
     caption: (
       <>
-        <Ltr>EXPIRE code 120</Ltr> روی کلید موجود یک انقضای تازه ۱۲۰ ثانیه‌ای
-        گذاشت و <Ltr>(integer) 1</Ltr> برگرداند. اگر کلید وجود نداشت، خروجی
-        <Ltr> 0</Ltr> بود. نوار انقضا حالا از <Ltr>120</Ltr> ثانیه شروع می‌شود.
+        <Ltr>EXPIRE edu:cache:course:42 600</Ltr> زمان باقی‌مانده را از نو روی
+        ۶۰۰ ثانیه تنظیم کرد؛ ۶۰۰ ثانیه به زمان قبلی اضافه نشد. خروجی{' '}
+        <Ltr>1</Ltr> یعنی انقضا با موفقیت تعیین شد و نوار انقضا دوباره پر شد.
       </>
     ),
   },
   {
     stage: 1,
-    command: 'GETEX code EX 300',
-    result: '"5678"',
+    command: 'SET edu:cache:course:42 "Redis Essentials"',
+    result: 'OK · TTL -1',
+    resultMark: 'warn',
+    exists: true,
+    value: '"Redis Essentials"',
+    ttl: -1,
+    elapsed: 20,
+    keyMark: 'warn',
+    caption: (
+      <>
+        حالا <Ltr>SET edu:cache:course:42 "Redis Essentials"</Ltr> بدون گزینه{' '}
+        <Ltr>EX</Ltr> یا <Ltr>KEEPTTL</Ltr> اجرا شد و مقدار را عوض کرد، اما
+        انقضای قبلی را هم پاک کرد: <Ltr>TTL</Ltr> حالا <Ltr>-1</Ltr> است، یعنی
+        کلید دیگر منقضی نمی‌شود.
+      </>
+    ),
+  },
+  {
+    stage: 1,
+    command: 'SET edu:cache:course:42 "Redis Fundamentals" EX 300',
+    result: 'OK · TTL 300',
     resultMark: 'ok',
     exists: true,
-    value: '"5678"',
+    value: '"Redis Fundamentals"',
     ttl: 300,
-    elapsed: 60,
+    elapsed: 20,
     keyMark: 'active',
     caption: (
       <>
-        <Ltr>GETEX code EX 300</Ltr> مقدار <Ltr>"5678"</Ltr> را خواند و همان
-        انقضا را به ۳۰۰ ثانیه رساند؛ یک رفت‌وبرگشت به‌جای <Ltr>GET</Ltr> و بعد
-        <Ltr>EXPIRE</Ltr>. نوار انقضا دوباره پر شد.
+        دوباره کلید را با انقضای ۳۰۰ ثانیه ساختیم تا اثر <Ltr>KEEPTTL</Ltr> را
+        ببینیم. از این لحظه ۶۰ ثانیه می‌گذرد و بعد مقدار کش را به‌روزرسانی
+        می‌کنیم.
       </>
     ),
   },
   {
     stage: 1,
-    command: 'PERSIST code',
+    command: 'SET edu:cache:course:42 "Redis Essentials" KEEPTTL',
+    result: 'OK · TTL 240',
+    resultMark: 'ok',
+    exists: true,
+    value: '"Redis Essentials"',
+    ttl: 240,
+    elapsed: 80,
+    keyMark: 'active',
+    caption: (
+      <>
+        ۶۰ ثانیه بعد، <Ltr>SET ... KEEPTTL</Ltr> مقدار را به{' '}
+        <Ltr>"Redis Essentials"</Ltr> تغییر داد اما انقضای قبلی را نگه داشت:
+        <Ltr> TTL</Ltr> حالا <Ltr>240</Ltr> است؛ نه از بین رفته و نه از ابتدا
+        شروع شده است.
+      </>
+    ),
+  },
+  {
+    stage: 1,
+    command: 'PERSIST edu:cache:course:42',
     result: '(integer) 1',
     resultMark: 'ok',
     exists: true,
-    value: '"5678"',
+    value: '"Redis Essentials"',
     ttl: -1,
-    elapsed: 60,
+    elapsed: 80,
     keyMark: 'warn',
     caption: (
       <>
-        <Ltr>PERSIST code</Ltr> انقضا را کامل برداشت و <Ltr>(integer) 1</Ltr>
-        برگرداند. از این به بعد <Ltr>TTL code</Ltr> منفی یک است و کلید تا وقتی
-        خودتان حذفش نکنید می‌ماند؛ اگر کلید از قبل انقضا نداشت،
-        <Ltr> PERSIST</Ltr> صفر برمی‌گرداند.
+        <Ltr>PERSIST edu:cache:course:42</Ltr> انقضا را کامل برداشت و{' '}
+        <Ltr>(integer) 1</Ltr> برگرداند. از این به بعد <Ltr>TTL</Ltr> منفی یک
+        است و کلید تا وقتی خودتان حذفش نکنید می‌ماند.
       </>
     ),
   },
   {
     stage: 1,
-    command: 'EXPIRE code 60',
+    command: 'EXPIRE edu:cache:course:42 30',
     result: '(integer) 1',
     resultMark: 'ok',
     exists: true,
-    value: '"5678"',
-    ttl: 60,
-    elapsed: 60,
+    value: '"Redis Essentials"',
+    ttl: 30,
+    elapsed: 80,
     keyMark: 'active',
     caption: (
       <>
-        <Ltr>EXPIRE code 60</Ltr> دوباره انقضا گذاشت، این بار ۶۰ ثانیه.
-        <Ltr> Redis</Ltr> برای هر کلید تایمر جدا نمی‌سازد؛ این زمان در متادیتای
-        کلید نگه داشته می‌شود و هنگام دسترسی و در چرخه پس‌زمینه بررسی می‌شود.
+        <Ltr>EXPIRE edu:cache:course:42 30</Ltr> یک انقضای تازه ۳۰ ثانیه‌ای
+        گذاشت. <Ltr>Redis</Ltr> برای هر کلید تایمر جدا نمی‌سازد؛ این زمان در
+        متادیتای کلید نگه داشته می‌شود و هنگام دسترسی و در چرخه پس‌زمینه بررسی
+        می‌شود.
       </>
     ),
   },
   {
     stage: 1,
-    command: 'GET code',
-    result: '(nil) · TTL code = -2',
+    command: 'GET edu:cache:course:42',
+    result: '(nil) · TTL -2',
     resultMark: 'muted',
     exists: false,
     value: '(nil)',
     ttl: -2,
-    elapsed: 120,
+    elapsed: 110,
     keyMark: 'bad',
     caption: (
       <>
-        پس از گذشت ۶۰ ثانیه، <Ltr>GET code</Ltr> مقدار <Ltr>(nil)</Ltr> و
-        <Ltr> TTL code</Ltr> عدد <Ltr>-2</Ltr> را برگرداند: کلید دیگر وجود ندارد.
-        چون انقضا تقریبی است، آزادسازی حافظه ممکن است کمی دیرتر انجام شود، اما
-        کلید منقضی دیگر در پاسخ‌ها برنمی‌گردد.
+        پس از گذشت ۳۰ ثانیه، <Ltr>GET edu:cache:course:42</Ltr> مقدار{' '}
+        <Ltr>(nil)</Ltr> و <Ltr>TTL</Ltr> عدد <Ltr>-2</Ltr> را برگرداند: کلید
+        دیگر وجود ندارد. چون انقضا تقریبی است، آزادسازی حافظه ممکن است کمی
+        دیرتر انجام شود، اما کلید منقضی دیگر در پاسخ‌ها برنمی‌گردد.
       </>
     ),
   },
   {
     stage: 2,
-    command: 'SCAN 0 MATCH session:* COUNT 2',
-    result: 'cursor 2 · ["session:abc123"]',
+    command: 'SCAN 0 MATCH edu:cache:course:* COUNT 2',
+    result: 'cursor 2 · ["edu:cache:course:42"]',
     resultMark: 'ok',
     focusBuckets: [0, 1],
     focusMark: 'active',
     visitedBuckets: [],
-    returnedKeys: ['session:abc123'],
-    foundKeys: ['session:abc123'],
+    returnedKeys: ['edu:cache:course:42'],
+    foundKeys: ['edu:cache:course:42'],
     newKeyInserted: false,
     scannedCount: 2,
     caption: (
       <>
-        <Ltr>SCAN 0 MATCH session:* COUNT 2</Ltr> از cursor صفر شروع کرد و دو
-        bucket اول (<Ltr>B0</Ltr> و <Ltr>B1</Ltr>) را گشت. کلید
-        <Ltr> user:42:name</Ltr> هم خوانده شد اما چون با الگوی
-        <Ltr> session:*</Ltr> نمی‌خواند کنار گذاشته شد؛ تنها
-        <Ltr> session:abc123</Ltr> برگشت و cursor بعدی <Ltr>2</Ltr> است.
+        <Ltr>SCAN 0 MATCH edu:cache:course:* COUNT 2</Ltr> از cursor صفر شروع
+        کرد و دو bucket اول (<Ltr>B0</Ltr> و <Ltr>B1</Ltr>) را گشت. کلید{' '}
+        <Ltr>edu:user:12:name</Ltr> هم خوانده شد اما چون با الگوی{' '}
+        <Ltr>edu:cache:course:*</Ltr> نمی‌خواند کنار گذاشته شد؛ تنها{' '}
+        <Ltr>edu:cache:course:42</Ltr> برگشت و cursor بعدی <Ltr>2</Ltr> است.
       </>
     ),
   },
   {
     stage: 2,
-    command: 'SCAN 2 MATCH session:* COUNT 2',
-    result: 'cursor 4 · ["session:def456"]',
+    command: 'SCAN 2 MATCH edu:cache:course:* COUNT 2',
+    result: 'cursor 4 · ["edu:cache:course:85"]',
     resultMark: 'ok',
     focusBuckets: [2, 3],
     focusMark: 'active',
     visitedBuckets: [0, 1],
-    returnedKeys: ['session:def456'],
-    foundKeys: ['session:abc123', 'session:def456'],
+    returnedKeys: ['edu:cache:course:85'],
+    foundKeys: ['edu:cache:course:42', 'edu:cache:course:85'],
     newKeyInserted: false,
     scannedCount: 4,
     caption: (
       <>
-        <Ltr>SCAN 2 MATCH session:* COUNT 2</Ltr> دو bucket بعدی را گشت:
-        <Ltr> product:7</Ltr> فیلتر شد و <Ltr>session:def456</Ltr> برگشت. با
-        اینکه <Ltr>COUNT 2</Ltr> داده‌ایم، تعداد آیتم برگشتی تضمین‌شده نیست؛
-        <Ltr> COUNT</Ltr> فقط یک راهنمای اندازه صفحه است.
+        <Ltr>SCAN 2 MATCH edu:cache:course:* COUNT 2</Ltr> دو bucket بعدی را
+        گشت: <Ltr>edu:session:abc123</Ltr> فیلتر شد و{' '}
+        <Ltr>edu:cache:course:85</Ltr> برگشت. با اینکه <Ltr>COUNT 2</Ltr>
+        داده‌ایم، تعداد آیتم برگشتی تضمین‌شده نیست؛ <Ltr>COUNT</Ltr> فقط یک
+        راهنمای اندازه صفحه است.
       </>
     ),
   },
   {
     stage: 2,
-    command: 'SET session:new999 "u:99" EX 300',
+    command: 'SET edu:cache:course:200 "Docker Basics" EX 300',
     result: 'OK',
     resultMark: 'ok',
     focusBuckets: [0],
     focusMark: 'warn',
-    visitedBuckets: [1, 2, 3],
+    visitedBuckets: [0, 1, 2, 3],
     returnedKeys: [],
-    foundKeys: ['session:abc123', 'session:def456'],
+    foundKeys: ['edu:cache:course:42', 'edu:cache:course:85'],
     newKeyInserted: true,
     scannedCount: 4,
     caption: (
       <>
-        در فاصله دو فراخوانی، کلاینت دیگری
-        <Ltr> SET session:new999 "u:99" EX 300</Ltr> را اجرا کرد و این کلید در
-        <Ltr> B0</Ltr> نشست؛ bucketی که قبلاً پیمایش شده بود. پس این پیمایش آن را
-        نمی‌بیند: <Ltr>SCAN</Ltr> کلیدی را که وسط پیمایش اضافه شود تضمین نمی‌کند.
+        در فاصله دو فراخوانی، کلاینت دیگری{' '}
+        <Ltr>SET edu:cache:course:200 "Docker Basics" EX 300</Ltr> را اجرا کرد
+        و این کلید در <Ltr>B0</Ltr> نشست؛ bucketی که قبلاً پیمایش شده بود. پس
+        این پیمایش آن را نمی‌بیند: <Ltr>SCAN</Ltr> کلیدی را که وسط پیمایش اضافه
+        شود تضمین نمی‌کند.
       </>
     ),
   },
   {
     stage: 2,
-    command: 'SCAN 4 MATCH session:* COUNT 2',
+    command: 'SCAN 4 MATCH edu:cache:course:* COUNT 2',
     result: 'cursor 6 · (empty)',
     resultMark: 'muted',
     focusBuckets: [4, 5],
     focusMark: 'active',
     visitedBuckets: [0, 1, 2, 3],
     returnedKeys: [],
-    foundKeys: ['session:abc123', 'session:def456'],
+    foundKeys: ['edu:cache:course:42', 'edu:cache:course:85'],
     newKeyInserted: true,
     scannedCount: 6,
     caption: (
       <>
-        <Ltr>SCAN 4 MATCH session:* COUNT 2</Ltr> دو bucket خالی بعدی را گشت و
-        این بار <Ltr>[]</Ltr> برگرداند، اما cursor هنوز <Ltr>6</Ltr> است و
-        پیمایش تمام نشده. صفر آیتم در یک فراخوانی طبیعی است؛ حلقه را تا رسیدن
-        cursor به <Ltr>0</Ltr> ادامه بدهید.
+        <Ltr>SCAN 4 MATCH edu:cache:course:* COUNT 2</Ltr> دو bucket خالی بعدی
+        را گشت (<Ltr>edu:cart:18</Ltr> فیلتر شد و <Ltr>B5</Ltr> خالی بود) و این
+        بار <Ltr>[]</Ltr> برگرداند، اما cursor هنوز <Ltr>6</Ltr> است و پیمایش
+        تمام نشده. صفر آیتم در یک فراخوانی طبیعی است؛ حلقه را تا رسیدن cursor
+        به <Ltr>0</Ltr> ادامه بدهید.
       </>
     ),
   },
   {
     stage: 2,
-    command: 'SCAN 6 MATCH session:* COUNT 2',
-    result: 'cursor 0 · ["session:ghi789", "session:old000"]',
+    command: 'SCAN 6 MATCH edu:cache:course:* COUNT 2',
+    result: 'cursor 0 · ["edu:cache:course:120"]',
     resultMark: 'ok',
     focusBuckets: [6, 7],
     focusMark: 'active',
     visitedBuckets: [0, 1, 2, 3, 4, 5],
-    returnedKeys: ['session:ghi789', 'session:old000'],
+    returnedKeys: ['edu:cache:course:120'],
     foundKeys: [
-      'session:abc123',
-      'session:def456',
-      'session:ghi789',
-      'session:old000',
+      'edu:cache:course:42',
+      'edu:cache:course:85',
+      'edu:cache:course:120',
     ],
     newKeyInserted: true,
     scannedCount: 8,
     caption: (
       <>
-        <Ltr>SCAN 6 MATCH session:* COUNT 2</Ltr> دو bucket آخر را گشت و با
-        برگرداندن <Ltr>session:ghi789</Ltr> و <Ltr>session:old000</Ltr> به
-        cursor <Ltr>0</Ltr> رسید؛ یعنی پیمایش تمام شد. هر کلیدی که از ابتدا تا
-        پایان وجود داشته دست‌کم یک بار برگشت، اما <Ltr>session:new999</Ltr> که
-        وسط راه اضافه شد دیده نشد.
+        <Ltr>SCAN 6 MATCH edu:cache:course:* COUNT 2</Ltr> دو bucket آخر را گشت
+        و با برگرداندن <Ltr>edu:cache:course:120</Ltr> به cursor <Ltr>0</Ltr>{' '}
+        رسید؛ یعنی پیمایش تمام شد. هر کلیدی که از ابتدا تا پایان وجود داشته
+        دست‌کم یک بار برگشت، اما <Ltr>edu:cache:course:200</Ltr> که وسط راه
+        اضافه شد دیده نشد.
       </>
     ),
   },
@@ -302,14 +323,14 @@ const STAGE_TWO_START = SNAPSHOTS.findIndex(
 )
 
 const BUCKET_KEYS: string[][] = [
-  ['user:42:name'],
-  ['session:abc123'],
-  ['product:7'],
-  ['session:def456'],
+  ['edu:cache:course:42'],
+  ['edu:user:12:name'],
+  ['edu:session:abc123'],
+  ['edu:cache:course:85'],
+  ['edu:cart:18'],
   [],
+  ['edu:cache:course:120'],
   [],
-  ['session:ghi789'],
-  ['session:old000'],
 ]
 
 const BUCKET_X = [24, 196, 368, 540]
@@ -317,7 +338,7 @@ const BUCKET_W = 152
 const BUCKET_H = 104
 const BUCKET_ROW_Y = [104, 220]
 
-const TTL_MAX = 300
+const TTL_MAX = 600
 const TTL_TRACK_X = 326
 const TTL_TRACK_Y = 210
 const TTL_TRACK_W = 338
@@ -332,7 +353,7 @@ function keyTextClass(exists: boolean): string {
 function buildBucketKeys(bucketIndex: number, newKeyInserted: boolean) {
   const keys = [...BUCKET_KEYS[bucketIndex]]
   if (bucketIndex === 0 && newKeyInserted) {
-    keys.push('session:new999')
+    keys.push('edu:cache:course:200')
   }
   return keys
 }
@@ -342,7 +363,7 @@ function keyChipMark(
   bucketIndex: number,
   snapshot: ScanSnapshot,
 ): Mark {
-  if (key === 'session:new999') return 'warn'
+  if (key === 'edu:cache:course:200') return 'warn'
   if (snapshot.returnedKeys.includes(key)) return 'ok'
   if (snapshot.foundKeys.includes(key)) return 'ok'
   if (snapshot.focusBuckets.includes(bucketIndex)) return 'muted'
@@ -366,8 +387,8 @@ export function RedisKeysExplainer() {
 
   const context =
     snapshot.stage === 1
-      ? 'key: code · type: string · ttl scale: 0..300s · elapsed clock in seconds'
-      : 'SCAN cursor MATCH session:* COUNT 2 · buckets: B0..B7 · cursor is opaque'
+      ? 'key: edu:cache:course:42 · type: string · ttl scale: 0..600s · elapsed clock in seconds'
+      : 'SCAN cursor MATCH edu:cache:course:* COUNT 2 · buckets: B0..B7 · cursor is opaque'
 
   return (
     <ExplainerFrame
@@ -394,7 +415,7 @@ export function RedisKeysExplainer() {
       figureLabel="نمایش گام‌به‌گام عمر کلید و TTL در Redis و پیمایش تکه‌تکه فضای کلید با SCAN"
       viewBox="0 0 720 350"
       minWidth={660}
-      footnote="نمودار ساده‌سازی شده است: TTL با بازه ۳۰۰ ثانیه و فضای کلید با ۸ bucket نمایش داده شده. cursor واقعی Redis مبهم است و ترتیب پیمایش bucketها می‌تواند متفاوت باشد، اما خروجی دستورها و تضمین‌های SCAN مطابق رفتار واقعی Redis است."
+      footnote="نمودار ساده‌سازی شده است: TTL با بازه ۶۰۰ ثانیه و فضای کلید با ۸ bucket نمایش داده شده. cursor واقعی Redis مبهم است و ترتیب پیمایش bucketها می‌تواند متفاوت باشد، اما خروجی دستورها و تضمین‌های SCAN مطابق رفتار واقعی Redis است."
     >
       <text
         x={360}
@@ -448,9 +469,9 @@ export function RedisKeysExplainer() {
           <text
             x={54}
             y={158}
-            className="fill-slate-900 font-mono text-lg font-bold dark:fill-slate-100"
+            className="fill-slate-900 font-mono text-[13px] font-bold dark:fill-slate-100"
           >
-            code
+            edu:cache:course:42
           </text>
           <text
             x={54}
@@ -494,7 +515,7 @@ export function RedisKeysExplainer() {
             y={136}
             className="fill-slate-600 font-mono text-xs font-bold dark:fill-slate-300"
           >
-            TTL code
+            TTL edu:cache:course:42
           </text>
           <text
             x={664}
