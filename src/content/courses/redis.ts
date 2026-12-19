@@ -168,8 +168,8 @@ const redisSectionsInput: CourseSectionInput[] = [
         slug: 'redis-pubsub',
         title: 'Pub/Sub و محدودیت‌های آن',
         description:
-          'انتشار و اشتراک پیام در لحظه، تفاوتش با Streams و اینکه چرا پیام از دست می‌رود.',
-        readingTime: 8,
+          'انتشار و اشتراک پیام در لحظه، تحویل at-most-once و اینکه چرا پیام مشترک آفلاین از دست می‌رود.',
+        readingTime: 10,
         sectionId: 'redis-advanced-structures',
         status: 'published',
       },
