@@ -121,7 +121,7 @@ const redisSectionsInput: CourseSectionInput[] = [
         title: 'Sets: عضویت، اشتراک و اجتماع',
         description:
           'مجموعه‌های بدون تکرار و کاربردشان در تگ‌ها، دنبال‌کننده‌ها و محاسبه هم‌پوشانی.',
-        readingTime: 8,
+        readingTime: 12,
         sectionId: 'redis-data-structures',
         status: 'published',
       },
