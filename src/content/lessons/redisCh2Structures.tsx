@@ -6,6 +6,7 @@ import { RedisKeysExplainer } from '../../components/simulators/RedisKeysExplain
 import { RedisListsExplainer } from '../../components/simulators/RedisListsExplainer'
 import { RedisSetsExplainer } from '../../components/simulators/RedisSetsExplainer'
 import { RedisSortedSetsExplainer } from '../../components/simulators/RedisSortedSetsExplainer'
+import { RedisSortedSetsPlayground } from '../../components/simulators/RedisSortedSetsPlayground'
 import { RedisStringsExplainer } from '../../components/simulators/RedisStringsExplainer'
 
 export function RedisKeysContent() {
@@ -3944,6 +3945,16 @@ start = 120 - 60 = 60`}
         در مجموعه باقی مانده و در گام ۱۲ با اجرای دستور حذف پاک می‌شود.
       </p>
       <RedisSortedSetsExplainer />
+
+      <h3>خودتان آزمایش کنید: امتیاز بدهید و زمان را جلو ببرید</h3>
+      <p>
+        در آزمایش تعاملی زیر، همه‌چیز زنده است. در بخش رتبه‌بندی روی هر کاربر
+        بزنید تا <Ltr>ZINCRBY</Ltr> امتیازش را ۲۰ واحد بالا ببرد و
+        <Ltr>Redis</Ltr> بی‌درنگ جایگاهش را در جدول عوض کند. در بخش پنجره
+        زمانی هم با جلو بردن زمان، فرستادن درخواست تازه و حذف درخواست‌های
+        قدیمی ببینید هر دستور چه اثری روی مجموعه می‌گذارد.
+      </p>
+      <RedisSortedSetsPlayground />
 
       <h2>استفاده از Sorted Set برای Rate Limiting</h2>
       <p>
