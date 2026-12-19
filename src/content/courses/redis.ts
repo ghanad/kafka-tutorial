@@ -131,7 +131,7 @@ const redisSectionsInput: CourseSectionInput[] = [
         title: 'Sorted Sets: امتیازدهی، رتبه‌بندی و پنجره زمانی',
         description:
           'ترکیب عضویت یکتا و امتیاز مرتب‌شده؛ قلب leaderboard و جست‌وجوی بازه‌ای.',
-        readingTime: 10,
+        readingTime: 18,
         sectionId: 'redis-data-structures',
         status: 'published',
       },
