@@ -288,22 +288,16 @@ function SidebarBody({ course, onNavigate, onCollapse }: SidebarBodyProps) {
                                     )}
                                     <span className="min-w-0 flex-1">
                                       <span className="block leading-5">{lesson.title}</span>
-                                      <span className="mt-0.5 flex items-center justify-between gap-1 text-xs font-normal text-slate-500 dark:text-slate-400">
-                                        <span className="flex items-center gap-1">
-                                          <Clock className="h-3 w-3" aria-hidden="true" />
-                                          {toPersianDigits(lesson.readingTime)} دقیقه
+                                      {(Boolean(notes[lesson.id]?.trim()) ||
+                                        Boolean(inlineNotes[lesson.id]?.length)) && (
+                                        <span
+                                          className="mt-0.5 flex items-center gap-0.5 text-xs font-normal text-primary-600 dark:text-primary-400"
+                                          title="دارای یادداشت شخصی"
+                                        >
+                                          <FileText className="h-3 w-3" aria-hidden="true" />
+                                          <span>یادداشت</span>
                                         </span>
-                                        {(Boolean(notes[lesson.id]?.trim()) ||
-                                          Boolean(inlineNotes[lesson.id]?.length)) && (
-                                          <span
-                                            className="flex items-center gap-0.5 text-primary-600 dark:text-primary-400"
-                                            title="دارای یادداشت شخصی"
-                                          >
-                                            <FileText className="h-3 w-3" aria-hidden="true" />
-                                            <span>یادداشت</span>
-                                          </span>
-                                        )}
-                                      </span>
+                                      )}
                                     </span>
                                   </>
                                 )}

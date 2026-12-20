@@ -1,6 +1,5 @@
 import { CheckCircle2 } from 'lucide-react'
 import { Callout } from '../ui/Callout'
-import { toPersianDigits } from '../../utils/persianDigits'
 import type { LessonMeta } from '../../content/courses'
 import { getLessonHref } from '../../hooks/useProgressOverview'
 import { ProgressLessonRow } from './ProgressLessonRow'
@@ -28,7 +27,6 @@ export function ProgressCompletedList({ lessons, emptyText }: ProgressCompletedL
               />
             }
             title={lesson.title}
-            meta={`${toPersianDigits(lesson.readingTime)} دقیقه`}
           />
         </li>
       ))}

@@ -24,18 +24,13 @@ export function ProgressNotesList({ items, emptyText }: ProgressNotesListProps) 
             to={getLessonHref(lesson)}
             className="group block rounded-xl border border-slate-200/80 p-4 transition-colors hover:border-primary-300 hover:bg-primary-50/40 dark:border-slate-800 dark:hover:border-primary-700 dark:hover:bg-primary-950/30"
           >
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <FileText
-                  className="h-4 w-4 shrink-0 text-indigo-500"
-                  aria-hidden="true"
-                />
-                <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                  {lesson.title}
-                </span>
-              </div>
-              <span className="shrink-0 text-xs text-slate-500">
-                {toPersianDigits(lesson.readingTime)} دقیقه
+            <div className="flex items-center gap-2.5">
+              <FileText
+                className="h-4 w-4 shrink-0 text-indigo-500"
+                aria-hidden="true"
+              />
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                {lesson.title}
               </span>
             </div>
             {note && (

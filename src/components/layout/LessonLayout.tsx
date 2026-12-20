@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Bookmark,
   Check,
-  Clock,
   Copy,
   FileText,
   Home,
@@ -289,10 +288,6 @@ export function LessonLayout({
               فصل {toPersianDigits(sectionIndex + 1)}
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5">
-            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-            {toPersianDigits(lesson.readingTime)} دقیقه مطالعه
-          </span>
           {lesson.status === 'planned' && (
             <span className="font-semibold text-amber-700 dark:text-amber-300">به‌زودی</span>
           )}
