@@ -4,6 +4,7 @@ import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
 import { RedisStreamsExplainer } from '../../components/simulators/RedisStreamsExplainer'
 import { RedisPubSubExplainer } from '../../components/simulators/RedisPubSubExplainer'
+import { RedisBitmapsExplainer } from '../../components/simulators/RedisBitmapsExplainer'
 
 export function RedisStreamsContent() {
   return (
@@ -358,6 +359,198 @@ XPENDING orders processing - + 10`}
           <Ltr>Streams</Ltr> انتخاب مناسب‌تری است.
         </p>
       </Callout>
+
+      <h2>Streams همان صف پیام است؟ مقایسه با Kafka و RabbitMQ</h2>
+      <p>
+        اگر با صف پیام کار کرده باشید، این حس آشناست: <Ltr>Stream</Ltr> هم
+        پیام‌ها را به مصرف‌کننده می‌رساند، اگر یک <Ltr>Worker</Ltr> از کار
+        بیفتد پیامش گم نمی‌شود و چند مصرف‌کننده می‌توانند کار را بین خودشان
+        تقسیم کنند. این برداشت درست است، اما فقط تا نیمه راه.
+      </p>
+      <p>
+        بخشی که شبیه صف است، <Ltr>Consumer Group</Ltr> است: پیام‌ها بین اعضای
+        گروه تقسیم می‌شوند و هر پیام تا زمان <Ltr>XACK</Ltr> در{' '}
+        <Ltr>Pending</Ltr> می‌ماند. بخشی که شبیه صف نیست، خود{' '}
+        <Ltr>Stream</Ltr> است: یک لاگ فقط‌افزودنی که خواندن، پیام را از آن حذف
+        نمی‌کند و هر گروه می‌تواند مستقل از بقیه از هر جایی که بخواهد بخواند.
+      </p>
+      <p>
+        به همین دلیل مدل ذهنی <Ltr>Redis Streams</Ltr> به <Ltr>Kafka</Ltr>{' '}
+        نزدیک‌تر است تا <Ltr>RabbitMQ</Ltr>. <Ltr>RabbitMQ</Ltr> یک{' '}
+        <strong>کارگزار صف</strong> است: پیام را می‌گیرد، خودش به مصرف‌کننده
+        هل می‌دهد و بعد از تأیید آن را حذف می‌کند. اگر دنبال همان مدل صف در{' '}
+        <Ltr>Redis</Ltr> هستید، <Ltr>List</Ltr> با <Ltr>BLPOP</Ltr> صف
+        واقعی‌تری است؛ فقط تأیید پردازش و تحویل دوباره ندارد.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>معیار</th>
+            <th>
+              <Ltr>Redis Streams</Ltr>
+            </th>
+            <th>
+              <Ltr>Kafka</Ltr>
+            </th>
+            <th>
+              <Ltr>RabbitMQ</Ltr>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>مدل اصلی</td>
+            <td>لاگ فقط‌افزودنی در حافظه</td>
+            <td>لاگ فقط‌افزودنی روی دیسک</td>
+            <td>صف کار؛ پیام پس از تأیید حذف می‌شود</td>
+          </tr>
+          <tr>
+            <td>نحوه تحویل</td>
+            <td>
+              مصرف‌کننده Pull می‌کند (<Ltr>XREADGROUP</Ltr>)
+            </td>
+            <td>مصرف‌کننده Pull می‌کند</td>
+            <td>کارگزار Push می‌کند</td>
+          </tr>
+          <tr>
+            <td>تقسیم کار</td>
+            <td>
+              <Ltr>Consumer Group</Ltr>
+            </td>
+            <td>
+              <Ltr>Consumer Group</Ltr>
+            </td>
+            <td>چند مصرف‌کننده روی یک صف</td>
+          </tr>
+          <tr>
+            <td>ردیابی پیشرفت</td>
+            <td>
+              شناسه پیام و <Ltr>PEL</Ltr>
+            </td>
+            <td>
+              <Ltr>Offset</Ltr> در گروه
+            </td>
+            <td>
+              <Ltr>Ack</Ltr> هر پیام
+            </td>
+          </tr>
+          <tr>
+            <td>مسیریابی</td>
+            <td>ندارد</td>
+            <td>
+              فقط <Ltr>Key</Ltr> و <Ltr>Partition</Ltr>
+            </td>
+            <td>
+              <Ltr>Exchange</Ltr> و <Ltr>Binding</Ltr>
+            </td>
+          </tr>
+          <tr>
+            <td>اولویت و تأخیر پیام</td>
+            <td>ندارد</td>
+            <td>ندارد</td>
+            <td>دارد</td>
+          </tr>
+          <tr>
+            <td>دوام</td>
+            <td>
+              حافظه به‌همراه <Ltr>AOF</Ltr>/<Ltr>RDB</Ltr> و <Ltr>Replica</Ltr>
+            </td>
+            <td>
+              دیسک و <Ltr>Replication</Ltr>
+            </td>
+            <td>
+              صف <Ltr>Quorum</Ltr> و <Ltr>Replication</Ltr>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <Callout variant="tip" title="قاعده انتخاب در یک جمله">
+        <p>
+          اگر <Ltr>Redis</Ltr> را از قبل دارید، حجم رویداد متوسط است و فقط چند
+          ساعت یا چند روز تاریخچه می‌خواهید، <Ltr>Streams</Ltr> کافی است. اگر
+          لاگ بلندمدت، بازپخش تاریخچه و مقیاس چندنودی لازم دارید،{' '}
+          <Ltr>Kafka</Ltr> است. اگر مسیریابی، اولویت، تأخیر و{' '}
+          <Ltr>Dead Letter</Ltr> می‌خواهید، <Ltr>RabbitMQ</Ltr>.
+        </p>
+      </Callout>
+      <p>
+        در دوره <Ltr>Kafka</Ltr> همین سایت، درسِ «<Ltr>Kafka</Ltr> در برابر{' '}
+        <Ltr>RabbitMQ</Ltr>، <Ltr>Pulsar</Ltr> و <Ltr>Redis Streams</Ltr>»
+        همین چهار مدل را معیاربه‌معیار کنار هم گذاشته است؛ اگر انتخاب بین این
+        ابزارها جدی است، آن درس را بخوانید.
+      </p>
+
+      <DeepDive title="زیر کاپوت: سه تفاوتی که در عمل تعیین‌کننده‌اند">
+        <DeepDiveSection title="دوام: حافظه‌ای که روی دیسک پشتیبان می‌شود">
+          <p>
+            داده اصلی <Ltr>Stream</Ltr> در حافظه است و <Ltr>AOF</Ltr> یا{' '}
+            <Ltr>RDB</Ltr> فقط پشتیبان آن است. با{' '}
+            <Ltr>appendfsync everysec</Ltr> ممکن است حدود یک ثانیه از
+            نوشتن‌ها پس از قطع برق از دست برود و <Ltr>Replica</Ltr> هم به‌طور
+            پیش‌فرض ناهمگام است. <Ltr>Kafka</Ltr> پیام تأییدشده را روی دیسک
+            چند بروکر نگه می‌دارد؛ بنابراین وقتی «هیچ رویدادی نباید گم شود»
+            شرط اصلی است، این تفاوت تعیین‌کننده می‌شود.
+          </p>
+          <p>
+            برای اینکه پیام‌های تأییدنشده در حافظه بی‌نهایت رشد نکنند، سقف
+            بگذارید:
+          </p>
+          <CodeBlock
+            language="bash"
+            code={`XADD orders MAXLEN ~ 1000000 * order_id 104 amount 250
+XTRIM orders MAXLEN ~ 500000`}
+          />
+        </DeepDiveSection>
+        <DeepDiveSection title="مقیاس: یک Stream روی یک نود">
+          <p>
+            هر <Ltr>Stream</Ltr> یک کلید است و یک کلید روی یک نود اصلی زندگی
+            می‌کند؛ پس پارتیشن خودکار و پخش بار بین بروکرها وجود ندارد. برای
+            عبور از سقف یک نود، خودتان باید جریان را خرد کنید (مثلاً{' '}
+            <Ltr>orders:0</Ltr> تا <Ltr>orders:3</Ltr>) و مصرف‌کننده‌ها را
+            روی آن‌ها پخش کنید. در <Ltr>Kafka</Ltr> همین کار با{' '}
+            <Ltr>Partition</Ltr> و <Ltr>Key</Ltr> انجام می‌شود و ترتیب در هر
+            پارتیشن حفظ می‌شود.
+          </p>
+          <p>
+            عقب‌ماندگی گروه را هم می‌توانید مثل <Ltr>lag</Ltr> در{' '}
+            <Ltr>Kafka</Ltr> ببینید:
+          </p>
+          <CodeBlock language="bash" code={`XINFO GROUPS orders`} />
+        </DeepDiveSection>
+        <DeepDiveSection title="تضمین تحویل: at-least-once، نه exactly-once">
+          <p>
+            اگر <Ltr>XACK</Ltr> را بعد از انجام کار جانبی (ارسال پیامک، ثبت
+            فاکتور) بزنید، مدل تحویل «حداقل یک‌بار» است: در بدترین حالت یک
+            سفارش دو بار پردازش می‌شود، اما گم نمی‌شود. پس عملیات باید
+            تکرارپذیر باشد؛ مثلاً با <Ltr>order_id</Ltr> یکتا در دیتابیس.
+          </p>
+          <p>
+            نکته خطرناک این است که کوتاه‌سازی با <Ltr>XTRIM</Ltr> یا{' '}
+            <Ltr>MAXLEN</Ltr> پیام‌های معلق را هم حذف می‌کند. بعد از آن{' '}
+            <Ltr>XAUTOCLAIM</Ltr> شناسه‌هایی را برمی‌گرداند که دیگر در{' '}
+            <Ltr>Stream</Ltr> نیستند و کار آن‌ها قابل بازیابی نیست. سقف{' '}
+            <Ltr>MAXLEN</Ltr> را بزرگ‌تر از حداکثر عقب‌ماندگی مورد انتظار
+            انتخاب کنید.
+          </p>
+        </DeepDiveSection>
+        <DeepDiveSection title="کجا RabbitMQ انتخاب درست‌تری است">
+          <p>
+            اگر به <Ltr>Exchange</Ltr> و <Ltr>Binding</Ltr> برای مسیریابی
+            نیاز دارید، یا اولویت پیام، تأخیر، <Ltr>TTL</Ltr> هر پیام و{' '}
+            <Ltr>Dead Letter Queue</Ltr> می‌خواهید، <Ltr>RabbitMQ</Ltr>{' '}
+            این‌ها را آماده دارد و در <Ltr>Redis Streams</Ltr> باید دور آن‌ها
+            را در کد خودتان بسازید. در نظر داشته باشید <Ltr>RabbitMQ</Ltr> هم
+            فقط صف نیست؛ افزونه <Ltr>Streams</Ltr> آن مدل لاگ با{' '}
+            <Ltr>Offset</Ltr> را ارائه می‌دهد.
+          </p>
+          <p>
+            در مقابل، اگر معماری‌تان رویدادمحور است و می‌خواهید چند سرویس
+            مستقل همان رویدادها را از ابتدا بازپخش کنند، لاگ (<Ltr>Kafka</Ltr>{' '}
+            یا <Ltr>Streams</Ltr>) انتخاب طبیعی است؛ صف برای این کار ساخته
+            نشده است.
+          </p>
+        </DeepDiveSection>
+      </DeepDive>
     </>
   )
 }
@@ -597,50 +790,388 @@ export function RedisBitmapsContent() {
   return (
     <>
       <p className="text-base font-medium leading-8 text-slate-800 dark:text-slate-200">
-        <Ltr>Bitmap</Ltr> یک ساختمان داده جدا نیست؛ در واقع عملیات بیتی روی یک
-        <Ltr> String</Ltr> است. اگر وضعیت‌ها بولی باشند، بیت‌ها فشرده‌ترین شکل
-        ذخیره‌سازی هستند.
+        فرض کنید یک سامانه آموزشی با یک میلیون کاربر داریم و می‌خواهیم به سه
+        سؤال پاسخ دهیم: هر کاربر امروز وارد سامانه شده است یا نه؟ امروز چند
+        کاربر فعال داشته‌ایم؟ هر کاربر امروز چند تمرین انجام داده است؟
+      </p>
+      <p>
+        می‌توانیم برای هر کاربر یک کلید جداگانه بسازیم، اما وقتی تعداد کاربران
+        زیاد می‌شود حافظه زیادی مصرف خواهد شد. <Ltr>Redis</Ltr> برای ذخیره‌سازی
+        فشرده چنین اطلاعاتی دو ابزار دارد: <Ltr>Bitmap</Ltr> و{' '}
+        <Ltr>BitField</Ltr>.
       </p>
 
-      <h2>ثبت وضعیت روزانه</h2>
+      <h2>Bitmap: یک بیت برای هر کاربر</h2>
+      <p>
+        در <Ltr>Bitmap</Ltr> به‌جای ذخیره یک مقدار کامل برای هر کاربر، فقط یک
+        بیت به او اختصاص می‌دهیم. هر بیت یکی از دو حالت را دارد: <Ltr>0</Ltr>{' '}
+        یعنی کاربر وارد سامانه نشده و <Ltr>1</Ltr> یعنی وارد شده است.
+      </p>
       <CodeBlock
-        language="bash"
-        code={`# کاربر 42 امروز وارد شد
-SETBIT signin:2026-01-01 42 1
-GETBIT signin:2026-01-01 42      # 1
-BITCOUNT signin:2026-01-01        # تعداد کاربران فعال`}
+        language="text"
+        code={`User ID:  0  1  2  3  4  5  6  7
+Bitmap:   0  1  0  1  1  0  0  0`}
       />
       <p>
-        یک میلیون کاربر به‌جای یک میلیون کلید، فقط حدود ۱۲۵ کیلوبایت فضا
-        می‌گیرد. این کار شمارش «کاربر فعال روزانه» را بسیار ارزان می‌کند.
+        به موقعیت هر بیت <Ltr>offset</Ltr> می‌گوییم که از صفر شروع می‌شود. در
+        این مثال شناسه کاربر را همان <Ltr>offset</Ltr> گرفته‌ایم؛ پس کاربر ۳
+        بیت چهارم از چپ است.
       </p>
-
-      <h2>عملیات بین روزها</h2>
-      <CodeBlock
-        language="bash"
-        code={`BITOP OR active users:mon users:tue users:wed
-BITOP AND both users:mon users:tue
-BITCOUNT active`}
-      />
-
-      <h2>BitField: اعداد کوچک در بیت‌ها</h2>
       <p>
-        <Ltr>BITFIELD</Ltr> اجازه می‌دهد چند عدد کوچک را در یک رشته جاسازی و
-        به‌صورت اتمی تغییر دهید؛ مناسب برایشمارنده‌های فشرده.
+        برای ثبت ورود کاربر شماره ۳ و خواندن وضعیت او دو دستور کوتاه داریم:
       </p>
       <CodeBlock
         language="bash"
-        code={`BITFIELD counters SET u8 0 200 INCRBY u8 0 10 GET u8 0
-# مقدار اولیه ۲۰۰ سپس ۲۱۰`}
+        code={`SETBIT active:today 3 1   # (integer) 0  ← مقدار قبلی بیت
+GETBIT active:today 3     # (integer) 1`}
       />
+      <p>
+        <Ltr>SETBIT</Ltr> مقدار قبلی بیت را برمی‌گرداند. اگر همان کاربر ده بار
+        دیگر هم وارد شود، بیت همچنان ۱ می‌ماند و فقط خروجی دستور ۱ می‌شود؛
+        بنابراین ثبت تکراری شمارش را خراب نمی‌کند. برای شمردن کاربران فعال امروز
+        از <Ltr>BITCOUNT</Ltr> استفاده می‌کنیم:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`BITCOUNT active:today     # (integer) 3`}
+      />
+      <p>
+        <Ltr>BITCOUNT</Ltr> تعداد بیت‌هایی را که مقدارشان ۱ است برمی‌گرداند،
+        دقیقاً همان چیزی که «کاربر فعال روزانه» می‌خواهد.
+      </p>
 
-      <Callout variant="warning" title="روی هر بیت حساب نکنید">
+      <Callout variant="tip" title="هزینه حافظه">
         <p>
-          قاعده اصلی: هر بیت فقط «بله یا خیر» را نگه می‌دارد. اگر به شمارش یا
-          مقدار بیشتری نیاز دارید، از <Ltr>HINCRBY</Ltr> یا
-          <Ltr> BitField</Ltr> با عرض بزرگ‌تر استفاده کنید.
+          برای یک میلیون کاربر با شناسه‌های متوالی، یک میلیون بیت لازم است:
+          ۱۲۵٬۰۰۰ بایت، یعنی حدود ۱۲۲ کیبی‌بایت. اگر همین اطلاعات را با یک کلید
+          برای هر کاربر ذخیره کنیم، به چند ده مگابایت می‌رسیم.
         </p>
       </Callout>
+
+      <Callout variant="warning" title="شناسه‌های پراکنده حافظه را هدر می‌دهند">
+        <p>
+          <Ltr>Redis</Ltr> فضای رشته را تا آخرین بیت روشن اختصاص می‌دهد. اگر
+          کاربری با شناسه <Ltr>999999</Ltr> وارد شود، کلید{' '}
+          <Ltr>active:today</Ltr> به <Ltr>125000</Ltr> بایت می‌رسد، حتی اگر فقط
+          چهار بیت آن ۱ باشد. برای شناسه‌های پراکنده، ابتدا شناسه را به یک عدد
+          پیوسته نگاشت کنید یا از <Ltr>Set</Ltr> استفاده کنید.
+        </p>
+      </Callout>
+
+      <h2>عملیات منطقی بین روزها با BITOP</h2>
+      <p>
+        فرض کنید برای هر روز یک <Ltr>Bitmap</Ltr> جداگانه داریم. حالا می‌خواهیم
+        بدانیم چه کاربرانی هم دیروز و هم امروز فعال بوده‌اند. دستور{' '}
+        <Ltr>BITOP</Ltr> بیت‌های چند کلید را با هم ترکیب می‌کند و نتیجه را در یک
+        کلید تازه می‌نویسد:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`BITOP AND active:both active:yesterday active:today
+BITCOUNT active:both      # (integer) 2`}
+      />
+      <p>
+        دستور اول نتیجه را در <Ltr>active:both</Ltr> ذخیره می‌کند و عدد
+        بازگشتی‌اش طول رشته نتیجه به بایت است. دستور دوم تعداد بیت‌های ۱ در
+        نتیجه را می‌شمارد. بسته به سؤالی که داریم، عملگر عوض می‌شود:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>عملگر</th>
+            <th>سؤال</th>
+            <th>بیت‌های ۱ در نتیجه</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <Ltr>AND</Ltr>
+            </td>
+            <td>در هر دو روز فعال بوده</td>
+            <td>بیت‌هایی که در هر دو ورودی ۱ هستند</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>OR</Ltr>
+            </td>
+            <td>دست‌کم در یکی از دو روز فعال بوده</td>
+            <td>بیت‌هایی که در یکی از دو ورودی ۱ هستند</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>XOR</Ltr>
+            </td>
+            <td>فقط در یکی از دو روز فعال بوده</td>
+            <td>بیت‌هایی که دو ورودی در آن‌ها فرق دارند</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>NOT</Ltr>
+            </td>
+            <td>وضعیت برعکس یک روز</td>
+            <td>همه بیت‌های یک ورودی، برعکس‌شده</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        این چهار عملگر برای تحلیل رفتار کاربران و محاسبه نرخ بازگشت بسیار
+        کاربردی‌اند. فقط یک نکته: <Ltr>NOT</Ltr> فقط یک کلید ورودی می‌گیرد و
+        طول رشته را تغییر نمی‌دهد.
+      </p>
+
+      <h2>BitField: چند بیت برای هر خانه</h2>
+      <p>
+        تا اینجا فقط می‌دانستیم کاربر وارد سامانه شده است یا نه. اگر بخواهیم
+        تعداد تمرین‌های انجام‌شده را نگه داریم، یک بیت کافی نیست.{' '}
+        <Ltr>BitField</Ltr> اجازه می‌دهد به‌جای یک بیت، چند بیت به هر خانه
+        بدهیم و در آن یک عدد ذخیره کنیم.
+      </p>
+      <CodeBlock
+        language="text"
+        code={`User ID:     0      1      2      3
+BitField:   0011   0101   0000   1001
+Value:       3      5      0      9`}
+      />
+      <p>
+        با چهار بیت، هر خانه می‌تواند عددی بین <Ltr>0</Ltr> تا <Ltr>15</Ltr> را
+        نگه دارد. برای ثبت اینکه کاربر شماره ۲ پنج تمرین انجام داده است:
+      </p>
+      <CodeBlock language="bash" code={`BITFIELD tasks:today SET u4 #2 5`} />
+      <ul>
+        <li>
+          <Ltr>SET</Ltr> مقدار را ذخیره می‌کند و مقدار قبلی خانه را برمی‌گرداند.
+        </li>
+        <li>
+          <Ltr>u4</Ltr> یعنی عدد بدون علامت (<Ltr>unsigned</Ltr>) با عرض چهار
+          بیت.
+        </li>
+        <li>
+          <Ltr>#2</Ltr> یعنی خانه شماره ۲؛ آفست واقعی آن{' '}
+          <Ltr>2 × 4 = 8</Ltr> بیت است.
+        </li>
+        <li>
+          <Ltr>5</Ltr> مقداری است که ذخیره می‌شود.
+        </li>
+      </ul>
+      <p>خواندن مقدار و افزایش تعداد تمرین‌ها هم به همین سادگی است:</p>
+      <CodeBlock
+        language="bash"
+        code={`BITFIELD tasks:today GET u4 #2        # (integer) 5
+BITFIELD tasks:today INCRBY u4 #2 1   # (integer) 6`}
+      />
+      <p>
+        برخلاف <Ltr>HINCRBY</Ltr> که یک فیلد کامل از <Ltr>Hash</Ltr> را تغییر
+        می‌دهد، <Ltr>INCRBY</Ltr> در <Ltr>BitField</Ltr> فقط چند بیت را جابه‌جا
+        می‌کند و همان‌جا اتمی است. عرض‌های پرکاربرد این‌ها هستند:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>عرض</th>
+            <th>بازه</th>
+            <th>مثال</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <Ltr>u4</Ltr>
+            </td>
+            <td>
+              <Ltr>0</Ltr> تا <Ltr>15</Ltr>
+            </td>
+            <td>تعداد تمرین روزانه</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>u8</Ltr>
+            </td>
+            <td>
+              <Ltr>0</Ltr> تا <Ltr>255</Ltr>
+            </td>
+            <td>شمارنده بازدید یک صفحه</td>
+          </tr>
+          <tr>
+            <td>
+              <Ltr>i8</Ltr>
+            </td>
+            <td>
+              <Ltr>-128</Ltr> تا <Ltr>127</Ltr>
+            </td>
+            <td>اختلاف امتیاز یک مسابقه</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>سرریز: وقتی عدد از عرض خانه بیشتر می‌شود</h2>
+      <p>
+        اگر تعداد تمرین‌های کاربر از ۱۵ بیشتر شود چه اتفاقی می‌افتد؟ به این
+        وضعیت <Ltr>Overflow</Ltr> یا سرریز می‌گوییم و <Ltr>Redis</Ltr> سه رفتار
+        برای آن دارد:
+      </p>
+      <ul>
+        <li>
+          <strong>
+            <Ltr>WRAP</Ltr>
+          </strong>
+          : مقدار از ابتدا شروع می‌شود؛ یعنی ۱۵ با یک واحد افزایش به صفر تبدیل
+          می‌شود. این رفتار پیش‌فرض است.
+        </li>
+        <li>
+          <strong>
+            <Ltr>SAT</Ltr>
+          </strong>
+          : مقدار روی حداکثر مجاز، یعنی ۱۵، باقی می‌ماند.
+        </li>
+        <li>
+          <strong>
+            <Ltr>FAIL</Ltr>
+          </strong>
+          : عملیات انجام نمی‌شود و مقدار <Ltr>nil</Ltr> برگردانده می‌شود.
+        </li>
+      </ul>
+      <p>
+        برای اینکه شمارنده در ۱۵ متوقف شود، رفتار را در همان دستور مشخص کنید:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`BITFIELD tasks:today OVERFLOW SAT INCRBY u4 #2 1`}
+      />
+      <Callout variant="danger" title="WRAP پیش‌فرض، بی‌صدا خراب می‌کند">
+        <p>
+          اگر <Ltr>OVERFLOW</Ltr> را ننویسید، <Ltr>WRAP</Ltr> اجرا می‌شود و
+          شمارنده از ۱۵ به صفر می‌چرخد؛ بدون هیچ خطا یا هشداری. برای شمارنده‌ای
+          که سقفش را می‌دانید، <Ltr>SAT</Ltr> یا <Ltr>FAIL</Ltr> انتخاب
+          آگاهانه‌تری است.
+        </p>
+      </Callout>
+
+      <h2>همه‌چیز در یک سناریو</h2>
+      <p>
+        نمایش زیر همان سامانه آموزشی را گام‌به‌گام دنبال می‌کند: ابتدا با{' '}
+        <Ltr>Bitmap</Ltr> حضور هشت کاربر را ثبت می‌کنیم، بعد با{' '}
+        <Ltr>BITOP</Ltr> دو روز را مقایسه می‌کنیم و در پایان با{' '}
+        <Ltr>BitField</Ltr> تعداد تمرین‌ها و رفتار سرریز را می‌بینیم.
+      </p>
+      <RedisBitmapsExplainer />
+      <p>
+        به گام ۷ نگاه کنید: با اینکه کاربر ۳ سه بار <Ltr>SETBIT</Ltr> شده،{' '}
+        <Ltr>BITCOUNT</Ltr> همچنان ۳ است، چون روشن کردن دوباره یک بیت مقدارش را
+        عوض نمی‌کند. در گام ۸ هم ببینید که یک <Ltr>offset</Ltr> بزرگ چطور کل
+        رشته را تا <Ltr>125000</Ltr> بایت بزرگ می‌کند. در تب سوم، گام‌های ۲۰ تا
+        ۲۳ همان عدد ۱۵ را در سه رفتار <Ltr>WRAP</Ltr>، <Ltr>SAT</Ltr> و{' '}
+        <Ltr>FAIL</Ltr> مقایسه می‌کنند.
+      </p>
+
+      <h2>Bitmap یا BitField؟</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>نیاز</th>
+            <th>انتخاب</th>
+            <th>دلیل</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>وضعیت بله یا خیر برای هر کاربر</td>
+            <td>
+              <Ltr>Bitmap</Ltr>
+            </td>
+            <td>یک بیت برای هر کاربر؛ کمترین حافظه</td>
+          </tr>
+          <tr>
+            <td>شمارنده کوچک با سقف مشخص</td>
+            <td>
+              <Ltr>BitField</Ltr>
+            </td>
+            <td>چند بیت برای هر خانه و افزایش اتمی</td>
+          </tr>
+          <tr>
+            <td>عدد بزرگ‌تر از عرض‌های مجاز</td>
+            <td>
+              <Ltr>Hash</Ltr>
+            </td>
+            <td>عرض <Ltr>BitField</Ltr> حداکثر ۶۴ بیت است</td>
+          </tr>
+          <tr>
+            <td>مجموعه اعضای یکتا بدون شناسه پیوسته</td>
+            <td>
+              <Ltr>Set</Ltr>
+            </td>
+            <td>وابسته به <Ltr>offset</Ltr> نیست</td>
+          </tr>
+        </tbody>
+      </table>
+      <Callout variant="info" title="هر دو روی String سوارند">
+        <p>
+          <Ltr>Bitmap</Ltr> و <Ltr>BitField</Ltr> نوع داده مستقلی نیستند؛ هر دو
+          روی ساختار <Ltr>String</Ltr> کار می‌کنند و امکان دسترسی مستقیم به
+          بیت‌های آن را فراهم می‌سازند. به همین دلیل <Ltr>GET</Ltr>،{' '}
+          <Ltr>SET</Ltr>، <Ltr>STRLEN</Ltr> و حتی <Ltr>BITOP</Ltr> روی همان
+          کلید کار می‌کنند.
+        </p>
+      </Callout>
+
+      <DeepDive title="ترتیب بیت‌ها، عرض‌های مجاز و دستورهای تکمیلی">
+        <DeepDiveSection title="offset از کدام سمت شمرده می‌شود؟">
+          <p>
+            <Ltr>Redis</Ltr> بیت‌های هر بایت را از پرارزش‌ترین بیت، یعنی{' '}
+            <Ltr>MSB</Ltr>، می‌شمارد. یعنی <Ltr>offset 0</Ltr> چپ‌ترین بیت بایت
+            اول است و <Ltr>offset 7</Ltr> راست‌ترین بیت همان بایت. نمودار بالا هم
+            به همین ترتیب کشیده شده است؛ اگر با ابزار دیگری بیت‌ها را از راست
+            بشمارید، نتیجه جابه‌جا می‌شود.
+          </p>
+          <p>
+            وقتی <Ltr>SETBIT</Ltr> روی <Ltr>offset</Ltr>ای بزرگ‌تر از طول فعلی
+            اجرا شود، رشته با بایت‌های صفر تا همان نقطه بزرگ می‌شود. بیشترین طول
+            یک <Ltr>String</Ltr> در <Ltr>Redis</Ltr> ۵۱۲ مگابایت است، پس
+            بزرگ‌ترین <Ltr>offset</Ltr> مجاز <Ltr>2^32 − 1</Ltr> است.
+          </p>
+        </DeepDiveSection>
+        <DeepDiveSection title="عرض‌های مجاز در BitField">
+          <p>
+            عرض نوع می‌تواند از <Ltr>u1</Ltr> تا <Ltr>u63</Ltr> برای اعداد بدون
+            علامت و از <Ltr>i1</Ltr> تا <Ltr>i64</Ltr> برای اعداد علامت‌دار
+            باشد. اعداد علامت‌دار با متمم دو ذخیره می‌شوند. عرض <Ltr>u64</Ltr>{' '}
+            وجود ندارد؛ اگر به عدد بزرگ‌تری نیاز دارید، از <Ltr>Hash</Ltr> یا
+            یک <Ltr>String</Ltr> معمولی استفاده کنید.
+          </p>
+          <p>
+            آفست را می‌توانید مستقیم به بیت بدهید یا با <Ltr>#</Ltr> ضرب در عرض
+            کنید: در <Ltr>u8</Ltr>، عدد <Ltr>#3</Ltr> یعنی بیت <Ltr>24</Ltr>.
+            همین قرارداد باعث می‌شود جابه‌جایی عرض خانه، محاسبه آفست‌ها را ساده
+            نگه دارد.
+          </p>
+        </DeepDiveSection>
+        <DeepDiveSection title="خواندن فقط‌خواندنی و جست‌وجوی بیت">
+          <p>
+            اگر فقط می‌خوانید، <Ltr>BITFIELD_RO</Ltr> را به کار ببرید؛ فقط{' '}
+            <Ltr>GET</Ltr> را می‌پذیرد و در محیط‌های <Ltr>read-only</Ltr> هم
+            اجرا می‌شود.
+            برای پیدا کردن اولین بیت ۰ یا ۱ از <Ltr>BITPOS</Ltr> استفاده کنید:
+          </p>
+          <CodeBlock
+            language="bash"
+            code={`BITPOS active:today 0      # اولین کاربر غیرفعال
+BITPOS active:today 1      # اولین کاربر فعال`}
+          />
+          <p>
+            <Ltr>BITPOS</Ltr> برای پیمایش دسته‌ای هم کاربرد دارد؛ مثلاً برای
+            یافتن کاربران فعال بدون خواندن تک‌تک بیت‌ها.
+          </p>
+        </DeepDiveSection>
+        <DeepDiveSection title="BITOP روی رشته‌های با طول نابرابر">
+          <p>
+            اگر کلیدهای ورودی طول یکسانی نداشته باشند، رشته‌های کوتاه‌تر در
+            محاسبه با صفر پر می‌شوند و طول نتیجه برابر بلندترین ورودی است.{' '}
+            <Ltr>NOT</Ltr> یک ورودی می‌گیرد و طول نتیجه همان طول ورودی است.
+            خروجی <Ltr>BITOP</Ltr> یک کلید معمولی است؛ اگر بعداً لازمش ندارید،
+            با <Ltr>DEL</Ltr> پاکش کنید.
+          </p>
+        </DeepDiveSection>
+      </DeepDive>
     </>
   )
 }

@@ -178,8 +178,8 @@ const redisSectionsInput: CourseSectionInput[] = [
         slug: 'redis-bitmaps',
         title: 'Bitmaps و BitField',
         description:
-          'ذخیره وضعیت‌های بولی در بیت‌ها، شمارش روزانه و دستکاری بازه‌های بیتی.',
-        readingTime: 9,
+          'ذخیره وضعیت بولی در بیت‌ها، شمارش با BITCOUNT، ترکیب روزها با BITOP و شمارنده‌های BitField با مدیریت سرریز.',
+        readingTime: 14,
         sectionId: 'redis-advanced-structures',
         status: 'published',
       },
