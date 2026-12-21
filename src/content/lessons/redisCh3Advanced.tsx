@@ -887,6 +887,17 @@ Bitmap:   0  1  0  1  1  0  0  0`}
         بیت چهارم از چپ است.
       </p>
       <p>
+        اگر کاربران نام کاربری دارند (مثل <Ltr>ali</Ltr>)، <Ltr>Redis</Ltr> نام
+        را به عدد تبدیل نمی‌کند؛ شناسه عددی یکتای همان کاربر را از جدول کاربران
+        بردارید و به‌عنوان <Ltr>offset</Ltr> بدهید. اگر <Ltr>ali</Ltr> شناسه{' '}
+        <Ltr>199</Ltr> داشته باشد:
+      </p>
+      <CodeBlock
+        language="bash"
+        code={`SETBIT active:today 199 1   # (integer) 0  ← ورود ali
+GETBIT active:today 199     # (integer) 1`}
+      />
+      <p>
         برای ثبت ورود کاربر شماره ۳ و خواندن وضعیت او دو دستور کوتاه داریم:
       </p>
       <CodeBlock
