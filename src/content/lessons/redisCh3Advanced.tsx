@@ -1680,71 +1680,111 @@ export function RedisProbabilisticContent() {
   return (
     <>
       <p className="text-base font-medium leading-8 text-slate-800 dark:text-slate-200">
-        فیلترهای احتمالاتی به پرسش «آیا این عضو وجود دارد؟» با حافظه بسیار کم
-        پاسخ می‌دهند، اما با یک امکان خطا. این‌ها بخشی از ماژول‌های
-        <Ltr> Redis Stack</Ltr> هستند، نه هسته Redis کلاسیک.
+        فرض کنید یک فروشگاه اینترنتی با ۱۰۰ میلیون محصول دارید. روزانه
+        درخواست‌های زیادی برای شناسه‌هایی دریافت می‌کنید که اصلاً در فروشگاه
+        وجود ندارند. چطور می‌توانیم بدون مراجعه به دیتابیس، جلوی این
+        درخواست‌های بیهوده را بگیریم؟
+      </p>
+      <p>
+        یک راه این است که شناسه تمام محصولات را در یک <Ltr>Set</Ltr> ذخیره
+        کنیم؛ اما نگهداری ۱۰۰ میلیون شناسه حافظه زیادی مصرف می‌کند. اینجاست
+        که فیلترهای احتمالاتی به کار می‌آیند.
       </p>
 
-      <h2>Bloom Filter</h2>
+      <h2>Bloom Filter چیست؟</h2>
       <p>
-        <Ltr>Bloom Filter</Ltr> می‌تواند بگوید «قطعاً نیست» یا «شاید باشد».
-        خطای مثبت کاذب دارد اما منفی کاذب ندارد. برای «قبل از زدن به دیسک،
-        ببین کلید وجود دارد؟» ایده‌آل است.
+        <Ltr>Bloom Filter</Ltr> به‌جای ذخیره خود شناسه‌ها، با استفاده از چند
+        تابع هش، تعدادی بیت را در یک آرایه بیتی روشن می‌کند.
+      </p>
+      <p>هنگام جست‌وجو، همان بیت‌ها بررسی می‌شوند و فیلتر یکی از دو پاسخ را می‌دهد:</p>
+      <ul>
+        <li>
+          <strong>قطعاً وجود ندارد:</strong> حداقل یکی از بیت‌ها خاموش است.
+        </li>
+        <li>
+          <strong>احتمالاً وجود دارد:</strong> همه بیت‌ها روشن هستند؛ اما ممکن
+          است شناسه‌های دیگری آن‌ها را روشن کرده باشند.
+        </li>
+      </ul>
+      <CodeBlock
+        language="bash"
+        code={`BF.ADD products 101
+BF.ADD products 102
+BF.EXISTS products 101
+(integer) 1
+BF.EXISTS products 999
+(integer) 0`}
+      />
+      <p>
+        اگر نتیجه صفر باشد، نیازی به مراجعه به دیتابیس نداریم. اگر یک باشد،
+        باید وجود محصول را در دیتابیس بررسی کنیم. به حالتی که فیلتر به‌اشتباه
+        وجود یک شناسه را تأیید می‌کند،{' '}
+        <strong>
+          <Ltr>False Positive</Ltr>
+        </strong>{' '}
+        یا مثبت کاذب می‌گویند.
+      </p>
+
+      <h2>Cuckoo Filter چه تفاوتی دارد؟</h2>
+      <p>
+        فرض کنید محصولی از فروشگاه حذف شود. در <Ltr>Bloom Filter</Ltr> نمی‌توانیم
+        به‌سادگی بیت‌های مربوط به آن را خاموش کنیم؛ چون ممکن است با محصولات
+        دیگر مشترک باشند.
+      </p>
+      <p>
+        <Ltr>Cuckoo Filter</Ltr> به‌جای بیت‌های مشترک، اثر انگشت کوچکی (
+        <Ltr>Fingerprint</Ltr>) از هر شناسه نگه می‌دارد و امکان حذف را هم فراهم
+        می‌کند.
       </p>
       <CodeBlock
         language="bash"
-        code={`BF.RESERVE seen:urls 0.01 1000000
-BF.ADD seen:urls "https://example.com/a"
-BF.EXISTS seen:urls "https://example.com/a"   # 1
-BF.EXISTS seen:urls "https://example.com/z"   # 0 یا 1 (خطای ممکن)`}
+        code={`CF.ADD products:cf 101
+CF.EXISTS products:cf 101
+CF.DEL products:cf 101`}
       />
-
-      <h2>Cuckoo Filter</h2>
       <p>
-        <Ltr>Cuckoo Filter</Ltr> علاوه بر افزودن و بررسی، از حذف پشتیبانی
-        می‌کند. اگر نیاز دارید عضوها را از فیلتر خارج کنید، این گزینه مناسب‌تر
-        است.
+        اگر فقط به افزودن و بررسی وجود داده نیاز دارید، <Ltr>Bloom Filter</Ltr>{' '}
+        انتخاب مناسبی است. اگر حذف داده هم اهمیت دارد، <Ltr>Cuckoo Filter</Ltr>{' '}
+        گزینه مناسب‌تری است. هر دو احتمال مثبت کاذب دارند.
       </p>
-      <CodeBlock
-        language="bash"
-        code={`CF.RESERVE perms 100000
-CF.ADD perms "user:42"
-CF.DEL perms "user:42"`}
-      />
 
-      <h2>ماژول‌های Redis Stack</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>ماژول</th>
-            <th>قابلیت</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>RedisBloom</td>
-            <td>Bloom، Cuckoo، Count-Min، Top-K</td>
-          </tr>
-          <tr>
-            <td>RedisJSON</td>
-            <td>ذخیره و پرس‌وجوی سند JSON</td>
-          </tr>
-          <tr>
-            <td>RediSearch</td>
-            <td>ایندکس و جست‌وجوی ثانویه</td>
-          </tr>
-          <tr>
-            <td>RedisTimeSeries</td>
-            <td>سری‌های زمانی</td>
-          </tr>
-        </tbody>
-      </table>
+      <h2>Redis Stack چیست؟</h2>
+      <p>
+        <Ltr>Redis Stack</Ltr> مجموعه‌ای از قابلیت‌های توسعه‌یافته{' '}
+        <Ltr>Redis</Ltr> بود که از طریق ماژول‌ها ارائه می‌شدند:
+      </p>
+      <ul>
+        <li>
+          <strong>
+            <Ltr>RedisBloom</Ltr>:
+          </strong>{' '}
+          ساختارهای احتمالی مانند <Ltr>Bloom</Ltr> و <Ltr>Cuckoo</Ltr>
+        </li>
+        <li>
+          <strong>
+            <Ltr>RedisJSON</Ltr>:
+          </strong>{' '}
+          ذخیره و مدیریت داده‌های <Ltr>JSON</Ltr>
+        </li>
+        <li>
+          <strong>
+            <Ltr>RediSearch</Ltr>:
+          </strong>{' '}
+          جست‌وجو و ایندکس‌گذاری پیشرفته
+        </li>
+        <li>
+          <strong>
+            <Ltr>RedisTimeSeries</Ltr>:
+          </strong>{' '}
+          مدیریت داده‌های سری زمانی
+        </li>
+      </ul>
 
-      <Callout variant="info" title="Stack یا OSS؟">
+      <Callout variant="info" title="از Redis 8 به بعد">
         <p>
-          اگر فقط ساختمان‌داده‌های کلاسیک را می‌خواهید، <Ltr>Redis OSS</Ltr>
-          کافی است. برای فیلترها، JSON، جست‌وجو و سری‌های زمانی،
-          <Ltr> Redis Stack</Ltr> را در نظر بگیرید.
+          از <Ltr>Redis 8</Ltr> به بعد، این قابلیت‌ها در توزیع اصلی{' '}
+          <Ltr>Redis</Ltr> ادغام شده‌اند و دیگر برای استفاده از آن‌ها نیازی به
+          نصب جداگانه <Ltr>Redis Stack</Ltr> نیست.
         </p>
       </Callout>
     </>
