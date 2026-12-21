@@ -198,8 +198,8 @@ const redisSectionsInput: CourseSectionInput[] = [
         slug: 'redis-geospatial',
         title: 'Geospatial: جست‌وجوی مکانی',
         description:
-          'ذخیره مختصات و پرس‌وجوی «چه چیزی نزدیک من است» با GEOADD و GEOSEARCH.',
-        readingTime: 8,
+          'ذخیره مختصات و پرس‌وجوی «چه چیزی نزدیک من است» با GEOADD و GEOSEARCH، همراه با محدودیت‌های فاصله خط مستقیم.',
+        readingTime: 12,
         sectionId: 'redis-advanced-structures',
         status: 'published',
       },
