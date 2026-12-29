@@ -4,6 +4,7 @@ import { ciliumCourse } from './cilium'
 import { dockerCourse } from './docker'
 import { redisCourse } from './redis'
 import { linuxCourse } from './linux'
+import { clickhouseCourse } from './clickhouse'
 import type { Course, CourseSection, LessonMeta } from './types'
 
 export type { Course, CourseSection, LessonMeta, LessonStatus } from './types'
@@ -15,6 +16,7 @@ export const courses: Course[] = [
   dockerCourse,
   redisCourse,
   linuxCourse,
+  clickhouseCourse,
 ]
 
 export const allSections: CourseSection[] = courses.flatMap((course) => course.sections)

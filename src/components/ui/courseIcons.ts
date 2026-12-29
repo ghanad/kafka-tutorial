@@ -1,4 +1,4 @@
-import { BookOpen, Boxes, Container, Database, Layers, Network, Terminal } from 'lucide-react'
+import { BookOpen, Boxes, ChartColumn, Container, Database, Layers, Network, Terminal } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
 const courseIcons: Record<string, LucideIcon> = {
@@ -8,6 +8,7 @@ const courseIcons: Record<string, LucideIcon> = {
   docker: Container,
   redis: Database,
   linux: Terminal,
+  clickhouse: ChartColumn,
 }
 
 export function getCourseIcon(icon: string): LucideIcon {
