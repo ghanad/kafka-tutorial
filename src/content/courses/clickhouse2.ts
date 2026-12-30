@@ -271,6 +271,64 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
       },
     ],
   },
+  {
+    id: 'clickhouse-2-chapter-6',
+    title: 'فصل ششم — کوئری، مدل‌سازی تحلیلی و بهینه‌سازی',
+    description:
+      'خواندن کوئری به سبک ClickHouse، مدل ستاره‌ای با جدول واقعی پهن و جدول متریک جمع‌پذیر، ابزارهای عملی بهینه‌سازی از فیلتر تا PREWHERE، خواندن EXPLAIN و system.query_log، و تصمیم‌گیری برای تغییر ساختار جدول.',
+    lessons: [
+      {
+        id: 'clickhouse-2-query-reading',
+        slug: 'clickhouse-2-query-reading',
+        title: 'خواندن کوئری به سبک ClickHouse',
+        description:
+          'چرا کوئری کند در ClickHouse یعنی داده‌ی بیشتری از لازم خوانده شد؛ سه علت اصلی، ترتیب اجرا و مزیت ستون‌محوری، ممنوعیت SELECT *، هزینهٔ JOIN و تفاوت WHERE با HAVING.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-6',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-star-metric',
+        slug: 'clickhouse-2-star-metric',
+        title: 'مدل ستاره‌ای در ClickHouse، جدول واقعی و جدول متریک',
+        description:
+          'تفاوت مدل ستاره‌ای کلاسیک با جدول واقعی پهن و ابعاد تخت با LowCardinality؛ جدول‌های متریک از طریق Materialized View؛ و جمع‌پذیری متریک‌ها با حالت تجمیعی، جمع و شمارش، و صورت و مخرج.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-6',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-query-optimization',
+        slug: 'clickhouse-2-query-optimization',
+        title: 'بهینه‌سازی نوشتن کوئری، از فیلتر تا PREWHERE',
+        description:
+          'چهار ابزار عملی برای خواندن کمتر از دیسک: فیلتر روی پیشوند ORDER BY و داستان گزارش کد ملی، PREWHERE برای شرط‌های سبک و گزینشی، تجمیع مرحله‌ای، و محدود کردن زمان با پارتیشن.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-6',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-explain-plan',
+        slug: 'clickhouse-2-explain-plan',
+        title: 'EXPLAIN و خواندن پلن در ClickHouse',
+        description:
+          'سه سطح EXPLAIN و EXPLAIN SYNTAX، پلن اجرا با EXPLAIN PLAN و actions=1، عدد تصمیم‌ساز EXPLAIN ESTIMATE برای دیدن تعداد بخش‌های خوانده‌شده، و پایش کوئری‌های سنگین با system.query_log.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-6',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-table-optimization',
+        slug: 'clickhouse-2-table-optimization',
+        title: 'بهینه‌سازی با نگاه به ساختار جدول، نه فقط پلن',
+        description:
+          'سه نشانه‌ی وقت تغییر جدول: ساخت جدول دوم با ORDER BY مناسب، جدول متریک برای بازه‌های بزرگ، و جدول همراه برای ستون‌های سنگین؛ به‌همراه هشدار اندازه‌گیری به‌جای حدس و جمع‌بندی فصل.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-6',
+        status: 'published',
+      },
+    ],
+  },
 ]
 
 export const clickhouse2Course: Course = {
@@ -281,7 +339,7 @@ export const clickhouse2Course: Course = {
   description:
     'از بحران گزارش‌گیری در بانک آرین تا معماری و جایگاه ClickHouse در پشته‌ی داده؛ نسخه‌ی دوم دوره‌ی ClickHouse با روایت فصل‌به‌فصل و تمرکز بر اصول طراحی.',
   longDescription:
-    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی و طراحی جدول می‌پردازند: نوع داده‌ها، Nullable، ORDER BY، پارتیشن‌بندی و ساخت اولین جدول. فصل چهارم سراغ قلب موتور می‌رود: ساخت part و چرخه‌ی merge، درج دسته‌ای و مرز Too many parts، خانواده‌ی MergeTree، TTL و mutation و پایش پس‌زمینه. فصل پنجم مسیر رسیدن داده را دنبال می‌کند: بارگذاری از فایل، درج ناهمگام، Materialized View روی درج، موتور Kafka، CDC از PostgreSQL، و تضمین تحویل و پایش خط لوله.',
+    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی و طراحی جدول می‌پردازند: نوع داده‌ها، Nullable، ORDER BY، پارتیشن‌بندی و ساخت اولین جدول. فصل چهارم سراغ قلب موتور می‌رود: ساخت part و چرخه‌ی merge، درج دسته‌ای و مرز Too many parts، خانواده‌ی MergeTree، TTL و mutation و پایش پس‌زمینه. فصل پنجم مسیر رسیدن داده را دنبال می‌کند: بارگذاری از فایل، درج ناهمگام، Materialized View روی درج، موتور Kafka، CDC از PostgreSQL، و تضمین تحویل و پایش خط لوله. فصل ششم به کوئری، مدل‌سازی تحلیلی و بهینه‌سازی می‌پردازد: خواندن کوئری به سبک ClickHouse، جدول واقعی پهن و جدول متریک، بهینه‌سازی از فیلتر تا PREWHERE، خواندن EXPLAIN و system.query_log، و تغییر ساختار جدول بر اساس اندازه‌گیری.',
   level: 'از پایه تا عملیات',
   icon: 'clickhouse',
   sections: clickhouse2SectionsInput.map((section) => ({

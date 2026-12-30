@@ -1137,6 +1137,33 @@ export const lessonContents: Record<string, LessonContent> = {
       'Clickhouse2DeliveryMonitoringContent',
     ),
   },
+  'clickhouse-2-query-reading': {
+    Content: lazyLesson(
+      () => import('./clickhouse2QueryReading'),
+      'Clickhouse2QueryReadingContent',
+    ),
+  },
+  'clickhouse-2-star-metric': {
+    Content: lazyLesson(() => import('./clickhouse2StarMetric'), 'Clickhouse2StarMetricContent'),
+  },
+  'clickhouse-2-query-optimization': {
+    Content: lazyLesson(
+      () => import('./clickhouse2QueryOptimization'),
+      'Clickhouse2QueryOptimizationContent',
+    ),
+  },
+  'clickhouse-2-explain-plan': {
+    Content: lazyLesson(
+      () => import('./clickhouse2ExplainPlan'),
+      'Clickhouse2ExplainPlanContent',
+    ),
+  },
+  'clickhouse-2-table-optimization': {
+    Content: lazyLesson(
+      () => import('./clickhouse2TableOptimization'),
+      'Clickhouse2TableOptimizationContent',
+    ),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
