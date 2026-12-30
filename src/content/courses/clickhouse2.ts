@@ -329,6 +329,74 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
       },
     ],
   },
+  {
+    id: 'clickhouse-2-chapter-7',
+    title: 'فصل هفتم — عملیات، پایش، بکاپ و مقیاس‌پذیری',
+    description:
+      'نگاه عملیاتی به سرور و کارهای پس‌زمینه، پایش سلامت سیستم و سلامت داده، سه لایهٔ بکاپ و بازیابی آزمایش‌شده، مقیاس عمودی و کلاستر با Keeper، دام‌های کوئری توزیع‌شده، و ارتقای نسخه، تغییر ساختار و پاسخ به حادثه.',
+    lessons: [
+      {
+        id: 'clickhouse-2-operations',
+        slug: 'clickhouse-2-operations',
+        title: 'نگاه عملیاتی به ClickHouse، آنچه سرور واقعاً انجام می‌دهد',
+        description:
+          'ادغام بخش‌ها، TTL، تکثیر و رقابت آن‌ها با کوئری‌های گزارش؛ شکل بخش‌ها، کاهش هم‌زمانی کارهای پس‌زمینه در بازه‌های حساس و تشخیص وقتی صف ادغام تخلیه نمی‌شود.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-7',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-monitoring',
+        slug: 'clickhouse-2-monitoring',
+        title: 'پایش، چه چیزی را و با چه فرکانسی',
+        description:
+          'تفکیک سلامت سیستم از سلامت داده؛ system.metrics، system.events، system.query_log، system.parts و system.merges؛ تازگی داده، تطبیق با منبع، هشدارهای معنادار و محدود کردن عمر جدول‌های سیستمی.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-7',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-backup',
+        slug: 'clickhouse-2-backup',
+        title: 'بکاپ و بازیابی، چه چیزی را و چگونه',
+        description:
+          'سه لایهٔ بکاپ: بازسازی از منبع، BACKUP بومی جدول‌های کوچک و ارزشمند، و DDL و پیکربندی در مخزن کد؛ بازیابی آزمایشی، نگهداری نسخه‌ها و بکاپ کلاستر با ON CLUSTER یا شاردبه‌شارد.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-7',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-scaling',
+        slug: 'clickhouse-2-scaling',
+        title: 'مقیاس‌پذیری، عمودی، افقی و کلاستر',
+        description:
+          'تشخیص گلوگاه دیسک و حافظه و پردازنده، مقیاس عمودی و مدیریت سقف حافظه، تفاوت تکثیر و شاردینگ، ساخت کلاستر با ReplicatedMergeTree و Distributed، نقش Keeper و quorum و هزینه‌های کلاستر.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-7',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-distributed-queries',
+        slug: 'clickhouse-2-distributed-queries',
+        title: 'کوئری‌های توزیع‌شده و دام‌های آن',
+        description:
+          'جدول منطقی در برابر جدول محلی، دام JOIN توزیع‌شده و GLOBAL JOIN، تجمیع دو مرحله‌ای و ذخیرهٔ حالت avgState و uniqState، و حذف و تغییر ساختار روی جدول محلی با ON CLUSTER.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-7',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-maintenance',
+        slug: 'clickhouse-2-maintenance',
+        title: 'ارتقا، تغییر ساختار و کارهای روزمره‌ی تیم',
+        description:
+          'ارتقای نسخه با تست روی دادهٔ واقعی و ارتقای Rolling، تغییر ساختار جدول در کلاستر، چک‌لیست پنج‌قدمی پاسخ به حادثه، گزارش پس از حادثه و عادت‌های روزمره و هفتگی تیم.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-7',
+        status: 'published',
+      },
+    ],
+  },
 ]
 
 export const clickhouse2Course: Course = {
@@ -339,7 +407,7 @@ export const clickhouse2Course: Course = {
   description:
     'از بحران گزارش‌گیری در بانک آرین تا معماری و جایگاه ClickHouse در پشته‌ی داده؛ نسخه‌ی دوم دوره‌ی ClickHouse با روایت فصل‌به‌فصل و تمرکز بر اصول طراحی.',
   longDescription:
-    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی و طراحی جدول می‌پردازند: نوع داده‌ها، Nullable، ORDER BY، پارتیشن‌بندی و ساخت اولین جدول. فصل چهارم سراغ قلب موتور می‌رود: ساخت part و چرخه‌ی merge، درج دسته‌ای و مرز Too many parts، خانواده‌ی MergeTree، TTL و mutation و پایش پس‌زمینه. فصل پنجم مسیر رسیدن داده را دنبال می‌کند: بارگذاری از فایل، درج ناهمگام، Materialized View روی درج، موتور Kafka، CDC از PostgreSQL، و تضمین تحویل و پایش خط لوله. فصل ششم به کوئری، مدل‌سازی تحلیلی و بهینه‌سازی می‌پردازد: خواندن کوئری به سبک ClickHouse، جدول واقعی پهن و جدول متریک، بهینه‌سازی از فیلتر تا PREWHERE، خواندن EXPLAIN و system.query_log، و تغییر ساختار جدول بر اساس اندازه‌گیری.',
+    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی و طراحی جدول می‌پردازند: نوع داده‌ها، Nullable، ORDER BY، پارتیشن‌بندی و ساخت اولین جدول. فصل چهارم سراغ قلب موتور می‌رود: ساخت part و چرخه‌ی merge، درج دسته‌ای و مرز Too many parts، خانواده‌ی MergeTree، TTL و mutation و پایش پس‌زمینه. فصل پنجم مسیر رسیدن داده را دنبال می‌کند: بارگذاری از فایل، درج ناهمگام، Materialized View روی درج، موتور Kafka، CDC از PostgreSQL، و تضمین تحویل و پایش خط لوله. فصل ششم به کوئری، مدل‌سازی تحلیلی و بهینه‌سازی می‌پردازد: خواندن کوئری به سبک ClickHouse، جدول واقعی پهن و جدول متریک، بهینه‌سازی از فیلتر تا PREWHERE، خواندن EXPLAIN و system.query_log، و تغییر ساختار جدول بر اساس اندازه‌گیری. فصل هفتم سراغ بهره‌برداری می‌رود: کارهای پس‌زمینه و شکل بخش‌ها، پایش سلامت سیستم و سلامت داده، سه لایهٔ بکاپ و بازیابی آزمایش‌شده، مقیاس‌پذیری و کلاستر با Keeper، دام‌های کوئری توزیع‌شده، و ارتقای نسخه، تغییر ساختار و پاسخ به حادثه.',
   level: 'از پایه تا عملیات',
   icon: 'clickhouse',
   sections: clickhouse2SectionsInput.map((section) => ({
