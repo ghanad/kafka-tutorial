@@ -1107,6 +1107,36 @@ export const lessonContents: Record<string, LessonContent> = {
       'Clickhouse2ObservabilityContent',
     ),
   },
+  'clickhouse-2-ingestion-patterns': {
+    Content: lazyLesson(
+      () => import('./clickhouse2IngestionPatterns'),
+      'Clickhouse2IngestionPatternsContent',
+    ),
+  },
+  'clickhouse-2-materialized-view': {
+    Content: lazyLesson(
+      () => import('./clickhouse2MaterializedView'),
+      'Clickhouse2MaterializedViewContent',
+    ),
+  },
+  'clickhouse-2-kafka-engine': {
+    Content: lazyLesson(
+      () => import('./clickhouse2KafkaEngine'),
+      'Clickhouse2KafkaEngineContent',
+    ),
+  },
+  'clickhouse-2-cdc-postgres': {
+    Content: lazyLesson(
+      () => import('./clickhouse2CdcPostgres'),
+      'Clickhouse2CdcPostgresContent',
+    ),
+  },
+  'clickhouse-2-delivery-monitoring': {
+    Content: lazyLesson(
+      () => import('./clickhouse2DeliveryMonitoring'),
+      'Clickhouse2DeliveryMonitoringContent',
+    ),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {

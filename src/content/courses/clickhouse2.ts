@@ -213,6 +213,64 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
       },
     ],
   },
+  {
+    id: 'clickhouse-2-chapter-5',
+    title: 'فصل پنجم — درج داده و جریان داده: از فایل تا Kafka',
+    description:
+      'الگوهای درج از فایل، درج ناهمگام و جریان Kafka؛ Materialized View به‌عنوان تریگر تجمیع روی درج؛ موتور Kafka و زنجیرهٔ رسیدن داده به MergeTree؛ CDC از PostgreSQL؛ و تضمین حداقل یک بار، تحمل تکرار و پایش خط لوله.',
+    lessons: [
+      {
+        id: 'clickhouse-2-ingestion-patterns',
+        slug: 'clickhouse-2-ingestion-patterns',
+        title: 'الگوی درج، انتخاب بین دسته، بافر و درج ناهمگام',
+        description:
+          'داده از کجا می‌آید و با چه شکلی باید به ClickHouse برسد: بارگذاری دسته‌ای از فایل، درج ناهمگام با بافر سمت سرور، یا جریان از صف؛ و اینکه چه کسی باید مالک دسته‌بندی باشد.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-5',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-materialized-view',
+        slug: 'clickhouse-2-materialized-view',
+        title: 'Materialized View، درگاه تجمیع روی درج',
+        description:
+          'Materialized View در ClickHouse یک کوئری ذخیره‌شده نیست، تریگری روی درج است که هر بلوک تازه را می‌بیند و نتیجه را در جدول مقصد می‌نویسد؛ با الگوی تجمیع دقیقه‌ای بانک آرین.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-5',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-kafka-engine',
+        slug: 'clickhouse-2-kafka-engine',
+        title: 'موتور Kafka، جدولی که خودش صف نیست',
+        description:
+          'جدول Kafka یک مصرف‌کننده از تاپیک است، نه انبار داده. زنجیرهٔ جدول Kafka، Materialized View و جدول MergeTree، انتخاب گروه مصرف‌کننده، مدیریت پیام خراب و اندازهٔ بلوک.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-5',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-cdc-postgres',
+        slug: 'clickhouse-2-cdc-postgres',
+        title: 'CDC از PostgreSQL بانک آرین',
+        description:
+          'چرا استخراج دوره‌ای برای هستهٔ تراکنش کافی نیست و CDC با Debezium چگونه حذف و به‌روزرسانی را کامل و مرتب می‌رساند؛ و چرا جدول مقصد باید ReplacingMergeTree با کلید و نسخهٔ قابل‌اعتماد باشد.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-5',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-delivery-monitoring',
+        slug: 'clickhouse-2-delivery-monitoring',
+        title: 'تضمین تحویل، تکرار و پایش خط لوله',
+        description:
+          'پاسخ صادقانه به سؤال «هیچ تراکنشی گم نمی‌شود؟»: تضمین حداقل یک بار، طراحی جدول مقصد برای تحمل تکرار، پایش lag و جدول خطا، و شغل شبانهٔ تطبیق مبلغ با PostgreSQL.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-5',
+        status: 'published',
+      },
+    ],
+  },
 ]
 
 export const clickhouse2Course: Course = {
@@ -223,7 +281,7 @@ export const clickhouse2Course: Course = {
   description:
     'از بحران گزارش‌گیری در بانک آرین تا معماری و جایگاه ClickHouse در پشته‌ی داده؛ نسخه‌ی دوم دوره‌ی ClickHouse با روایت فصل‌به‌فصل و تمرکز بر اصول طراحی.',
   longDescription:
-    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی و طراحی جدول می‌پردازند: نوع داده‌ها، Nullable، ORDER BY، پارتیشن‌بندی و ساخت اولین جدول. فصل چهارم سراغ قلب موتور می‌رود: ساخت part و چرخه‌ی merge، درج دسته‌ای و مرز Too many parts، خانواده‌ی MergeTree، TTL و mutation و پایش پس‌زمینه.',
+    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی و طراحی جدول می‌پردازند: نوع داده‌ها، Nullable، ORDER BY، پارتیشن‌بندی و ساخت اولین جدول. فصل چهارم سراغ قلب موتور می‌رود: ساخت part و چرخه‌ی merge، درج دسته‌ای و مرز Too many parts، خانواده‌ی MergeTree، TTL و mutation و پایش پس‌زمینه. فصل پنجم مسیر رسیدن داده را دنبال می‌کند: بارگذاری از فایل، درج ناهمگام، Materialized View روی درج، موتور Kafka، CDC از PostgreSQL، و تضمین تحویل و پایش خط لوله.',
   level: 'از پایه تا عملیات',
   icon: 'clickhouse',
   sections: clickhouse2SectionsInput.map((section) => ({
