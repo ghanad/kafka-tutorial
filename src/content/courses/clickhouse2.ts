@@ -3,7 +3,7 @@ import type { Course, CourseSectionInput } from './types'
 const clickhouse2SectionsInput: CourseSectionInput[] = [
   {
     id: 'clickhouse-2-chapter-1',
-    title: 'فصل اول — چرا ClickHouse؟',
+    title: 'چرا ClickHouse؟',
     description:
       'از بحران گزارش‌گیری در بانک آرین شروع می‌کنیم و می‌بینیم چرا تفاوت پردازش تراکنشی و تحلیلی ساختاری است، ذخیره‌سازی ستونی چه مزیت‌هایی دارد و ClickHouse کجای معماری داده می‌نشیند.',
     lessons: [
@@ -51,7 +51,7 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
   },
   {
     id: 'clickhouse-2-chapter-2',
-    title: 'فصل دوم — نصب و راه‌اندازی',
+    title: 'نصب و راه‌اندازی',
     description:
       'نصب باینری روی لینوکس، اجرای Docker با volume و شبکهٔ درست، شناخت مسیرهای تنظیمات و داده، و کار روزمره با clickhouse-client تا اولین کوئری.',
     lessons: [
@@ -99,7 +99,7 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
   },
   {
     id: 'clickhouse-2-chapter-3',
-    title: 'فصل سوم — مدل داده و طراحی جدول',
+    title: 'مدل داده و طراحی جدول',
     description:
       'انتخاب نوع داده‌های دقیق و کم‌هزینه، پرهیز از Nullable گران، تفاوت ORDER BY با کلید اصلی و ایندکس خلوت گرنول‌ها، پارتیشن‌بندی برای مدیریت داده، و ساخت اولین جدول بانک آرین.',
     lessons: [
@@ -157,7 +157,7 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
   },
   {
     id: 'clickhouse-2-chapter-4',
-    title: 'فصل چهارم — موتور ذخیره‌سازی MergeTree و چرخه‌ی merge',
+    title: 'موتور ذخیره‌سازی MergeTree و چرخه‌ی merge',
     description:
       'از لحظه‌ی رسیدن یک INSERT تا ساخت part روی دیسک و ادغام پس‌زمینه؛ درج دسته‌ای و مرز Too many parts، خانواده‌ی موتورهای MergeTree، TTL و mutation، و پایش آنچه پشت صحنه می‌گذرد.',
     lessons: [
@@ -215,7 +215,7 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
   },
   {
     id: 'clickhouse-2-chapter-5',
-    title: 'فصل پنجم — درج داده و جریان داده: از فایل تا Kafka',
+    title: 'درج داده و جریان داده: از فایل تا Kafka',
     description:
       'الگوهای درج از فایل، درج ناهمگام و جریان Kafka؛ Materialized View به‌عنوان تریگر تجمیع روی درج؛ موتور Kafka و زنجیرهٔ رسیدن داده به MergeTree؛ CDC از PostgreSQL؛ و تضمین حداقل یک بار، تحمل تکرار و پایش خط لوله.',
     lessons: [
@@ -273,7 +273,7 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
   },
   {
     id: 'clickhouse-2-chapter-6',
-    title: 'فصل ششم — کوئری، مدل‌سازی تحلیلی و بهینه‌سازی',
+    title: 'کوئری، مدل‌سازی تحلیلی و بهینه‌سازی',
     description:
       'خواندن کوئری به سبک ClickHouse، مدل ستاره‌ای با جدول واقعی پهن و جدول متریک جمع‌پذیر، ابزارهای عملی بهینه‌سازی از فیلتر تا PREWHERE، خواندن EXPLAIN و system.query_log، و تصمیم‌گیری برای تغییر ساختار جدول.',
     lessons: [
@@ -331,7 +331,7 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
   },
   {
     id: 'clickhouse-2-chapter-7',
-    title: 'فصل هفتم — عملیات، پایش، بکاپ و مقیاس‌پذیری',
+    title: 'عملیات، پایش، بکاپ و مقیاس‌پذیری',
     description:
       'نگاه عملیاتی به سرور و کارهای پس‌زمینه، پایش سلامت سیستم و سلامت داده، سه لایهٔ بکاپ و بازیابی آزمایش‌شده، مقیاس عمودی و کلاستر با Keeper، دام‌های کوئری توزیع‌شده، و ارتقای نسخه، تغییر ساختار و پاسخ به حادثه.',
     lessons: [
@@ -399,7 +399,7 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
   },
   {
     id: 'clickhouse-2-chapter-8',
-    title: 'فصل هشتم — پروژهٔ عملی سرتاسری برای بانک آرین',
+    title: 'پروژهٔ عملی سرتاسری برای بانک آرین',
     description:
       'همهٔ تصمیم‌های فصل‌های قبل در یک پروژهٔ واقعی کنار هم: پنج پرسش تحلیلی، طراحی جدول خام و جدول ثانویه، خط لولهٔ ورود داده با Kafka و حذف تکرار، جدول‌های تجمیعی که از پرسش‌ها متولد می‌شوند، مسیر صریح کوئری و چک‌لیست عملیاتی و پایش.',
     lessons: [
