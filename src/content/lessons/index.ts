@@ -1200,6 +1200,42 @@ export const lessonContents: Record<string, LessonContent> = {
       'Clickhouse2MaintenanceContent',
     ),
   },
+  'clickhouse-2-project-questions': {
+    Content: lazyLesson(
+      () => import('./clickhouse2ProjectQuestions'),
+      'Clickhouse2ProjectQuestionsContent',
+    ),
+  },
+  'clickhouse-2-raw-table': {
+    Content: lazyLesson(
+      () => import('./clickhouse2RawTable'),
+      'Clickhouse2RawTableContent',
+    ),
+  },
+  'clickhouse-2-pipeline': {
+    Content: lazyLesson(
+      () => import('./clickhouse2Pipeline'),
+      'Clickhouse2PipelineContent',
+    ),
+  },
+  'clickhouse-2-aggregates': {
+    Content: lazyLesson(
+      () => import('./clickhouse2Aggregates'),
+      'Clickhouse2AggregatesContent',
+    ),
+  },
+  'clickhouse-2-query-routes': {
+    Content: lazyLesson(
+      () => import('./clickhouse2QueryRoutes'),
+      'Clickhouse2QueryRoutesContent',
+    ),
+  },
+  'clickhouse-2-runbook': {
+    Content: lazyLesson(
+      () => import('./clickhouse2Runbook'),
+      'Clickhouse2RunbookContent',
+    ),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
