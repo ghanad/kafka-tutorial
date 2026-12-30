@@ -5,6 +5,7 @@ import { dockerCourse } from './docker'
 import { redisCourse } from './redis'
 import { linuxCourse } from './linux'
 import { clickhouseCourse } from './clickhouse'
+import { clickhouse2Course } from './clickhouse2'
 import type { Course, CourseSection, LessonMeta } from './types'
 
 export type { Course, CourseSection, LessonMeta, LessonStatus } from './types'
@@ -17,6 +18,7 @@ export const courses: Course[] = [
   redisCourse,
   linuxCourse,
   clickhouseCourse,
+  clickhouse2Course,
 ]
 
 export const allSections: CourseSection[] = courses.flatMap((course) => course.sections)

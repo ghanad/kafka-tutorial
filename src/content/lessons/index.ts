@@ -1029,6 +1029,21 @@ export const lessonContents: Record<string, LessonContent> = {
   'clickhouse-handover': {
     Content: lazyLesson(() => import('./clickhouseHandover'), 'ClickhouseHandoverContent'),
   },
+  'clickhouse-2-bank': {
+    Content: lazyLesson(() => import('./clickhouse2Bank'), 'Clickhouse2BankContent'),
+  },
+  'clickhouse-2-oltp-olap': {
+    Content: lazyLesson(() => import('./clickhouse2OltpOlap'), 'Clickhouse2OltpOlapContent'),
+  },
+  'clickhouse-2-columnar': {
+    Content: lazyLesson(() => import('./clickhouse2Columnar'), 'Clickhouse2ColumnarContent'),
+  },
+  'clickhouse-2-architecture': {
+    Content: lazyLesson(
+      () => import('./clickhouse2Architecture'),
+      'Clickhouse2ArchitectureContent',
+    ),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
