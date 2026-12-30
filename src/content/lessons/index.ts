@@ -1083,6 +1083,30 @@ export const lessonContents: Record<string, LessonContent> = {
       'Clickhouse2FirstTableContent',
     ),
   },
+  'clickhouse-2-merge-tree': {
+    Content: lazyLesson(
+      () => import('./clickhouse2MergeTree'),
+      'Clickhouse2MergeTreeContent',
+    ),
+  },
+  'clickhouse-2-batching': {
+    Content: lazyLesson(() => import('./clickhouse2Batching'), 'Clickhouse2BatchingContent'),
+  },
+  'clickhouse-2-engines': {
+    Content: lazyLesson(() => import('./clickhouse2Engines'), 'Clickhouse2EnginesContent'),
+  },
+  'clickhouse-2-ttl-mutation': {
+    Content: lazyLesson(
+      () => import('./clickhouse2TtlMutation'),
+      'Clickhouse2TtlMutationContent',
+    ),
+  },
+  'clickhouse-2-observability': {
+    Content: lazyLesson(
+      () => import('./clickhouse2Observability'),
+      'Clickhouse2ObservabilityContent',
+    ),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {

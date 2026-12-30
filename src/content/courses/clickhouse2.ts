@@ -155,6 +155,64 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
       },
     ],
   },
+  {
+    id: 'clickhouse-2-chapter-4',
+    title: 'فصل چهارم — موتور ذخیره‌سازی MergeTree و چرخه‌ی merge',
+    description:
+      'از لحظه‌ی رسیدن یک INSERT تا ساخت part روی دیسک و ادغام پس‌زمینه؛ درج دسته‌ای و مرز Too many parts، خانواده‌ی موتورهای MergeTree، TTL و mutation، و پایش آنچه پشت صحنه می‌گذرد.',
+    lessons: [
+      {
+        id: 'clickhouse-2-merge-tree',
+        slug: 'clickhouse-2-merge-tree',
+        title: 'داخل MergeTree، از درج تا دیسک',
+        description:
+          'هر INSERT یک part مستقل می‌سازد: فایل جدا برای هر ستون، مرتب بر اساس ORDER BY و ایندکس خلوت گرنول‌ها. درج چیزی را بازنویسی نمی‌کند و حلقه‌ی merge در پس‌زمینه بخش‌های کوچک را ادغام می‌کند.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-4',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-batching',
+        slug: 'clickhouse-2-batching',
+        title: 'درج درست، درج غلط و مرز Too many parts',
+        description:
+          'درج ردیف‌به‌ردیف سریع‌ترین راه خراب کردن جدول است. قاعده‌ی دسته‌های ده‌هزار تا یک‌میلیون ردیفی، بافر در سمت تولیدکننده، مرز درج‌های هم‌زمان و پرهیز از دسته‌های بیش‌ازحد بزرگ.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-4',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-engines',
+        slug: 'clickhouse-2-engines',
+        title: 'خانواده‌ی MergeTree، یک موتور نیست، یک خانواده است',
+        description:
+          'تفاوت منطق ادغام در ReplacingMergeTree، SummingMergeTree، AggregatingMergeTree، CollapsingMergeTree و VersionedCollapsingMergeTree و اینکه چرا این‌ها ابزار فشرده‌سازی در زمان merge‌اند، نه شبیه‌سازی UPDATE.',
+        readingTime: 7,
+        sectionId: 'clickhouse-2-chapter-4',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-ttl-mutation',
+        slug: 'clickhouse-2-ttl-mutation',
+        title: 'TTL، mutation و حذف داده',
+        description:
+          'TTL حذف خودکار داده‌ی قدیمی و ستون‌ها را هم‌گام با merge انجام می‌دهد و در هم‌راستایی با پارتیشن ارزان می‌شود. در مقابل، mutation کل بخش‌ها را برای تغییر یک ردیف بازنویسی می‌کند و باید استثنا بماند.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-4',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-observability',
+        slug: 'clickhouse-2-observability',
+        title: 'دیدن آنچه در پس‌زمینه می‌گذرد',
+        description:
+          'سه جدول سیستمی system.parts، system.merges و system.mutations و سه کوئری پایش ثابت بانک آرین برای تعداد بخش‌های فعال، ادغام‌های در حال اجرا و حجم دیسک بر حسب ماه.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-4',
+        status: 'published',
+      },
+    ],
+  },
 ]
 
 export const clickhouse2Course: Course = {
@@ -165,7 +223,7 @@ export const clickhouse2Course: Course = {
   description:
     'از بحران گزارش‌گیری در بانک آرین تا معماری و جایگاه ClickHouse در پشته‌ی داده؛ نسخه‌ی دوم دوره‌ی ClickHouse با روایت فصل‌به‌فصل و تمرکز بر اصول طراحی.',
   longDescription:
-    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی و طراحی جدول می‌پردازند: نوع داده‌ها، Nullable، ORDER BY، پارتیشن‌بندی و ساخت اولین جدول.',
+    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی و طراحی جدول می‌پردازند: نوع داده‌ها، Nullable، ORDER BY، پارتیشن‌بندی و ساخت اولین جدول. فصل چهارم سراغ قلب موتور می‌رود: ساخت part و چرخه‌ی merge، درج دسته‌ای و مرز Too many parts، خانواده‌ی MergeTree، TTL و mutation و پایش پس‌زمینه.',
   level: 'از پایه تا عملیات',
   icon: 'clickhouse',
   sections: clickhouse2SectionsInput.map((section) => ({
