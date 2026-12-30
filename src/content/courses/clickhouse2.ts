@@ -97,6 +97,64 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
       },
     ],
   },
+  {
+    id: 'clickhouse-2-chapter-3',
+    title: 'فصل سوم — مدل داده و طراحی جدول',
+    description:
+      'انتخاب نوع داده‌های دقیق و کم‌هزینه، پرهیز از Nullable گران، تفاوت ORDER BY با کلید اصلی و ایندکس خلوت گرنول‌ها، پارتیشن‌بندی برای مدیریت داده، و ساخت اولین جدول بانک آرین.',
+    lessons: [
+      {
+        id: 'clickhouse-2-data-types',
+        slug: 'clickhouse-2-data-types',
+        title: 'انتخاب نوع داده، جایی که پول از دست می‌رود',
+        description:
+          'چرا مبلغ باید Decimal باشد نه Float، چرا اعداد صحیح را باریک می‌گیریم، LowCardinality چه وقت کمک می‌کند و چه وقت دیکشنری گران می‌شود، و تفاوت String با FixedString.',
+        readingTime: 5,
+        sectionId: 'clickhouse-2-chapter-3',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-nullable',
+        slug: 'clickhouse-2-nullable',
+        title: 'Nullable، و چرا از آن فرار می‌کنیم',
+        description:
+          'Nullable در ClickHouse کار می‌کند اما یک بیت‌نقشه جدا برای هر ردیف نگه می‌دارد: خواندن گران‌تر و فشرده‌سازی بدتر. راه‌های جایگزین مثل مقدار پیش‌فرض معنادار و ستون بولی جداگانه.',
+        readingTime: 5,
+        sectionId: 'clickhouse-2-chapter-3',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-order-by',
+        slug: 'clickhouse-2-order-by',
+        title: 'ORDER BY و کلید اصلی، برخلاف آنچه می‌شناسید',
+        description:
+          'در ClickHouse کلید مرتب‌سازی یکتایی نیست؛ تعیین می‌کند داده روی دیسک چطور مرتب شود. ایندکس خلوت گرنول‌ها چطور کار می‌کند و چرا ترتیب ستون‌ها در ORDER BY همه‌چیز را عوض می‌کند.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-3',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-partition',
+        slug: 'clickhouse-2-partition',
+        title: 'PARTITION BY، تقسیم داده برای مدیریت نه برای سرعت',
+        description:
+          'پارتیشن در ClickHouse پوشه‌های جدا روی دیسک است و عمدتاً ابزار مدیریت داده است: حذف سریع داده قدیمی، کنترل تعداد پارتیشن‌ها و هم‌راستایی با TTL.',
+        readingTime: 5,
+        sectionId: 'clickhouse-2-chapter-3',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-first-table',
+        slug: 'clickhouse-2-first-table',
+        title: 'ساخت اولین جدول بانک آرین و بررسی آن',
+        description:
+          'همه تصمیم‌های فصل را روی هم می‌گذاریم: تعریف جدول تراکنش‌ها با MergeTree، بررسی با DESCRIBE TABLE و system.parts، درج دسته‌ای و پرهیز از Too many parts.',
+        readingTime: 6,
+        sectionId: 'clickhouse-2-chapter-3',
+        status: 'published',
+      },
+    ],
+  },
 ]
 
 export const clickhouse2Course: Course = {
@@ -107,7 +165,7 @@ export const clickhouse2Course: Course = {
   description:
     'از بحران گزارش‌گیری در بانک آرین تا معماری و جایگاه ClickHouse در پشته‌ی داده؛ نسخه‌ی دوم دوره‌ی ClickHouse با روایت فصل‌به‌فصل و تمرکز بر اصول طراحی.',
   longDescription:
-    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی، مدل ذخیره‌سازی و طراحی جدول می‌پردازند.',
+    'نسخه‌ی دوم دوره‌ی ClickHouse با یک روایت تازه شروع می‌شود: بانکی با ده شعبه و روزانه چهار میلیون تراکنش که روی PostgreSQL به مشکل گزارش‌گیری می‌خورد. در فصل اول می‌بینیم چرا تفاوت OLTP و OLAP ساختاری است، ذخیره‌سازی ستونی چه مزیت‌ها و هزینه‌هایی دارد و ClickHouse دقیقاً کجای معماری داده قرار می‌گیرد. فصل‌های بعدی به نصب و راه‌اندازی و طراحی جدول می‌پردازند: نوع داده‌ها، Nullable، ORDER BY، پارتیشن‌بندی و ساخت اولین جدول.',
   level: 'از پایه تا عملیات',
   icon: 'clickhouse',
   sections: clickhouse2SectionsInput.map((section) => ({

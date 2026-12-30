@@ -1065,6 +1065,24 @@ export const lessonContents: Record<string, LessonContent> = {
   'clickhouse-2-client': {
     Content: lazyLesson(() => import('./clickhouse2Client'), 'Clickhouse2ClientContent'),
   },
+  'clickhouse-2-data-types': {
+    Content: lazyLesson(() => import('./clickhouse2DataTypes'), 'Clickhouse2DataTypesContent'),
+  },
+  'clickhouse-2-nullable': {
+    Content: lazyLesson(() => import('./clickhouse2Nullable'), 'Clickhouse2NullableContent'),
+  },
+  'clickhouse-2-order-by': {
+    Content: lazyLesson(() => import('./clickhouse2OrderBy'), 'Clickhouse2OrderByContent'),
+  },
+  'clickhouse-2-partition': {
+    Content: lazyLesson(() => import('./clickhouse2Partition'), 'Clickhouse2PartitionContent'),
+  },
+  'clickhouse-2-first-table': {
+    Content: lazyLesson(
+      () => import('./clickhouse2FirstTable'),
+      'Clickhouse2FirstTableContent',
+    ),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
