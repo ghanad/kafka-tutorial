@@ -49,6 +49,54 @@ const clickhouse2SectionsInput: CourseSectionInput[] = [
       },
     ],
   },
+  {
+    id: 'clickhouse-2-chapter-2',
+    title: 'فصل دوم — نصب و راه‌اندازی',
+    description:
+      'نصب باینری روی لینوکس، اجرای Docker با volume و شبکهٔ درست، شناخت مسیرهای تنظیمات و داده، و کار روزمره با clickhouse-client تا اولین کوئری.',
+    lessons: [
+      {
+        id: 'clickhouse-2-binary-install',
+        slug: 'clickhouse-2-binary-install',
+        title: 'نصب با باینری روی لینوکس',
+        description:
+          'روی یک ماشین Ubuntu با ۸ هسته، ۳۲ گیگابایت رم و SSD شروع می‌کنیم: افزودن مخزن رسمی یا نصب آفلاین بستهٔ deb، مدیریت سرویس با systemd، کاربر clickhouse، گوش دادن روی loopback و بررسی با SELECT 1.',
+        readingTime: 5,
+        sectionId: 'clickhouse-2-chapter-2',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-docker-install',
+        slug: 'clickhouse-2-docker-install',
+        title: 'نصب با Docker',
+        description:
+          'دو تلهٔ Docker در ClickHouse: نگهداری داده با volume های جدا برای داده، تنظیمات و لاگ، و تصویر رسمی که هم سرور دارد هم کلاینت. به‌علاوه شبکهٔ مشترک با Kafka و انتخاب بین باینری و Docker.',
+        readingTime: 5,
+        sectionId: 'clickhouse-2-chapter-2',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-config-layout',
+        slug: 'clickhouse-2-config-layout',
+        title: 'ساختار دایرکتوری و فایل‌های تنظیمات',
+        description:
+          'سه مسیر مهم ClickHouse: تنظیمات در /etc/clickhouse-server با config.xml و users.xml و پوشه‌های config.d و users.d، داده در /var/lib/clickhouse با data و metadata و store، و لاگ در /var/log/clickhouse-server.',
+        readingTime: 5,
+        sectionId: 'clickhouse-2-chapter-2',
+        status: 'published',
+      },
+      {
+        id: 'clickhouse-2-client',
+        slug: 'clickhouse-2-client',
+        title: 'clickhouse-client و اولین کوئری',
+        description:
+          'اتصال با پروتکل بومی، تفاوت semicolon با psql، دستورهای روزمره مثل SHOW و DESCRIBE، جدول‌های سیستمی system.parts و system.tables، انتخاب FORMAT خروجی و عادت‌های خوب برای کوئری‌زدن.',
+        readingTime: 5,
+        sectionId: 'clickhouse-2-chapter-2',
+        status: 'published',
+      },
+    ],
+  },
 ]
 
 export const clickhouse2Course: Course = {

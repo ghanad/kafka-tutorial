@@ -1044,6 +1044,27 @@ export const lessonContents: Record<string, LessonContent> = {
       'Clickhouse2ArchitectureContent',
     ),
   },
+  'clickhouse-2-binary-install': {
+    Content: lazyLesson(
+      () => import('./clickhouse2BinaryInstall'),
+      'Clickhouse2BinaryInstallContent',
+    ),
+  },
+  'clickhouse-2-docker-install': {
+    Content: lazyLesson(
+      () => import('./clickhouse2DockerInstall'),
+      'Clickhouse2DockerInstallContent',
+    ),
+  },
+  'clickhouse-2-config-layout': {
+    Content: lazyLesson(
+      () => import('./clickhouse2ConfigLayout'),
+      'Clickhouse2ConfigLayoutContent',
+    ),
+  },
+  'clickhouse-2-client': {
+    Content: lazyLesson(() => import('./clickhouse2Client'), 'Clickhouse2ClientContent'),
+  },
 }
 
 export function getLessonContent(slug: string): LessonContent | undefined {
