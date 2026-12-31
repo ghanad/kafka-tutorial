@@ -15,9 +15,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        نقطهٔ شروع: گزارش هفتگی «تراکنش‌های یک کد ملی» هنوز کند است. قبل از هر تغییری،
-        اندازه گرفتیم: در <Ltr>system.query_log</Ltr> این الگو هر هفته ده‌ها بار تکرار
-        می‌شود و هر بار ۱۲ گیگابایت از دیسک می‌خواند.
+        نقطهٔ شروع در سناریوی آموزشی: گزارش هفتگی «تراکنش‌های یک مشتری» هنوز کند
+        است. مشتری با <Ltr>customer_id</Ltr> پایدار مشخص می‌شود و کد ملی فقط در سرویس
+        هویت به آن تبدیل می‌شود. فرض اندازه‌گیری نمایشی: در{' '}
+        <Ltr>system.query_log</Ltr> این الگو هر هفته ده‌ها بار تکرار می‌شود و هر بار
+        حدود ۱۲ گیگابایت از دیسک می‌خواند.
       </>
     ),
     mode: 'sep',
@@ -26,10 +28,12 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        نشانهٔ اول: کوئری روی ستونی فیلتر می‌زند که در <Ltr>ORDER BY</Ltr> جدول اصلی
-        نیست. راه‌حل، تغییر متن کوئری نیست؛ ساخت جدول دوم{' '}
-        <Ltr>tx_by_national_id</Ltr> با <Ltr>ORDER BY (national_id, created_at)</Ltr>{' '}
-        و هدایت درج با یک <Ltr>Materialized View</Ltr> است.
+        نشانهٔ اول: کوئری روی <Ltr>customer_id</Ltr> فیلتر می‌زند که در{' '}
+        <Ltr>ORDER BY</Ltr> جدول پایه یعنی <Ltr>(branch, tx_day, tx_time)</Ltr> نیست.
+        تغییر متن کوئری کافی نیست؛ گزینه‌ها جدول دوم با{' '}
+        <Ltr>ORDER BY (customer_id, tx_day, tx_time)</Ltr> یا <Ltr>Projection</Ltr>
+        است. در این سناریو، بانک آرین جدول دوم <Ltr>tx_by_customer</Ltr> را با{' '}
+        <Ltr>Materialized View</Ltr> انتخاب می‌کند.
       </>
     ),
     mode: 'sign',
@@ -38,9 +42,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        نتیجهٔ نشانهٔ اول: همان گزارش حالا از ۱۲۰ بخش و ۷۲۰ میلیون ردیف به ۱ بخش و
-        ۴۰ هزار ردیف رسیده است. تکرار داده در <Ltr>ClickHouse</Ltr> ارزان است و برای
-        گزارش‌های پرتکرار کاملاً توجیه دارد.
+        نتیجهٔ نشانهٔ اول در این مثال نمایشی: همان گزارش از ۱۲۰ بخش و ۷۲۰ میلیون
+        ردیف به ۱ بخش و ۴۰ هزار ردیف می‌رسد؛ این برآورد سناریویی است نه بنچمارک.
+        جدول دوم هزینهٔ نوشتن، <Ltr>merge</Ltr>، فضا و بازسازی اصلاحات دارد و فقط
+        وقتی توجیه دارد که گزارش پرتکرار باشد و هزینه و معیار سرویس با اندازه‌گیری
+        سنجیده شود.
       </>
     ),
     mode: 'sign',
@@ -49,9 +55,12 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        نشانهٔ دوم: گزارش‌های گردش ماهانه و فصلی هر بار میلیون‌ها ردیف را از جدول خام
-        جمع می‌زنند. اینجا جدول متریک روزانه با <Ltr>SummingMergeTree</Ltr> ساخته
-        می‌شود که جمع و شمارش را ذخیره می‌کند و گزارش‌های بزرگ از آن می‌خوانند.
+        نشانهٔ دوم: در این سناریو، گزارش‌های گردش ماهانه و فصلی هر بار میلیون‌ها ردیف
+        را از جدول پایه جمع می‌زنند. جدول متریک روزانه با{' '}
+        <Ltr>SummingMergeTree</Ltr> جمع و شمارش را ذخیره می‌کند. این جدول باید از
+        مبنای وضعیت معتبر پر شود؛ <Ltr>SummingMergeTree</Ltr> و{' '}
+        <Ltr>Materialized View</Ltr> تکرار یا نسخهٔ قدیمی را حذف نمی‌کنند و اصلاح
+        داده نیاز به بازسازی کنترل‌شدهٔ محدودهٔ متأثر دارد.
       </>
     ),
     mode: 'sign',
@@ -60,10 +69,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        نشانهٔ سوم: جدول اصلی پر از ستون‌های جزئیات سنگین است که در گزارش‌ها استفاده
-        نمی‌شوند. آن‌ها را به جدول همراه <Ltr>tx_details</Ltr> با{' '}
-        <Ltr>TTL</Ltr> هفت‌روزه منتقل می‌کنیم؛ جدول اصلی باریک و فشرده می‌ماند و
-        فقط برای دیدن جزئیات یک تراکنش به جدول همراه می‌رویم.
+        نشانهٔ سوم: اگر بیشتر گزارش‌ها به ستون‌های جزئیات سنگین نیاز ندارند، آن‌ها
+        را به جدول همراه <Ltr>tx_details</Ltr> با <Ltr>TTL</Ltr> هفت‌روزه منتقل
+        می‌کنیم. در این سناریو جدول اصلی باریک‌تر و فشرده‌تر می‌شود؛ اما اگر گزارش‌ها
+        زیاد به جزئیات نیاز داشته باشند، جداسازی هزینهٔ <Ltr>JOIN</Ltr> یا خواندن
+        دو جدول را اضافه می‌کند.
       </>
     ),
     mode: 'sign',
@@ -83,10 +93,9 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        در بانک آرین یک بار تیم بدون اندازه‌گیری نیمی از جدول‌های تجمیعی را بازسازی
-        کرد و بعد فهمید فقط دو تا از آن‌ها را کسی استفاده می‌کرد. هر جدول متریک
-        اضافه، در هر درج و <Ltr>merge</Ltr> هزینه دارد؛ هشت جدول بی‌استفاده یعنی
-        هشت برابر هزینهٔ نگهداری بی‌دلیل.
+        در یک سناریوی فرضی، تیمی بدون اندازه‌گیری چند جدول تجمیعی می‌سازد و بعد
+        می‌فهمد فقط دو جدول استفاده می‌شوند. هر جدول متریک اضافه، در هر درج و{' '}
+        <Ltr>merge</Ltr> هزینه دارد؛ هر جدول بی‌استفاده یعنی هزینهٔ نگهداری بی‌دلیل.
       </>
     ),
     mode: 'unused',
@@ -106,11 +115,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        قاعدهٔ نهایی: در <Ltr>ClickHouse</Ltr> تصمیم نهایی معمولاً تغییر ساختار جدول
-        است، نه تغییر متن کوئری. <Ltr>SELECT *</Ltr> را کنار بگذارید، فیلترها را در
-        <Ltr>WHERE</Ltr> بگذارید، <Ltr>JOIN</Ltr> را از مسیر گزارش حذف کنید و برای
-        هر تغییر جدول، اول با <Ltr>query_log</Ltr> و <Ltr>EXPLAIN ESTIMATE</Ltr>{' '}
-        اندازه بگیرید.
+        قاعدهٔ نهایی: وقتی <Ltr>query_log</Ltr> و <Ltr>EXPLAIN</Ltr> نشان دادند متن
+        کوئری مشکل را حل نمی‌کند، تغییر ساختار جدول را با اندازه‌گیری بسنجید.
+        گزینه‌های تغییر متن، جدول دوم یا <Ltr>Projection</Ltr>، جدول متریک، جدول
+        همراه، افزایش منابع و «فعلاً هیچ‌کاری نکردن» را کنار هم بگذارید.
       </>
     ),
     mode: 'rule',
@@ -134,34 +142,34 @@ function SignView({ variant }: { variant: number }) {
           جدول اصلی tx
         </text>
         <text x={46} y={108} fontSize={8.3} className="fill-slate-700 font-mono dark:fill-slate-200">
-          ORDER BY (branch, created_at, type)
+          ORDER BY (branch, tx_day, tx_time)
         </text>
         <text x={46} y={134} fontSize={8.3} className="fill-slate-700 dark:fill-slate-200">
-          WHERE national_id = ...
+          WHERE customer_id = ...
         </text>
         <text x={46} y={160} fontSize={8.3} className="fill-rose-700 dark:fill-rose-300">
-          ۱۲۰ / ۱۲۰ بخش · ۱۲٫۴ GB
+          ۱۲۰ / ۱۲۰ بخش · ۱۲٫۴ GB (نمایشی)
         </text>
 
         <Arrow x1={322} y1={122} x2={356} y2={122} />
 
         <rect x={366} y={54} width={286} height={136} rx={8} strokeWidth={1.4} className={boxClass('ok')} />
         <text x={509} y={82} textAnchor="middle" fontSize={9.2} fontWeight={700} className="fill-emerald-800 dark:fill-emerald-200">
-          جدول دوم tx_by_national_id
+          جدول دوم tx_by_customer
         </text>
         <text x={384} y={108} fontSize={8.3} className="fill-slate-700 font-mono dark:fill-slate-200">
-          ORDER BY (national_id, created_at)
+          ORDER BY (customer_id, tx_day, tx_time)
         </text>
         <text x={384} y={134} fontSize={8.3} className="fill-slate-700 dark:fill-slate-200">
-          fed by Materialized View
+          fed by MV (یا Projection)
         </text>
         <text x={384} y={160} fontSize={8.3} className="fill-emerald-700 dark:fill-emerald-300">
-          ۱ / ۱۲۰ بخش · ۱٫۲ MB
+          ۱ / ۱۲۰ بخش · ۱٫۲ MB (نمایشی)
         </text>
 
         <rect x={28} y={212} width={624} height={56} rx={8} strokeWidth={1.2} className={boxClass('idle')} />
         <text x={46} y={236} fontSize={8.7} className="fill-slate-700 dark:fill-slate-200">
-          تکرار داده در ClickHouse ارزان است؛ برای گزارش پرتکرار، جدول دوم با ترتیب مناسب می‌سازیم.
+          برای گزارش پرتکرار، جدول دوم (یا Projection) گزینه‌ی آزمون‌شدنی است؛ هزینه‌اش را اندازه بگیریم.
         </text>
         <text x={46} y={256} fontSize={8.3} className="fill-slate-500 dark:fill-slate-400">
           تغییر متن کوئری روی جدول اصلی هیچ بخشی را حذف نمی‌کند.
@@ -173,7 +181,7 @@ function SignView({ variant }: { variant: number }) {
     return (
       <>
         <text x={30} y={36} fontSize={9} fontWeight={700} className="fill-slate-700 dark:fill-slate-200">
-          نتیجه: از جدول خام به جدول دوم
+          نتیجهٔ نمایشی: از جدول پایه به جدول دوم
         </text>
         <rect x={28} y={54} width={286} height={132} rx={8} strokeWidth={1.3} className={boxClass('bad')} />
         <text x={171} y={82} textAnchor="middle" fontSize={9} fontWeight={700} className="fill-rose-800 dark:fill-rose-200">
@@ -183,10 +191,10 @@ function SignView({ variant }: { variant: number }) {
           ۱۲۰ بخش · ۷۲۰M ردیف
         </text>
         <text x={46} y={138} fontSize={8.5} className="fill-slate-700 dark:fill-slate-200">
-          ۱۲٫۴ GB خواندن · چند ثانیه
+          ۱۲٫۴ GB خواندن · در مثال: چند ثانیه (نمایشی)
         </text>
         <text x={46} y={164} fontSize={8.5} className="fill-rose-700 dark:fill-rose-300">
-          گزارش کد ملی کند بود و رد شد
+          گزارش مشتری کند بود و معیار سرویس را از دست می‌داد
         </text>
 
         <Arrow x1={322} y1={120} x2={356} y2={120} />
@@ -199,10 +207,10 @@ function SignView({ variant }: { variant: number }) {
           ۱ بخش · ۴۰K ردیف
         </text>
         <text x={384} y={138} fontSize={8.5} className="fill-slate-700 dark:fill-slate-200">
-          ۱٫۲ MB خواندن · میلی‌ثانیه
+          ۱٫۲ MB خواندن · کمتر (نمایشی)
         </text>
         <text x={384} y={164} fontSize={8.5} className="fill-emerald-700 dark:fill-emerald-300">
-          همان گزارش، صدها برابر سبک‌تر
+          در این مثال، خواندن بسیار کمتر
         </text>
 
         <rect x={28} y={210} width={624} height={54} rx={8} strokeWidth={1.2} className={boxClass('idle')} />
@@ -223,19 +231,19 @@ function SignView({ variant }: { variant: number }) {
         </text>
         <rect x={28} y={54} width={252} height={140} rx={8} strokeWidth={1.3} className={boxClass('idle')} />
         <text x={154} y={82} textAnchor="middle" fontSize={9} fontWeight={700} className="fill-slate-700 font-mono dark:fill-slate-200">
-          tx (raw)
+          tx (مبنای معتبر)
         </text>
         <text x={44} y={110} fontSize={8.3} className="fill-slate-700 dark:fill-slate-200">
           ۷۲۰M ردیف · ۱۲۰ بخش
         </text>
         <text x={44} y={136} fontSize={8.3} className="fill-slate-700 dark:fill-slate-200">
-          گزارش نودروزه هر بار
+          در مثال، گزارش نودروزه هر بار
         </text>
         <text x={44} y={158} fontSize={8.3} className="fill-rose-700 dark:fill-rose-300">
           میلیون‌ها ردیف جمع می‌زند
         </text>
         <text x={44} y={180} fontSize={8.3} className="fill-slate-500 dark:fill-slate-400">
-          چند ثانیه
+          در مثال: چند ثانیه
         </text>
 
         <Arrow x1={288} y1={124} x2={340} y2={124} />
@@ -245,21 +253,21 @@ function SignView({ variant }: { variant: number }) {
           tx_daily_metric (SummingMergeTree)
         </text>
         <text x={366} y={110} fontSize={8.3} className="fill-slate-700 dark:fill-slate-200">
-          ۲٫۷K ردیف · جمع و شمارش
+          ۲٫۷K ردیف · جمع و شمارش (نمایشی)
         </text>
         <text x={366} y={136} fontSize={8.3} className="fill-slate-700 dark:fill-slate-200">
           گزارش نودروزه از جدول کوچک
         </text>
         <text x={366} y={158} fontSize={8.3} className="fill-emerald-700 dark:fill-emerald-300">
-          چند میلی‌ثانیه
+          در مثال: کمتر
         </text>
         <text x={366} y={180} fontSize={8.3} className="fill-slate-500 dark:fill-slate-400">
-          Materialized View روی درج
+          MV از مبنای معتبر + بازسازی اصلاحات
         </text>
 
         <rect x={28} y={216} width={624} height={52} rx={8} strokeWidth={1.2} className={boxClass('idle')} />
         <text x={46} y={240} fontSize={8.7} className="fill-slate-700 dark:fill-slate-200">
-          جدول متریک باید جمع‌پذیر باشد: جمع و شمارش، صورت و مخرج، یا AggregateFunction state.
+          جدول متریک باید از مبنای معتبر پر و جمع‌پذیر باشد: جمع و شمارش، صورت و مخرج، یا AggregateFunction state.
         </text>
         <text x={46} y={258} fontSize={8.3} className="fill-slate-500 dark:fill-slate-400">
           هر جدول متریک از یک گزارش واقعی متولد می‌شود، نه از حدس.
@@ -277,10 +285,10 @@ function SignView({ variant }: { variant: number }) {
         یک جدول پهن
       </text>
       <text x={46} y={110} fontSize={8.3} className="fill-slate-700 font-mono dark:fill-slate-200">
-        tx_id, created_at, branch, ...
+        tx_id, tx_time, branch, ...
       </text>
       <text x={46} y={134} fontSize={8.3} className="fill-rose-700 font-mono dark:fill-rose-300">
-        payload String · description String
+        payload String · details String
       </text>
       <text x={46} y={160} fontSize={8.3} className="fill-slate-700 dark:fill-slate-200">
         جزئیات سنگین در همهٔ گزارش‌ها
@@ -299,10 +307,10 @@ function SignView({ variant }: { variant: number }) {
         tx: ستون‌های گزارش‌ها
       </text>
       <text x={384} y={130} fontSize={8.3} className="fill-slate-700 font-mono dark:fill-slate-200">
-        tx_details: payload, description
+        tx_details: payload, details
       </text>
       <text x={384} y={156} fontSize={8.3} className="fill-emerald-700 dark:fill-emerald-300">
-        TTL created_at + INTERVAL 7 DAY
+        TTL tx_day + INTERVAL 7 DAY
       </text>
       <text x={384} y={180} fontSize={8.3} className="fill-slate-500 dark:fill-slate-400">
         فقط برای دیدن جزئیات یک تراکنش
@@ -310,7 +318,7 @@ function SignView({ variant }: { variant: number }) {
 
       <rect x={28} y={216} width={624} height={52} rx={8} strokeWidth={1.2} className={boxClass('idle')} />
       <text x={46} y={240} fontSize={8.7} className="fill-slate-700 dark:fill-slate-200">
-        جدول اصلی باریک‌تر یعنی فشرده‌سازی بهتر و خواندن ارزان‌تر برای گزارش‌ها.
+        در این مثال، جدول اصلی باریک‌تر و فشرده‌تر می‌شود؛ اگر گزارش‌ها به جزئیات نیاز داشته باشند، هزینه‌ی جداسازی را بسنجید.
       </text>
       <text x={46} y={258} fontSize={8.3} className="fill-slate-500 dark:fill-slate-400">
         جزئیات سنگین فقط وقتی خوانده می‌شود که واقعاً لازم باشد.
@@ -329,7 +337,7 @@ function MeasureView() {
   return (
     <>
       <text x={30} y={36} fontSize={9} fontWeight={700} className="fill-slate-700 dark:fill-slate-200">
-        قدم اول: system.query_log — چه چیزی واقعاً سنگین است؟
+        قدم اول: system.query_log — چه چیزی واقعاً سنگین است؟ (اعداد نمایشی)
       </text>
       <rect x={28} y={52} width={624} height={30} rx={6} strokeWidth={1.1} className={boxClass('active')} />
       {['hash', 'runs', 'total_bytes', 'pattern'].map((header, index) => (
@@ -385,11 +393,11 @@ function MeasureView() {
 
 function UnusedView({ variant }: { variant: number }) {
   const metricTables = [
-    { name: 'tx_daily_branch', used: false },
+    { name: 'tx_daily_branch', used: true },
     { name: 'tx_hourly_channel', used: true },
     { name: 'tx_amount_type', used: false },
     { name: 'tx_weekly_region', used: false },
-    { name: 'tx_daily_channel', used: true },
+    { name: 'tx_daily_channel', used: false },
     { name: 'tx_monthly_type', used: false },
   ]
   const usedTables = [
@@ -475,7 +483,7 @@ function RuleView() {
       {[
         ['اندازه بگیر', 'system.query_log → read_bytes, read_rows, duration'],
         ['تأیید کن', 'EXPLAIN ESTIMATE → فیلتر چند بخش را حذف کرد؟'],
-        ['تصمیم بگیر', 'ستون خارج از کلید → جدول دوم · بازهٔ بزرگ → جدول متریک'],
+        ['تصمیم بگیر', 'گزینه‌ها: هیچ‌کاری · تغییر متن · مدل داده · متریک · منابع'],
         ['سبک کن', 'ستون‌های سنگین کم‌مصرف → جدول همراه یا TTL کوتاه‌تر'],
       ].map(([title, detail], index) => (
         <g key={title}>
@@ -497,7 +505,7 @@ function RuleView() {
         </g>
       ))}
       <text x={30} y={288} fontSize={8.4} className="fill-slate-500 dark:fill-slate-400">
-        متن کوئری را وقتی عوض کنید که خواندن کمتر شود؛ اگر ساختار جدول مانع است، جدول را عوض کنید.
+        اگر تغییر متن کوئری خواندن را کافی کم کرد، جدول را عوض نکنید؛ تغییر ساختار را با query_log و EXPLAIN بسنجید.
       </text>
     </>
   )
@@ -524,19 +532,19 @@ export function Clickhouse2TableOptimizationExplainer() {
           query_log → EXPLAIN ESTIMATE → second table / metric table / companion table
         </span>
       }
-      footnote="سناریو و اعداد بر اساس روایت بانک آرین ساده شده‌اند؛ معیار تصمیم، بار واقعی گزارش‌ها در query_log است."
+      footnote="سناریوی آموزشی بانک آرین و اعداد نمایشی‌اند، نه بنچمارک؛ معیار تصمیم، بار واقعی گزارش‌ها در query_log و سنجش هزینه است."
     >
       {snapshot.mode === 'sep' ? (
         <>
           <text x={30} y={36} fontSize={9} fontWeight={700} className="fill-slate-700 dark:fill-slate-200">
-            گزارش کد ملی: نقطهٔ شروع
+            گزارش مشتری: نقطهٔ شروع
           </text>
           <rect x={28} y={56} width={286} height={140} rx={8} strokeWidth={1.3} className={boxClass('warn')} />
           <text x={171} y={84} textAnchor="middle" fontSize={9} fontWeight={700} className="fill-amber-800 dark:fill-amber-200">
-            هر هفته ده‌ها اجرا
+            فرض سناریو: ده‌ها اجرا در هفته
           </text>
           <text x={46} y={112} fontSize={8.4} className="fill-slate-700 dark:fill-slate-200">
-            هر اجرا: ۱۲ گیگابایت خواندن
+            هر اجرا: حدود ۱۲ گیگابایت (نمایشی)
           </text>
           <text x={46} y={136} fontSize={8.4} className="fill-slate-700 dark:fill-slate-200">
             از ۱۲۰ بخش جدول خام
@@ -559,7 +567,7 @@ export function Clickhouse2TableOptimizationExplainer() {
           </text>
           <rect x={28} y={216} width={624} height={54} rx={8} strokeWidth={1.2} className={boxClass('idle')} />
           <text x={46} y={240} fontSize={8.7} className="fill-slate-700 dark:fill-slate-200">
-            در ClickHouse اغلب بهینه‌سازی کوئری با تغییر جدول حل می‌شود، نه تغییر متن کوئری.
+            گاهی تغییر جدول تنها راه است؛ اما اول گزینه‌های ارزان‌تر و «فعلاً هیچ‌کاری نکردن» را بسنجید.
           </text>
           <text x={46} y={260} fontSize={8.3} className="fill-slate-500 dark:fill-slate-400">
             سه نشانهٔ این تصمیم را در گام‌های بعد می‌بینیم.

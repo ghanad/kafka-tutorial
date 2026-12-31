@@ -7,11 +7,11 @@ import { Ltr } from '../ui/Ltr'
 type Mode =
   | 'setup'
   | 'update'
-  | 'first-write'
   | 'delete'
-  | 'pre-merge-query'
-  | 'report-final'
-  | 'merge'
+  | 'history'
+  | 'latest-state'
+  | 'conflict'
+  | 'report'
   | 'watermark-contrast'
   | 'rule'
 
@@ -24,13 +24,13 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        در <Ltr>PostgreSQL</Ltr> بانک آرین، جدول <Ltr>analytics.tx</Ltr> یک ردیف با
-        شناسهٔ <Ltr>9823411</Ltr> و وضعیت <Ltr>pending</Ltr> دارد. برای{' '}
-        <Ltr>CDC</Ltr>، پایگاه باید با <Ltr>wal_level = logical</Ltr> بالا آمده باشد
-        و <Ltr>Debezium</Ltr> با یک replication slot وصل شده است. اسنپ‌شات اولیه این
-        ردیف را به تاپیک فرستاده و <Ltr>ClickHouse</Ltr> آن را با نسخهٔ{' '}
-        <Ltr>24018400</Ltr> و پرچم حذف صفر در جدول <Ltr>ReplacingMergeTree</Ltr>{' '}
-        نوشته است.
+        در <Ltr>PostgreSQL</Ltr> بانک آرین، جدول <Ltr>core.tx</Ltr> یک ردیف با
+        شناسهٔ <Ltr>9823411</Ltr>، نسخهٔ <Ltr>6</Ltr> و وضعیت <Ltr>pending</Ltr>{' '}
+        دارد. برای <Ltr>CDC</Ltr>، پایگاه با <Ltr>wal_level = logical</Ltr> بالا
+        آمده و <Ltr>Debezium</Ltr> با یک replication slot وصل است. اسنپ‌شات اولیه
+        این ردیف را با <Ltr>op = r</Ltr> و <Ltr>lsn = 24018400</Ltr> به تاپیک
+        فرستاده و ویو آن را به‌صورت ردیف تازه در تاریخچهٔ{' '}
+        <Ltr>analytics.tx_events</Ltr> نوشته است.
       </>
     ),
     mode: 'setup',
@@ -38,11 +38,13 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        برنامه وضعیت تراکنش را در <Ltr>PostgreSQL</Ltr> به <Ltr>approved</Ltr> تغییر
-        می‌دهد. تراکنش در <Ltr>WAL</Ltr> با یک رویداد <Ltr>op = u</Ltr> و شمارهٔ
-        ترتیب <Ltr>lsn = 24018592</Ltr> ثبت می‌شود؛ <Ltr>Debezium</Ltr> آن را از
-        لاگ منطقی می‌خواند و با تصویر قبل و بعد به تاپیک{' '}
-        <Ltr>pg.analytics.tx</Ltr> می‌فرستد.
+        برنامه وضعیت تراکنش را در <Ltr>PostgreSQL</Ltr> به <Ltr>success</Ltr> و
+        نسخهٔ <Ltr>7</Ltr> تغییر می‌دهد. تراکنش در <Ltr>WAL</Ltr> با{' '}
+        <Ltr>op = u</Ltr> و <Ltr>lsn = 24018592</Ltr> ثبت می‌شود؛{' '}
+        <Ltr>Debezium</Ltr> آن را از لاگ منطقی می‌خواند و با تصویر قبل و بعد به
+        تاپیک <Ltr>pg.core.tx</Ltr> می‌فرستد. ویو ردیف تازه‌ای با همان{' '}
+        <Ltr>tx_id</Ltr> و <Ltr>revision = 7</Ltr> به تاریخچه اضافه می‌کند؛ ردیف
+        نسخهٔ ۶ هم می‌ماند.
       </>
     ),
     mode: 'update',
@@ -50,24 +52,13 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        جدول <Ltr>Kafka</Ltr> با قالب <Ltr>JSONAsString</Ltr> پیام را به‌صورت متن
-        خام تحویل می‌دهد و <Ltr>Materialized View</Ltr> شناسه، وضعیت،{' '}
-        <Ltr>lsn</Ltr> و پرچم حذف را از <Ltr>JSON</Ltr> بیرون می‌کشد. جدول مقصد{' '}
-        <Ltr>ReplacingMergeTree(version, is_deleted)</Ltr> حالا برای یک شناسه دو
-        نسخه دارد: <Ltr>pending</Ltr> با نسخهٔ قدیمی‌تر و <Ltr>approved</Ltr> با
-        نسخهٔ <Ltr>24018592</Ltr>. ادغام هنوز انجام نشده است.
-      </>
-    ),
-    mode: 'first-write',
-  },
-  {
-    caption: (
-      <>
         حالا ردیف در <Ltr>PostgreSQL</Ltr> حذف می‌شود. در <Ltr>WAL</Ltr> رویداد{' '}
-        <Ltr>op = d</Ltr> با تصویر قبل و <Ltr>lsn = 24018710</Ltr> ثبت می‌شود؛ چون
-        خود ردیف دیگر در جدول نیست، تنها راه دیدن این حذف همین لاگ است.{' '}
-        <Ltr>Debezium</Ltr> حذف را منتشر می‌کند و ویو ردیفی با{' '}
-        <Ltr>is_deleted = 1</Ltr> در جدول مقصد می‌نویسد.
+        <Ltr>op = d</Ltr> با تصویر قبل و <Ltr>lsn = 24018710</Ltr> ثبت می‌شود؛
+        چون خود ردیف دیگر در جدول نیست، تنها راه دیدن این حذف همین لاگ است. در
+        قرارداد این سناریو فرض می‌کنیم هسته برای حذف هم نسخهٔ تازه (<Ltr>8</Ltr>)
+        و وضعیت <Ltr>deleted</Ltr> تعیین می‌کند؛ ویو این رویداد را به تاریخچه
+        اضافه می‌کند. اگر هسته فقط <Ltr>DELETE</Ltr> فیزیکی بزند و نسخهٔ تازه‌ای
+        نداشته باشد، این قاعده باید جداگانه تعریف شود.
       </>
     ),
     mode: 'delete',
@@ -75,39 +66,48 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        تا وقتی <Ltr>merge</Ltr> جدول مقصد اجرا نشود، سه نسخه از شناسهٔ{' '}
-        <Ltr>9823411</Ltr> در جدول است: <Ltr>pending</Ltr>، <Ltr>approved</Ltr> و
-        ردیف نشان‌دار حذف. کوئری ساده بدون انتخاب آخرین نسخه، هر سه را می‌شمارد و
-        داشبورد مبلغ را چند بار حساب می‌کند. گزارش‌ها باید همیشه آخرین نسخه را بر
-        اساس <Ltr>version</Ltr> انتخاب کنند یا از <Ltr>FINAL</Ltr> استفاده کنند.
+        تاریخچهٔ <Ltr>tx_events</Ltr> حالا سه ردیف از یک تراکنش دارد: نسخه‌های ۶،
+        ۷ و ۸. این تاریخچه برای حسابرسی و بازپخش لازم است، اما جمع ساده روی آن
+        گزارش درست نمی‌دهد؛ چون نسخه‌های قدیمی و در صورت بازخوانی، ردیف‌های تکراری
+        هم در آن هستند. گزارش باید از «آخرین وضعیت معتبر هر <Ltr>tx_id</Ltr>»
+        ساخته شود.
       </>
     ),
-    mode: 'pre-merge-query',
+    mode: 'history',
   },
   {
     caption: (
       <>
-        کوئری گزارش با <Ltr>FINAL</Ltr> آخرین نسخهٔ هر شناسه را می‌گیرد:{' '}
-        <Ltr>approved</Ltr> با نسخهٔ <Ltr>24018592</Ltr>، یا ردیف حذف با نسخهٔ{' '}
-        <Ltr>24018710</Ltr>. چون ستون دوم{' '}
-        <Ltr>ReplacingMergeTree(version, is_deleted)</Ltr> پرچم حذف است، ردیفی که
-        آخرین نسخه‌اش <Ltr>is_deleted = 1</Ltr> باشد در گزارش دیده نمی‌شود. اینجا
-        ردیف حذف‌شده به نتیجه نرسید و داشبورد فقط تراکنش‌های زنده را نشان می‌دهد.
+        بازسازی کنترل‌شده از تاریخچه، برای هر <Ltr>tx_id</Ltr> ردیف با بیشترین{' '}
+        <Ltr>revision</Ltr> را انتخاب می‌کند: اینجا نسخهٔ ۸ با وضعیت{' '}
+        <Ltr>deleted</Ltr>. نتیجه در جدول وضعیت <Ltr>tx_state</Ltr> می‌نشیند و
+        گزارش موفق آن را کنار می‌گذارد. این انتخاب به <Ltr>merge</Ltr>{' '}
+        پس‌زمینه یا <Ltr>FINAL</Ltr> وابسته نیست.
       </>
     ),
-    mode: 'report-final',
+    mode: 'latest-state',
   },
   {
     caption: (
       <>
-        در <Ltr>merge</Ltr> پس‌زمینه، <Ltr>ReplacingMergeTree</Ltr> برای هر شناسه
-        فقط نسخهٔ با بیشترین <Ltr>version</Ltr> را نگه می‌دارد و چون نسخهٔ آخر
-        نشان‌دار حذف است، ردیف از جدول جمع می‌شود. اما merge آنی نیست؛ تا آن لحظه
-        گزارش باید با <Ltr>FINAL</Ltr> یا <Ltr>argMax</Ltr> درست بماند و به زمان
-        merge وابسته نباشد.
+        اگر دو رویداد با یک <Ltr>tx_id</Ltr> و یک <Ltr>revision</Ltr> ولی محتوای
+        متفاوت برسند، این «تعارض» است. نباید یکی را خودسرانه برنده کرد؛ باید
+        قرنطینه و هشدار داد و نسخهٔ درست را از منبع گرفت. تکرار همان{' '}
+        <Ltr>tx_id</Ltr>، <Ltr>revision</Ltr> و محتوا بی‌اثر است.
       </>
     ),
-    mode: 'merge',
+    mode: 'conflict',
+  },
+  {
+    caption: (
+      <>
+        گزارش موفق از <Ltr>tx_state</Ltr> با شرط <Ltr>status = 'success'</Ltr> و
+        مرز روز کاری در <Ltr>Asia/Tehran</Ltr> خوانده می‌شود. اگر بعداً نسخهٔ
+        قدیمی‌تر دیر برسد یا فایل تسویه بازپخش شود، فقط به تاریخچه اضافه می‌شود و
+        چون نسخهٔ بالاتر غالب است، نتیجهٔ نهایی عوض نمی‌شود.
+      </>
+    ),
+    mode: 'report',
   },
   {
     caption: (
@@ -115,9 +115,9 @@ const SNAPSHOTS: Snapshot[] = [
         مقایسه با استخراج دوره‌ای: اگر مسیر ما فقط کوئری{' '}
         <Ltr>WHERE updated_at &gt; last_run</Ltr> از <Ltr>PostgreSQL</Ltr> بود، حذف
         ردیف هرگز دیده نمی‌شد؛ چون ردیفی که حذف شده دیگر در جدول نیست تا خوانده
-        شود. رونوشت قدیمی در <Ltr>ClickHouse</Ltr> برای همیشه زنده می‌ماند. علاوه بر
-        این، چنین کوئری‌هایی به پایگاه تراکنشی بار می‌آورند و ترتیب آپدیت‌های هم‌زمان
-        را هم تضمین نمی‌کنند.
+        شود. رونوشت قدیمی در <Ltr>ClickHouse</Ltr> برای همیشه زنده می‌ماند. علاوه
+        بر این، چنین کوئری‌هایی به پایگاه تراکنشی بار می‌آورند و ترتیب آپدیت‌های
+        هم‌زمان را هم تضمین نمی‌کنند.
       </>
     ),
     mode: 'watermark-contrast',
@@ -125,10 +125,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        سه تصمیم عملی بانک آرین: کلید مرتب‌سازی جدول مقصد شامل شناسهٔ ردیف اصلی باشد
-        تا نسخه‌ها روی هم بیفتند؛ ستون نسخه از چیز قابل‌اعتمادی مثل{' '}
-        <Ltr>lsn</Ltr> یا شمارهٔ تراکنش منبع بیاید، نه از زمان دریافت؛ و منطق حذف
-        صریحاً در ویوها و گزارش‌ها اعمال شود تا داشبورد ردیف حذف‌شده را نشان ندهد.
+        سه تصمیم عملی بانک آرین: هویت کسب‌وکار (<Ltr>tx_id</Ltr> و{' '}
+        <Ltr>revision</Ltr>) از هستهٔ منبع بیاید نه از زمان دریافت؛ تاریخچهٔ
+        append-only کامل نگه داشته شود و جدول‌های گزارش کنترل‌شده از آن بازسازی
+        شوند؛ و سیاست حذف و وضعیت صریحاً در قرارداد و لایهٔ گزارش اعمال شود.
       </>
     ),
     mode: 'rule',
@@ -152,6 +152,7 @@ function Title({ children }: { children: ReactNode }) {
 interface PgRow {
   id: string
   status: string
+  rev: string
   mark?: Mark
 }
 
@@ -170,7 +171,7 @@ function PgTable({ rows }: { rows: PgRow[] }) {
         fontWeight={700}
         className="fill-slate-700 font-mono dark:fill-slate-200"
       >
-        PostgreSQL · analytics.tx
+        PostgreSQL · core.tx
       </text>
       <rect
         x={x}
@@ -181,26 +182,19 @@ function PgTable({ rows }: { rows: PgRow[] }) {
         strokeWidth={1.1}
         className={boxClass('idle')}
       />
-      <text
-        x={x + 56}
-        y={top + 18}
-        textAnchor="middle"
-        fontSize={7.4}
-        fontWeight={700}
-        className="fill-slate-500 font-mono dark:fill-slate-400"
-      >
-        tx_id
-      </text>
-      <text
-        x={x + 142}
-        y={top + 18}
-        textAnchor="middle"
-        fontSize={7.4}
-        fontWeight={700}
-        className="fill-slate-500 font-mono dark:fill-slate-400"
-      >
-        status
-      </text>
+      {['tx_id', 'status', 'rev'].map((header, index) => (
+        <text
+          key={header}
+          x={x + [46, 116, 170][index]}
+          y={top + 18}
+          textAnchor="middle"
+          fontSize={7.2}
+          fontWeight={700}
+          className="fill-slate-500 font-mono dark:fill-slate-400"
+        >
+          {header}
+        </text>
+      ))}
       {rows.map((row, index) => {
         const y = top + rowHeight + 6 + index * (rowHeight + 6)
         return (
@@ -214,24 +208,18 @@ function PgTable({ rows }: { rows: PgRow[] }) {
               strokeWidth={1.1}
               className={boxClass(row.mark ?? 'idle')}
             />
-            <text
-              x={x + 56}
-              y={y + 18}
-              textAnchor="middle"
-              fontSize={7.6}
-              className="fill-slate-800 font-mono dark:fill-slate-100"
-            >
-              {row.id}
-            </text>
-            <text
-              x={x + 142}
-              y={y + 18}
-              textAnchor="middle"
-              fontSize={7.6}
-              className="fill-slate-800 font-mono dark:fill-slate-100"
-            >
-              {row.status}
-            </text>
+            {[row.id, row.status, row.rev].map((cell, cellIndex) => (
+              <text
+                key={cellIndex}
+                x={x + [46, 116, 170][cellIndex]}
+                y={y + 18}
+                textAnchor="middle"
+                fontSize={7.2}
+                className="fill-slate-800 font-mono dark:fill-slate-100"
+              >
+                {cell}
+              </text>
+            ))}
           </g>
         )
       })}
@@ -250,17 +238,24 @@ function PgTable({ rows }: { rows: PgRow[] }) {
   )
 }
 
-interface ChRow {
+interface EventRow {
   id: string
+  rev: string
   status: string
-  version: string
-  deleted: string
   mark?: Mark
 }
 
-function ChTable({ rows, title }: { rows: ChRow[]; title: string }) {
-  const x = 456
-  const width = 206
+function EventTable({
+  title,
+  rows,
+  x = 250,
+  width = 412,
+}: {
+  title: string
+  rows: EventRow[]
+  x?: number
+  width?: number
+}) {
   const top = 58
   const rowHeight = 28
   return (
@@ -284,10 +279,10 @@ function ChTable({ rows, title }: { rows: ChRow[]; title: string }) {
         strokeWidth={1.1}
         className={boxClass('idle')}
       />
-      {['tx_id', 'status', 'version', 'del'].map((header, index) => (
+      {['tx_id', 'revision', 'status', 'source'].map((header, index) => (
         <text
           key={header}
-          x={x + [34, 88, 145, 190][index]}
+          x={x + [58, 150, 246, 352][index]}
           y={top + 18}
           textAnchor="middle"
           fontSize={7.2}
@@ -300,7 +295,7 @@ function ChTable({ rows, title }: { rows: ChRow[]; title: string }) {
       {rows.map((row, index) => {
         const y = top + rowHeight + 6 + index * (rowHeight + 6)
         return (
-          <g key={`${row.id}-${row.version}`}>
+          <g key={`${row.id}-${row.rev}-${index}`}>
             <rect
               x={x}
               y={y}
@@ -310,13 +305,13 @@ function ChTable({ rows, title }: { rows: ChRow[]; title: string }) {
               strokeWidth={1.1}
               className={boxClass(row.mark ?? 'idle')}
             />
-            {[row.id, row.status, row.version, row.deleted].map((cell, cellIndex) => (
+            {[row.id, row.rev, row.status, 'cdc'].map((cell, cellIndex) => (
               <text
                 key={cellIndex}
-                x={x + [34, 88, 145, 190][cellIndex]}
+                x={x + [58, 150, 246, 352][cellIndex]}
                 y={y + 18}
                 textAnchor="middle"
-                fontSize={7.1}
+                fontSize={7.2}
                 className="fill-slate-800 font-mono dark:fill-slate-100"
               >
                 {cell}
@@ -364,7 +359,7 @@ function CdcBox({
         fontSize={7.4}
         className="fill-slate-500 font-mono dark:fill-slate-400"
       >
-        pg.analytics.tx
+        pg.core.tx
       </text>
       {lines.map(([label, value], index) => (
         <text
@@ -419,28 +414,28 @@ export function Clickhouse2CdcPostgresExplainer() {
 
   return (
     <ExplainerFrame
-      title="CDC چطور تغییرات PostgreSQL را کامل و مرتب به ClickHouse می‌رساند؟"
+      title="CDC چطور تغییرات PostgreSQL را کامل و مرتب به تاریخچهٔ ClickHouse می‌رساند؟"
       step={step}
       total={SNAPSHOTS.length}
       caption={snapshot.caption}
       onPrev={() => setStep((current) => Math.max(0, current - 1))}
       onNext={() => setStep((current) => Math.min(SNAPSHOTS.length - 1, current + 1))}
       onReset={() => setStep(0)}
-      figureLabel="جریان CDC از PostgreSQL به Debezium، Kafka و جدول ReplacingMergeTree در ClickHouse"
+      figureLabel="جریان CDC از PostgreSQL به Debezium، Kafka و تاریخچهٔ tx_events و بازسازی کنترل‌شدهٔ tx_state"
       viewBox="0 0 680 390"
       minWidth={630}
       context={
         <span>
-          PostgreSQL WAL (logical) → Debezium → topic pg.analytics.tx → Kafka table
-          → MV → ReplacingMergeTree(version, is_deleted)
+          PostgreSQL WAL (logical) → Debezium → topic pg.core.tx → Kafka table
+          → MV append → tx_events → controlled rebuild → tx_state
         </span>
       }
-      footnote="lsn ترتیب تغییرات در لاگ تراکنش PostgreSQL است و برای هر ردیف با نسخهٔ بالاتر، آخرین وضعیت را مشخص می‌کند."
+      footnote="lsn ترتیب تغییرات در لاگ تراکنش PostgreSQL است؛ نسخهٔ کسب‌وکار (revision) باید از هستهٔ منبع بیاید و تاریخچه منبع بازسازی کنترل‌شده است."
     >
       {snapshot.mode === 'setup' ? (
         <>
           <Title>نقطهٔ شروع: یک ردیف در PostgreSQL و اسنپ‌شات اولیه</Title>
-          <PgTable rows={[{ id: '9823411', status: 'pending', mark: 'active' }]} />
+          <PgTable rows={[{ id: '9823411', status: 'pending', rev: '6', mark: 'active' }]} />
           <CdcBox
             lines={[
               ['replication', 'logical · slot active'],
@@ -450,16 +445,10 @@ export function Clickhouse2CdcPostgresExplainer() {
             mark="warn"
           />
           <FlowArrow fromX={434} toX={452} y={116} />
-          <ChTable
-            title="tx_current · ReplacingMergeTree"
+          <EventTable
+            title="tx_events · append-only"
             rows={[
-              {
-                id: '9823411',
-                status: 'pending',
-                version: '24018400',
-                deleted: '0',
-                mark: 'ok',
-              },
+              { id: '9823411', rev: '6', status: 'pending', mark: 'ok' },
             ]}
           />
           <text
@@ -486,99 +475,41 @@ export function Clickhouse2CdcPostgresExplainer() {
       {snapshot.mode === 'update' ? (
         <>
           <Title>UPDATE در PostgreSQL: رویداد op = u با lsn تازه</Title>
-          <PgTable rows={[{ id: '9823411', status: 'approved', mark: 'active' }]} />
+          <PgTable rows={[{ id: '9823411', status: 'success', rev: '7', mark: 'active' }]} />
           <CdcBox
             lines={[
               ['op', 'u (update)'],
               ['lsn', '24018592'],
-              ['before', 'pending'],
-              ['after', 'approved'],
+              ['before', 'pending · rev 6'],
+              ['after', 'success · rev 7'],
               ['tx_id', '9823411'],
             ]}
           />
           <FlowArrow fromX={434} toX={452} y={116} />
-          <ChTable
-            title="tx_current · هنوز فقط نسخهٔ قبل"
+          <EventTable
+            title="tx_events · دو نسخه از یک شناسه"
             rows={[
-              {
-                id: '9823411',
-                status: 'pending',
-                version: '24018400',
-                deleted: '0',
-                mark: 'idle',
-              },
+              { id: '9823411', rev: '6', status: 'pending', mark: 'idle' },
+              { id: '9823411', rev: '7', status: 'success', mark: 'ok' },
             ]}
           />
           <text
             x={340}
-            y={294}
+            y={314}
             textAnchor="middle"
             fontSize={8.8}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            Debezium تغییر را از لاگ منطقی می‌خواند و با تصویر قبل و بعد منتشر می‌کند.
+            Debezium تغییر را از لاگ منطقی می‌خواند و ویو آن را به تاریخچه اضافه می‌کند.
           </text>
           <text
             x={340}
-            y={322}
+            y={342}
             textAnchor="middle"
             fontSize={8.3}
             className="fill-slate-500 dark:fill-slate-400"
           >
             این مسیر به جدول تراکنشی کوئری‌زنی سنگین اضافه نمی‌کند؛ لاگ را می‌خواند.
-          </text>
-        </>
-      ) : null}
-
-      {snapshot.mode === 'first-write' ? (
-        <>
-          <Title>ویو از پیام JSON، ردیف نسخه‌دار می‌سازد</Title>
-          <PgTable rows={[{ id: '9823411', status: 'approved', mark: 'active' }]} />
-          <CdcBox
-            lines={[
-              ['op', 'u'],
-              ['lsn', '24018592'],
-              ['json', 'after.status = approved'],
-            ]}
-            mark="ok"
-          />
-          <FlowArrow fromX={434} toX={452} y={116} />
-          <ChTable
-            title="tx_current · دو نسخه از یک شناسه"
-            rows={[
-              {
-                id: '9823411',
-                status: 'pending',
-                version: '24018400',
-                deleted: '0',
-                mark: 'idle',
-              },
-              {
-                id: '9823411',
-                status: 'approved',
-                version: '24018592',
-                deleted: '0',
-                mark: 'ok',
-              },
-            ]}
-          />
-          <text
-            x={340}
-            y={294}
-            textAnchor="middle"
-            fontSize={8.8}
-            className="fill-slate-600 dark:fill-slate-300"
-          >
-            MV ستون version را از source.lsn و is_deleted را از op = 'd' پر می‌کند.
-          </text>
-          <text
-            x={340}
-            y={322}
-            textAnchor="middle"
-            fontSize={8.3}
-            className="fill-slate-500 dark:fill-slate-400"
-          >
-            هر UPDATE یک ردیف تازه است؛ ReplacingMergeTree در merge نسخه‌های قدیمی را کنار می‌گذارد.
           </text>
         </>
       ) : null}
@@ -592,35 +523,17 @@ export function Clickhouse2CdcPostgresExplainer() {
               ['op', 'd (delete)'],
               ['lsn', '24018710'],
               ['before', 'tx_id = 9823411'],
-              ['is_deleted', 'true'],
+              ['revision', '8 (قرارداد سناریو)'],
             ]}
             mark="warn"
           />
           <FlowArrow fromX={434} toX={452} y={116} />
-          <ChTable
-            title="tx_current · سه نسخه"
+          <EventTable
+            title="tx_events · سه نسخه"
             rows={[
-              {
-                id: '9823411',
-                status: 'pending',
-                version: '24018400',
-                deleted: '0',
-                mark: 'idle',
-              },
-              {
-                id: '9823411',
-                status: 'approved',
-                version: '24018592',
-                deleted: '0',
-                mark: 'idle',
-              },
-              {
-                id: '9823411',
-                status: 'deleted',
-                version: '24018710',
-                deleted: '1',
-                mark: 'warn',
-              },
+              { id: '9823411', rev: '6', status: 'pending', mark: 'idle' },
+              { id: '9823411', rev: '7', status: 'success', mark: 'idle' },
+              { id: '9823411', rev: '8', status: 'deleted', mark: 'warn' },
             ]}
           />
           <text
@@ -630,7 +543,7 @@ export function Clickhouse2CdcPostgresExplainer() {
             fontSize={8.8}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            حذف به‌صورت ردیف نشان‌دار وارد می‌شود؛ حذف فیزیکی در MergeTree معنا ندارد.
+            حذف به‌صورت رویداد وضعیت وارد تاریخچه می‌شود؛ حذف فیزیکی در MergeTree معنا ندارد.
           </text>
           <text
             x={340}
@@ -644,110 +557,167 @@ export function Clickhouse2CdcPostgresExplainer() {
         </>
       ) : null}
 
-      {snapshot.mode === 'pre-merge-query' ? (
+      {snapshot.mode === 'history' ? (
         <>
-          <Title>قبل از merge: سه نسخه، شمارش اشتباه</Title>
-          <ChTable
-            title="tx_current (بدون FINAL)"
+          <Title>تاریخچهٔ کامل: منبع حسابرسی و بازپخش</Title>
+          <EventTable
+            title="tx_events · همهٔ رویدادها می‌مانند"
             rows={[
-              {
-                id: '9823411',
-                status: 'pending',
-                version: '24018400',
-                deleted: '0',
-                mark: 'warn',
-              },
-              {
-                id: '9823411',
-                status: 'approved',
-                version: '24018592',
-                deleted: '0',
-                mark: 'warn',
-              },
-              {
-                id: '9823411',
-                status: 'deleted',
-                version: '24018710',
-                deleted: '1',
-                mark: 'warn',
-              },
+              { id: '9823411', rev: '6', status: 'pending', mark: 'idle' },
+              { id: '9823411', rev: '7', status: 'success', mark: 'idle' },
+              { id: '9823411', rev: '8', status: 'deleted', mark: 'warn' },
             ]}
           />
           <rect
             x={24}
-            y={58}
-            width={404}
-            height={146}
+            y={200}
+            width={632}
+            height={76}
             rx={9}
             strokeWidth={1.3}
             className={boxClass('bad')}
           />
           <text
-            x={42}
-            y={84}
+            x={340}
+            y={228}
+            textAnchor="middle"
             fontSize={8.8}
-            fontWeight={700}
             className="fill-rose-800 dark:fill-rose-200"
           >
-            SELECT count(), sum(amount) FROM tx_current
-          </text>
-          <text
-            x={42}
-            y={108}
-            fontSize={8.4}
-            className="fill-slate-700 font-mono dark:fill-slate-200"
-          >
-            count() = 3  ·  sum = 125000 + 125000 + 0
-          </text>
-          <text
-            x={42}
-            y={134}
-            fontSize={8.4}
-            className="fill-rose-700 dark:fill-rose-300"
-          >
-            ردیف تکراری و ردیف حذف‌شده هر دو در گزارش آمده‌اند.
-          </text>
-          <text
-            x={42}
-            y={158}
-            fontSize={8.2}
-            className="fill-slate-600 dark:fill-slate-300"
-          >
-            query باید آخرین نسخهٔ هر tx_id را انتخاب کند.
-          </text>
-          <rect
-            x={86}
-            y={296}
-            width={508}
-            height={58}
-            rx={9}
-            strokeWidth={1.3}
-            className={boxClass('warn')}
-          />
-          <text
-            x={340}
-            y={320}
-            textAnchor="middle"
-            fontSize={8.8}
-            className="fill-slate-700 dark:fill-slate-200"
-          >
-            ReplacingMergeTree فقط در merge تمیزکاری می‌کند، نه در لحظهٔ درج.
+            جمع ساده روی تاریخچه: ۳ ردیف، ۱۲۵۰۰۰ + ۱۲۵۰۰۰ + ۰
           </text>
           <text
             x={340}
-            y={340}
+            y={252}
             textAnchor="middle"
-            fontSize={8.2}
+            fontSize={8.4}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            گزارش هرگز به زمان merge وابسته نباشد.
+            تاریخچه برای حسابرسی و بازپخش است، نه جدول گزارش؛ نسخه‌های قدیمی و تکراری‌ها در آن می‌مانند.
+          </text>
+          <text
+            x={340}
+            y={318}
+            textAnchor="middle"
+            fontSize={8.6}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            گزارش باید از «آخرین وضعیت معتبر هر tx_id» ساخته شود.
           </text>
         </>
       ) : null}
 
-      {snapshot.mode === 'report-final' ? (
+      {snapshot.mode === 'latest-state' ? (
         <>
-          <Title>گزارش درست: آخرین نسخه با FINAL و فیلتر حذف</Title>
+          <Title>بازسازی کنترل‌شده: آخرین نسخهٔ معتبر هر tx_id</Title>
+          <EventTable
+            title="ورودی: tx_events"
+            rows={[
+              { id: '9823411', rev: '6', status: 'pending', mark: 'muted' },
+              { id: '9823411', rev: '7', status: 'success', mark: 'muted' },
+              { id: '9823411', rev: '8', status: 'deleted', mark: 'ok' },
+            ]}
+          />
+          <rect
+            x={24}
+            y={200}
+            width={632}
+            height={92}
+            rx={9}
+            strokeWidth={1.3}
+            className={boxClass('ok')}
+          />
+          <text
+            x={340}
+            y={230}
+            textAnchor="middle"
+            fontSize={8.8}
+            className="fill-emerald-900 dark:fill-emerald-100"
+          >
+            tx_state: tx_id 9823411 · revision 8 · status deleted
+          </text>
+          <text
+            x={340}
+            y={256}
+            textAnchor="middle"
+            fontSize={8.4}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            انتخاب بر اساس بیشترین revision، نه زمان دریافت و نه merge پس‌زمینه.
+          </text>
+          <text
+            x={340}
+            y={278}
+            textAnchor="middle"
+            fontSize={8.1}
+            className="fill-slate-500 dark:fill-slate-400"
+          >
+            نسخه‌های مساوی با محتوای متفاوت، تعارض‌اند و قرنطینه می‌شوند.
+          </text>
+          <text
+            x={340}
+            y={330}
+            textAnchor="middle"
+            fontSize={8.5}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            اگر اصلاح روز یا شعبه را عوض کند، بازسازی هم بازهٔ قدیم و هم بازهٔ جدید را می‌گیرد.
+          </text>
+        </>
+      ) : null}
+
+      {snapshot.mode === 'conflict' ? (
+        <>
+          <Title>تعارض: همان tx_id و همان revision، محتوای متفاوت</Title>
+          <EventTable
+            title="tx_events · دو ردیف متعارض"
+            rows={[
+              { id: '9823411', rev: '7', status: 'success', mark: 'warn' },
+              { id: '9823411', rev: '7', status: 'failed', mark: 'bad' },
+            ]}
+          />
+          <rect
+            x={60}
+            y={200}
+            width={560}
+            height={80}
+            rx={9}
+            strokeWidth={1.3}
+            className={boxClass('bad')}
+          />
+          <text
+            x={340}
+            y={232}
+            textAnchor="middle"
+            fontSize={9}
+            className="fill-rose-900 dark:fill-rose-100"
+          >
+            قرنطینه + هشدار؛ هیچ برندهٔ خودسرانه‌ای انتخاب نمی‌شود
+          </text>
+          <text
+            x={340}
+            y={258}
+            textAnchor="middle"
+            fontSize={8.4}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            نسخهٔ درست باید از منبع حقیقت پرسیده شود؛ تکرار عین همان محتوا بی‌اثر است.
+          </text>
+          <text
+            x={340}
+            y={326}
+            textAnchor="middle"
+            fontSize={8.5}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            ReplacingMergeTree در این حالت یکی را دلبخواه انتخاب می‌کند؛ برای گزارش مالی کافی نیست.
+          </text>
+        </>
+      ) : null}
+
+      {snapshot.mode === 'report' ? (
+        <>
+          <Title>گزارش از tx_state، نه از تاریخچهٔ خام</Title>
           <rect
             x={24}
             y={54}
@@ -764,31 +734,31 @@ export function Clickhouse2CdcPostgresExplainer() {
             fontWeight={700}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            SELECT tx_id, status, version
+            SELECT branch, count(), sum(amount)
           </text>
           <text
             x={42}
-            y={96}
+            y={98}
             fontSize={8.6}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            FROM analytics.tx_current FINAL
+            FROM analytics.tx_state
           </text>
           <text
             x={42}
-            y={114}
+            y={118}
             fontSize={8.6}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            WHERE is_deleted = 0
+            WHERE status = 'success' AND tx_day = ...
           </text>
           <text
             x={42}
-            y={140}
+            y={142}
             fontSize={8.2}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            FINAL نسخه‌های هم‌کلید را در زمان خواندن ترکیب می‌کند؛ ردیف حذف‌شده حذف می‌شود.
+            سیاست گزارش بانک آرین: فقط وضعیت success؛ deleted و سایر وضعیت‌ها از جمع موفق کنار می‌روند.
           </text>
           <rect
             x={24}
@@ -806,126 +776,25 @@ export function Clickhouse2CdcPostgresExplainer() {
             fontSize={9}
             className="fill-emerald-900 dark:fill-emerald-100"
           >
-            نتیجهٔ گزارش برای tx_id = 9823411: هیچ ردیفی
+            نسخهٔ ۸ (deleted) آخرین وضعیت است؛ این tx در گزارش موفق نمی‌آید.
           </text>
           <text
             x={340}
-            y={246}
+            y={248}
             textAnchor="middle"
             fontSize={8.4}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            چون آخرین نسخهٔ آن is_deleted = 1 است؛ داشبورد تراکنش حذف‌شده را نشان نمی‌دهد.
+            نسخهٔ قدیمی دیررس یا بازپخش فایل، چون نسخهٔ بالاتر غالب است، نتیجه را عوض نمی‌کند.
           </text>
           <text
             x={340}
-            y={276}
-            textAnchor="middle"
-            fontSize={8.2}
-            className="fill-slate-500 dark:fill-slate-400"
-          >
-            بدون ReplacingMergeTree(version, is_deleted) هم می‌توان با argMax و فیلتر، همین نتیجه را گرفت.
-          </text>
-          <rect
-            x={86}
-            y={314}
-            width={508}
-            height={50}
-            rx={9}
-            strokeWidth={1.2}
-            className={boxClass('warn')}
-          />
-          <text
-            x={340}
-            y={344}
-            textAnchor="middle"
-            fontSize={8.4}
-            className="fill-slate-700 dark:fill-slate-200"
-          >
-            FINAL هزینهٔ خواندن دارد؛ اگر گزارش سنگین است، جدول گزارش تجمیعی و سبک بسازید.
-          </text>
-        </>
-      ) : null}
-
-      {snapshot.mode === 'merge' ? (
-        <>
-          <Title>بعد از merge: فقط آخرین نسخه می‌ماند</Title>
-          <ChTable
-            title="tx_current (بعد از merge)"
-            rows={[]}
-          />
-          <rect
-            x={214}
-            y={92}
-            width={232}
-            height={84}
-            rx={9}
-            strokeWidth={1.3}
-            className={boxClass('ok')}
-          />
-          <text
-            x={330}
-            y={122}
-            textAnchor="middle"
-            fontSize={8.8}
-            fontWeight={700}
-            className="fill-emerald-900 dark:fill-emerald-100"
-          >
-            ادغام ردیف‌های هم‌کلید
-          </text>
-          <text
-            x={330}
-            y={144}
-            textAnchor="middle"
-            fontSize={8}
-            className="fill-slate-700 dark:fill-slate-300"
-          >
-            نسخهٔ 24018710 (حذف) تازه‌ترین است
-          </text>
-          <text
-            x={330}
-            y={162}
-            textAnchor="middle"
-            fontSize={8}
-            className="fill-slate-700 dark:fill-slate-300"
-          >
-            پس کلید از جدول جمع می‌شود
-          </text>
-          <text
-            x={340}
-            y={246}
-            textAnchor="middle"
-            fontSize={8.8}
-            className="fill-slate-600 dark:fill-slate-300"
-          >
-            ReplacingMergeTree(version, is_deleted) در merge آخرین نسخه را نگه می‌دارد
-          </text>
-          <text
-            x={340}
-            y={274}
+            y={318}
             textAnchor="middle"
             fontSize={8.4}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            و ردیفی که is_deleted = 1 دارد را در همان merge حذف می‌کند.
-          </text>
-          <rect
-            x={76}
-            y={308}
-            width={528}
-            height={54}
-            rx={9}
-            strokeWidth={1.3}
-            className={boxClass('warn')}
-          />
-          <text
-            x={340}
-            y={340}
-            textAnchor="middle"
-            fontSize={8.5}
-            className="fill-slate-700 dark:fill-slate-200"
-          >
-            زمان merge قابل پیش‌بینی نیست؛ گزارش باید پیش و پس از آن یک جواب بدهد.
+            گزارش‌های سنگین از جدول‌های تجمیعیِ بازسازی‌شده خوانده می‌شوند.
           </text>
         </>
       ) : null}
@@ -981,16 +850,10 @@ export function Clickhouse2CdcPostgresExplainer() {
             + بار اسکن روی پایگاه تراکنشی
           </text>
           <FlowArrow fromX={434} toX={452} y={116} active={false} />
-          <ChTable
-            title="tx_current · رونوشت قدیمی"
+          <EventTable
+            title="رونوشت قدیمی بدون رویداد حذف"
             rows={[
-              {
-                id: '9823411',
-                status: 'approved',
-                version: '24018592',
-                deleted: '0',
-                mark: 'bad',
-              },
+              { id: '9823411', rev: '7', status: 'success', mark: 'bad' },
             ]}
           />
           <text
@@ -1021,24 +884,24 @@ export function Clickhouse2CdcPostgresExplainer() {
             {
               number: '۱',
               lines: [
-                'کلید مرتب‌سازی جدول مقصد شامل شناسهٔ ردیف اصلی باشد',
-                'تا نسخه‌ها روی هم بیفتند و ReplacingMergeTree کار کند.',
+                'هویت کسب‌وکار از هستهٔ منبع بیاید:',
+                'tx_id پایدار و revision یکنوا؛ lsn فقط ترتیب محلی است.',
               ],
               mark: 'ok',
             },
             {
               number: '۲',
               lines: [
-                'ستون version از منبع بیاید (lsn یا شمارهٔ تراکنش)،',
-                'نه از زمان دریافت که بین مسیرهای مختلف جابه‌جا می‌شود.',
+                'تاریخچهٔ append-only کامل نگه داشته شود؛',
+                'جدول وضعیت و گزارش‌ها کنترل‌شده از آن بازسازی شوند.',
               ],
               mark: 'ok',
             },
             {
               number: '۳',
               lines: [
-                'منطق حذف صریحاً در ویوها و گزارش‌ها اعمال شود؛',
-                'حذف فیزیکی در MergeTree معنا ندارد.',
+                'سیاست حذف و وضعیت صریح باشد؛',
+                'deleted و غیر success از گزارش موفق کنار بروند، ولی در تاریخچه بمانند.',
               ],
               mark: 'warn',
             },
@@ -1091,7 +954,7 @@ export function Clickhouse2CdcPostgresExplainer() {
             fontSize={8.6}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            CDC کامل‌ترین مسیر رونویسی است، به شرط آنکه جدول مقصد با تکرار و نسخه‌ها سازگار باشد.
+            CDC کامل‌ترین مسیر رونویسی است، به شرط آنکه قرارداد نسخه و تاریخچه رعایت شود.
           </text>
         </>
       ) : null}

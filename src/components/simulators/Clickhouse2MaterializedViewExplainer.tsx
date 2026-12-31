@@ -26,9 +26,9 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         <Ltr>Materialized View</Ltr> در <Ltr>ClickHouse</Ltr> یک کوئری ذخیره‌شده نیست
         که هر بار موقع <Ltr>SELECT</Ltr> اجرا شود؛ یک تریگر روی درج است. اینجا
-        جدول خام <Ltr>analytics.tx</Ltr> خالی است، ویو{' '}
-        <Ltr>tx_by_minute_mv</Ltr> با <Ltr>TO</Ltr> به جدول مقصد وصل شده و جدول
-        مقصد <Ltr>tx_by_minute</Ltr> از نوع <Ltr>SummingMergeTree</Ltr> است. هر
+        جدول خام <Ltr>analytics.event_log</Ltr> خالی است، ویو{' '}
+        <Ltr>event_by_minute_mv</Ltr> با <Ltr>TO</Ltr> به جدول مقصد وصل شده و جدول
+        مقصد <Ltr>event_by_minute</Ltr> از نوع <Ltr>SummingMergeTree</Ltr> است. هر
         بلوک تازهٔ درج‌شده در مبدأ به کوئری ویو داده می‌شود.
       </>
     ),
@@ -98,9 +98,9 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         اگر ردیفی در جدول مبدأ بعداً عوض یا حذف شود، ویو خودش بازمحاسبه نمی‌شود؛
         چون ویو روی درج فعال است، نه روی <Ltr>mutation</Ltr> یا <Ltr>merge</Ltr>{' '}
-        مبدأ. حذف یک ردیف از جدول خام، ردیف تجمیعی جدول مقصد را کم نمی‌کند. برای
-        اصلاح، یا باید گذشته را از نو ساخت یا تغییر را به‌صورت رویداد جدید در مسیر
-        درج آورد.
+        مبدأ. حذف یک ردیف از جدول خام، ردیف تجمیعی جدول مقصد را کم نمی‌کند. اصلاح
+        دیررس باید از تاریخچه و بازسازی محدودهٔ متأثر (روز/شعبهٔ قدیم و جدید) اعمال
+        شود، نه با انتظار از ویو.
       </>
     ),
     mode: 'no-recompute',
@@ -120,11 +120,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        قاعدهٔ طراحی: ویو را روی جدولی بگذارید که درج آن تمیز و دسته‌ای است و جدول
-        مقصد را جمع‌پذیر انتخاب کنید (<Ltr>SummingMergeTree</Ltr> یا{' '}
-        <Ltr>AggregatingMergeTree</Ltr>). اگر ویو به <Ltr>JOIN</Ltr> یا زیرکوئری
-        روی جدول‌های دیگر نیاز دارد، هر بلوک درج آن را تکرار می‌کند؛ این معمولاً
-        نشانهٔ آن است که کار را در جای اشتباهی گذاشته‌اید.
+        قاعدهٔ طراحی: ویو روی بلوک تازهٔ درج کار می‌کند و در مسیر درج مشترک است؛
+        کندی یا خطای آن می‌تواند درج را کند یا ناموفق کند. جدول مقصد را جمع‌پذیر
+        انتخاب کنید، اما انتظار نداشته باشید تکرار بین <Ltr>INSERT</Ltr>های جدا یا
+        اصلاح گذشته را خودکار حل کند. برای گزارش آخرین وضعیت معتبر، تاریخچه، نسخهٔ
+        قطعی و بازسازی محدودهٔ متأثر لازم است.
       </>
     ),
     mode: 'rule',
@@ -368,7 +368,7 @@ function MvBox({ query, mark = 'active' }: { query: string; mark?: Mark }) {
         fontWeight={700}
         className="fill-slate-900 font-mono dark:fill-slate-100"
       >
-        tx_by_minute_mv
+        event_by_minute_mv
       </text>
       <text
         x={340}
@@ -395,7 +395,7 @@ function MvBox({ query, mark = 'active' }: { query: string; mark?: Mark }) {
         fontSize={7.4}
         className="fill-slate-500 dark:fill-slate-400"
       >
-        TO tx_by_minute
+        TO event_by_minute
       </text>
     </>
   )
@@ -419,7 +419,7 @@ export function Clickhouse2MaterializedViewExplainer() {
       minWidth={630}
       context={
         <span>
-          analytics.tx → tx_by_minute_mv (TO tx_by_minute) → SummingMergeTree ·
+          analytics.event_log → event_by_minute_mv (TO event_by_minute) → SummingMergeTree ·
           GROUP BY minute, branch, tx_type
         </span>
       }
@@ -428,8 +428,8 @@ export function Clickhouse2MaterializedViewExplainer() {
       {snapshot.mode === 'ready' ? (
         <>
           <Title>ویو آماده است؛ منتظر اولین INSERT</Title>
-          <SourceTable title="analytics.tx" rows={[]} />
-          <TargetTable title="tx_by_minute" rows={[]} />
+          <SourceTable title="analytics.event_log" rows={[]} />
+          <TargetTable title="event_by_minute" rows={[]} />
           <MvBox query="GROUP BY minute, type" />
           <FlowArrows active={false} />
           <text
@@ -457,7 +457,7 @@ export function Clickhouse2MaterializedViewExplainer() {
         <>
           <Title>اولین INSERT: بلوک A وارد می‌شود</Title>
           <SourceTable
-            title="analytics.tx"
+            title="analytics.event_log"
             rows={[
               { id: 't1', minute: '10:42', type: 'card', amount: '120', mark: 'active' },
               { id: 't2', minute: '10:42', type: 'card', amount: '80', mark: 'active' },
@@ -467,7 +467,7 @@ export function Clickhouse2MaterializedViewExplainer() {
           <MvBox query="GROUP BY minute, type" />
           <FlowArrows active />
           <TargetTable
-            title="tx_by_minute"
+            title="event_by_minute"
             rows={[
               { minute: '10:42', type: 'card', sum: '200', count: '2', mark: 'ok' },
               { minute: '10:42', type: 'net', sum: '40', count: '1', mark: 'ok' },
@@ -498,7 +498,7 @@ export function Clickhouse2MaterializedViewExplainer() {
         <>
           <Title>دومین INSERT: بلوک B جدا پردازش می‌شود</Title>
           <SourceTable
-            title="analytics.tx"
+            title="analytics.event_log"
             rows={[
               { id: 't1', minute: '10:42', type: 'card', amount: '120', mark: 'muted' },
               { id: 't2', minute: '10:42', type: 'card', amount: '80', mark: 'muted' },
@@ -510,7 +510,7 @@ export function Clickhouse2MaterializedViewExplainer() {
           <MvBox query="فقط بلوک B" />
           <FlowArrows active />
           <TargetTable
-            title="tx_by_minute"
+            title="event_by_minute"
             rows={[
               { minute: '10:42', type: 'card', sum: '200', count: '2', mark: 'idle' },
               { minute: '10:42', type: 'net', sum: '40', count: '1', mark: 'idle' },
@@ -543,7 +543,7 @@ export function Clickhouse2MaterializedViewExplainer() {
         <>
           <Title>نمایش نتیجه با SUM و GROUP BY</Title>
           <TargetTable
-            title="tx_by_minute (قبل از merge)"
+            title="event_by_minute (قبل از merge)"
             rows={[
               { minute: '10:42', type: 'card', sum: '200', count: '2', mark: 'warn' },
               { minute: '10:42', type: 'net', sum: '40', count: '1', mark: 'idle' },
@@ -575,7 +575,7 @@ export function Clickhouse2MaterializedViewExplainer() {
             fontSize={8.5}
             className="fill-slate-700 font-mono dark:fill-slate-200"
           >
-            FROM analytics.tx_by_minute
+            FROM analytics.event_by_minute
           </text>
           <text
             x={42}
@@ -618,7 +618,7 @@ export function Clickhouse2MaterializedViewExplainer() {
             fontSize={8.8}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            جواب از همین حالا درست است، چون کوئری ردیف‌های هم‌کلید را جمع می‌زند.
+            برای همین رویدادهای فرضی، چون کوئری ردیف‌های هم‌کلید را جمع می‌زند.
           </text>
           <text
             x={340}
@@ -627,7 +627,7 @@ export function Clickhouse2MaterializedViewExplainer() {
             fontSize={8.3}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            به SUM در گزارش‌ها اعتماد کنید، نه به یکتا بودن ردیف‌های جدول مقصد.
+            اگر رویداد تکراری یا اصلاحی برسد، این جمع خام دیگر جواب درست نمی‌دهد.
           </text>
         </>
       ) : null}
@@ -636,7 +636,7 @@ export function Clickhouse2MaterializedViewExplainer() {
         <>
           <Title>بعد از merge: SummingMergeTree کلیدها را جمع کرد</Title>
           <SourceTable
-            title="analytics.tx"
+            title="analytics.event_log"
             rows={[
               { id: 't1', minute: '10:42', type: 'card', amount: '120', mark: 'muted' },
               { id: 't2', minute: '10:42', type: 'card', amount: '80', mark: 'muted' },
@@ -648,7 +648,7 @@ export function Clickhouse2MaterializedViewExplainer() {
           <MvBox query="دیگر اجرایی ندارد" mark="idle" />
           <FlowArrows active={false} />
           <TargetTable
-            title="tx_by_minute (بعد از merge)"
+            title="event_by_minute (بعد از merge)"
             rows={[
               { minute: '10:42', type: 'card', sum: '250', count: '3', mark: 'ok' },
               { minute: '10:42', type: 'net', sum: '40', count: '1', mark: 'ok' },
@@ -680,7 +680,7 @@ export function Clickhouse2MaterializedViewExplainer() {
         <>
           <Title>ویو گذشته را نمی‌بیند</Title>
           <SourceTable
-            title="analytics.tx (۱٬۰۰۰٬۰۰۰ ردیف تاریخی)"
+            title="analytics.event_log (۱٬۰۰۰٬۰۰۰ ردیف تاریخی)"
             rows={[
               { id: 'old-1', minute: '10:40', type: 'card', amount: '90', mark: 'muted' },
               { id: 'old-2', minute: '10:41', type: 'net', amount: '70', mark: 'muted' },
@@ -690,7 +690,7 @@ export function Clickhouse2MaterializedViewExplainer() {
           <MvBox query="فقط درج‌های بعد از ساخت" mark="warn" />
           <FlowArrows active={false} />
           <TargetTable
-            title="tx_by_minute"
+            title="event_by_minute"
             rows={[
               { minute: '10:42', type: 'card', sum: '120', count: '1', mark: 'ok' },
             ]}
@@ -720,7 +720,7 @@ export function Clickhouse2MaterializedViewExplainer() {
         <>
           <Title>حذف یا تغییر در مبدأ، ویو را بازمحاسبه نمی‌کند</Title>
           <SourceTable
-            title="analytics.tx (بعد از حذف t2)"
+            title="analytics.event_log (بعد از حذف t2)"
             rows={[
               { id: 't1', minute: '10:42', type: 'card', amount: '120', mark: 'idle' },
               { id: 't3', minute: '10:42', type: 'net', amount: '40', mark: 'idle' },
@@ -730,7 +730,7 @@ export function Clickhouse2MaterializedViewExplainer() {
           <MvBox query="تریگر فقط روی INSERT" mark="bad" />
           <FlowArrows active={false} />
           <TargetTable
-            title="tx_by_minute (بدون تغییر)"
+            title="event_by_minute (بدون تغییر)"
             rows={[
               { minute: '10:42', type: 'card', sum: '250', count: '3', mark: 'bad' },
               { minute: '10:42', type: 'net', sum: '40', count: '1', mark: 'idle' },
@@ -808,30 +808,31 @@ export function Clickhouse2MaterializedViewExplainer() {
 
       {snapshot.mode === 'rule' ? (
         <>
-          <Title>چهار قاعدهٔ طراحی Materialized View</Title>
+          <Title>قاعده‌های طراحی Materialized View</Title>
           {[
-            ['۱', 'ویو را روی جدولی بگذارید که درج آن تمیز و دسته‌ای است.', 'ok'],
-            ['۲', 'جدول مقصد را جمع‌پذیر بسازید: SummingMergeTree یا AggregatingMergeTree.', 'ok'],
-            ['۳', 'گذشته را جداگانه backfill کنید؛ ویو فقط دادهٔ تازه را می‌بیند.', 'warn'],
-            ['۴', 'از JOIN و زیرکوئری سنگین در ویو پرهیز کنید؛ هر بلوک آن را تکرار می‌کند.', 'warn'],
+            ['۱', 'ویو روی بلوک تازه اجرا می‌شود و در مسیر درج مشترک است.', 'ok'],
+            ['۲', 'کندی یا خطای ویو/مقصد می‌تواند درج را کند یا ناموفق کند.', 'warn'],
+            ['۳', 'جدول مقصد را جمع‌پذیر بسازید، اما انتظار حذف تکرار نداشته باشید.', 'ok'],
+            ['۴', 'گذشته را جداگانه backfill کنید؛ ویو فقط دادهٔ تازه را می‌بیند.', 'warn'],
+            ['۵', 'برای آخرین وضعیت معتبر: تاریخچه، نسخهٔ قطعی و بازسازی لازم است.', 'active'],
           ].map(([number, text, mark], index) => {
-            const y = 56 + index * 68
+            const y = 46 + index * 56
             return (
               <g key={number}>
                 <rect
                   x={30}
                   y={y}
                   width={620}
-                  height={54}
+                  height={46}
                   rx={9}
                   strokeWidth={1.3}
                   className={boxClass(mark as Mark)}
                 />
                 <text
                   x={54}
-                  y={y + 32}
+                  y={y + 28}
                   textAnchor="middle"
-                  fontSize={11}
+                  fontSize={10.5}
                   fontWeight={700}
                   className="fill-primary-700 font-mono dark:fill-primary-300"
                 >
@@ -839,8 +840,8 @@ export function Clickhouse2MaterializedViewExplainer() {
                 </text>
                 <text
                   x={80}
-                  y={y + 32}
-                  fontSize={8.8}
+                  y={y + 28}
+                  fontSize={8.4}
                   className="fill-slate-800 dark:fill-slate-100"
                 >
                   {text}
@@ -850,12 +851,12 @@ export function Clickhouse2MaterializedViewExplainer() {
           })}
           <text
             x={340}
-            y={356}
+            y={368}
             textAnchor="middle"
             fontSize={8.6}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            ویو یک تریگر تجمیع در زمان درج است، نه یک کوئری کش‌شده.
+            ویو یک تریگر در زمان درج است، نه یک کوئری کش‌شده یا تضمین رفع تکرار.
           </text>
         </>
       ) : null}

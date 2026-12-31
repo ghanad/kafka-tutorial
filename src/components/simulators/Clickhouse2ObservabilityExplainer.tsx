@@ -34,10 +34,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        یک کوئری ساده تعداد بخش‌های فعال هر جدول را می‌شمارد: برای{' '}
-        <Ltr>tx</Ltr> فقط ۲ بخش می‌بینیم، اما برای جدول لاگ <Ltr>logs</Ltr> عدد ۴۸
-        است. اگر عددی در ده‌ها یا بالاتر دید، باید دنبال علتش بروید؛ معمولاً درج‌های
-        بیش‌ازحد ریز یا mergeهای عقب‌افتاده.
+        یک کوئری ساده تعداد بخش‌های فعال را به تفکیک جدول و پارتیشن می‌شمارد: در
+        این نمونه برای <Ltr>tx</Ltr> فقط ۲ بخش می‌بینیم، اما برای جدول لاگ{' '}
+        <Ltr>logs</Ltr> عدد ۴۸ است. این عدد به‌تنهایی هشدار نیست؛ باید دید در چند
+        پارتیشن است، بخش‌ها چقدر بزرگ‌اند و آیا بعد از درج شبانه پایین می‌آید. عدد
+        ماندگار همراه با بخش‌های خرد نشانهٔ درج ریز یا merge عقب‌افتاده است.
       </>
     ),
     mode: 'parts-query',
@@ -48,7 +49,7 @@ const SNAPSHOTS: Snapshot[] = [
         <Ltr>system.merges</Ltr> کارهای ادغام در حال اجرا را نشان می‌دهد: کدام بخش‌ها
         با هم ادغام می‌شوند، چه مدتی است در جریان‌اند و چه نسبتی از کار انجام شده.
         در ساعات اوج درج، پر بودن این جدول طبیعی است؛ اما اگر همیشه پر باشد و
-        بخش‌ها همچنان خرد بمانند، درج‌ها خیلی ریزند.
+        بخش‌ها همچنان خرد بمانند، یا درج‌ها خیلی ریزند یا ظرفیت ادغام کم است.
       </>
     ),
     mode: 'merges',
@@ -68,8 +69,8 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         برای بانک آرین سه کوئری پایش ثابت تعریف شد و روی داشبورد قرار گرفت: تعداد
-        بخش‌های فعال هر جدول، تعداد ادغام‌های در حال اجرا در کل سرور، و حجم دیسک
-        جدول‌ها بر حسب ماه. سه عدد ثابت که هم DevOps و هم مدیران را روی یک تصویر از
+        بخش‌های فعال هر جدول و پارتیشن، تعداد ادغام‌های در حال اجرا در کل سرور، و
+        حجم دیسک جدول‌ها بر حسب ماه. سه عدد ثابت که هم DevOps و هم مدیران را روی یک تصویر از
         وضعیت جدول‌ها نگه می‌دارد.
       </>
     ),
@@ -78,10 +79,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        بعد از چند هفته، الگوها خودشان را نشان دادند: بعد از درج شبانهٔ لاگ‌ها تعداد
-        بخش‌ها بالا می‌رفت و تا صبح با ادغام‌ها فروکش می‌کرد. همین منحنی بهترین
-        توضیح آموزشی برای مدیران بود که بفهمند «پس‌زمینه» یعنی چه و چرا صبر کردن
-        برای merge بخشی از رفتار طبیعی سیستم است.
+        این منحنی یک نمونهٔ فرضی است: بعد از درج شبانهٔ لاگ‌ها تعداد بخش‌ها بالا
+        می‌رود و تا صبح با ادغام‌ها فروکش می‌کند. در عمل باید خط پایهٔ محیط خودتان را
+        از چند روز یا هفته بگیرید؛ همین مقایسهٔ روند است که نشان می‌دهد صبر کردن
+        برای merge طبیعی است یا بخش‌ها ماندگار و مشکل‌ساز شده‌اند.
       </>
     ),
     mode: 'nightly',
@@ -89,10 +90,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        سه قاعدهٔ ساده برای پایش روزمره: عدد بخش‌های فعال هر جدول را ببینید،{' '}
+        سه عادت پایش روزمره: روند بخش‌های فعال هر پارتیشن را ببینید،{' '}
         <Ltr>system.merges</Ltr> را در اوج بار بررسی کنید، و <Ltr>system.mutations</Ltr>{' '}
-        را برای کارهای فراموش‌شده بگردید. مشاهده بخشی از کار روزمرهٔ DevOps است، نه
-        کاری که فقط وقت بروز مشکل انجام شود.
+        را برای کارهای فراموش‌شده بگردید. مشاهده بخشی از کار روزمرهٔ DevOps است، اما
+        هر عدد باید به یک تصمیم وصل باشد: دسته‌بندی، ظرفیت یا پذیرش وضعیت فعلی.
       </>
     ),
     mode: 'rules',
@@ -209,7 +210,7 @@ export function Clickhouse2ObservabilityExplainer() {
           · merges running · disk by month
         </span>
       }
-      footnote="ستون‌های جدول‌های سیستمی بین نسخه‌های ClickHouse ممکن است تفاوت‌های جزئی داشته باشند؛ نام‌های اصلی و معنای active پایدارند."
+      footnote="ستون‌های جدول‌های سیستمی بین نسخه‌های ClickHouse ممکن است تفاوت‌های جزئی داشته باشند؛ نام‌های اصلی و معنای active پایدارند. اعداد نمودار فرضی‌اند."
     >
       {snapshot.mode === 'parts-table' ? (
         <>
@@ -255,7 +256,7 @@ export function Clickhouse2ObservabilityExplainer() {
             fontSize={8.8}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            SELECT table, count() AS active_parts
+            SELECT table, partition, count() AS active_parts
           </text>
           <text
             x={70}
@@ -268,10 +269,11 @@ export function Clickhouse2ObservabilityExplainer() {
           <text
             x={70}
             y={124}
-            fontSize={8.8}
+            fontSize={7.8}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            WHERE database = &apos;analytics&apos; AND active GROUP BY table
+            WHERE database = &apos;analytics&apos; AND active
+            GROUP BY table, partition
           </text>
           <rect
             x={120}
@@ -313,17 +315,25 @@ export function Clickhouse2ObservabilityExplainer() {
             x={340}
             y={304}
             textAnchor="middle"
-            fontSize={9.5}
+            fontSize={9.2}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            عدد در ده‌ها یا بالاتر زنگ خطر است: درج‌های ریز یا mergeهای
-            عقب‌افتاده.
+            عدد ماندگار و بخش‌های خرد نشانهٔ درج ریز یا merge عقب‌افتاده است؛
           </text>
           <text
             x={340}
-            y={336}
+            y={322}
             textAnchor="middle"
-            fontSize={9}
+            fontSize={9.2}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            یک عدد تنها بدون روند و تعداد پارتیشن، تصمیم نمی‌سازد.
+          </text>
+          <text
+            x={340}
+            y={346}
+            textAnchor="middle"
+            fontSize={8.5}
             className="fill-slate-500 dark:fill-slate-400"
           >
             این جدول اولین جای بررسی سلامت جدول است.
@@ -393,7 +403,7 @@ export function Clickhouse2ObservabilityExplainer() {
             headers={['mutation_id', 'command', 'parts_to_do', 'is_done']}
             rows={[
               {
-                cells: ['mutation_42', 'DELETE WHERE tx_id = 9823411', '3', '0'],
+                cells: ['mutation_42', 'DELETE WHERE id = 9823411', '3', '0'],
                 mark: 'warn',
               },
               {
@@ -448,10 +458,11 @@ export function Clickhouse2ObservabilityExplainer() {
             {
               title: 'بخش‌های فعال هر جدول',
               lines: [
-                'SELECT table, count()',
+                'SELECT table, partition,',
+                '  count() AS active_parts',
                 'FROM system.parts',
                 'WHERE active',
-                'GROUP BY table',
+                'GROUP BY table, partition',
               ],
               mark: 'ok' as Mark,
             },
@@ -468,11 +479,11 @@ export function Clickhouse2ObservabilityExplainer() {
             {
               title: 'حجم دیسک بر حسب ماه',
               lines: [
-                'SELECT partition,',
+                'SELECT table, partition,',
                 '  sum(bytes_on_disk)',
                 'FROM system.parts',
                 'WHERE active',
-                'GROUP BY partition',
+                'GROUP BY table, partition',
               ],
               mark: 'ok' as Mark,
             },
@@ -529,14 +540,14 @@ export function Clickhouse2ObservabilityExplainer() {
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            حجم دیسک بر حسب partition همان ماه‌های پارتیشن‌بندی‌اند.
+            حجم دیسک به تفکیک پارتیشن؛ شامل بخش‌های غیرفعال و فضای موقت نیست.
           </text>
         </>
       ) : null}
 
       {snapshot.mode === 'nightly' ? (
         <>
-          <Title>منحنی شبانه: تعداد بخش‌های فعال در یک شب نمونه</Title>
+          <Title>منحنی شبانهٔ فرضی: تعداد بخش‌های فعال در یک شب نمونه</Title>
           <line
             x1={70}
             y1={250}
@@ -681,8 +692,8 @@ export function Clickhouse2ObservabilityExplainer() {
           <Title>سه عادت پایش روزمره</Title>
           {[
             {
-              title: 'بخش‌های فعال هر جدول',
-              body: 'اگر تعداد بخش‌ها در ده‌ها یا بالاتر رفت، درج‌ها را درشت‌تر کنید یا mergeها را بررسی کنید.',
+              title: 'بخش‌های فعال هر پارتیشن',
+              body: 'اگر تعداد ماندگار بالا رفت و بخش‌ها خرد ماندند، دسته‌بندی یا ظرفیت merge را بررسی کنید.',
               mark: 'ok' as Mark,
             },
             {

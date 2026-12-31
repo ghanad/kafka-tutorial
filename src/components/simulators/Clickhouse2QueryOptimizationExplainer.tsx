@@ -10,7 +10,7 @@ interface Snapshot {
   caption: ReactNode
   mode: Mode
   query: string
-  columnsRead: [boolean, boolean, boolean, boolean]
+  columnsRead: boolean[]
   partsRead: number
   totalParts: number
   rowsRead: string
@@ -24,32 +24,33 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        گزارش «تراکنش‌های یک شناسهٔ ملی در ۳۰ روز گذشته» روی جدول خام با{' '}
-        <Ltr>ORDER BY (branch, created_at, type)</Ltr> اجرا می‌شود. شرط{' '}
-        <Ltr>national_id</Ltr> پیشوند کلید مرتب‌سازی نیست؛ موتور هر ۱۲۰ بخش و ۷۲۰
-        میلیون ردیف را می‌خواند.
+        در سناریوی آموزشی این فصل، گزارش «تراکنش‌های یک مشتری در ۳۰ روز گذشته» روی
+        جدول پایه با <Ltr>ORDER BY (branch, tx_day, tx_time)</Ltr> اجرا می‌شود.
+        مشتری با <Ltr>customer_id</Ltr> پایدار مشخص است و شرط{' '}
+        <Ltr>customer_id</Ltr> پیشوند کلید مرتب‌سازی نیست؛ در این مثال ۱۲۰ بخش و
+        ۷۲۰ میلیون ردیف فرض شده است.
       </>
     ),
     mode: 'scan',
-    query: "SELECT created_at, amount, status FROM tx WHERE national_id = '0012345678' AND created_at >= today() - 30",
-    columnsRead: [true, true, true, true],
+    query: "SELECT tx_time, amount, status FROM tx WHERE customer_id = 10042 AND tx_day >= today() - 30",
+    columnsRead: [true, true, true, true, true],
     partsRead: 120,
     totalParts: 120,
     rowsRead: '720M',
     bytesRead: '12.4 GB',
-    note: 'فیلتر خارج از کلید مرتب‌سازی: هیچ بخشی حذف نمی‌شود.',
+    note: 'فیلتر خارج از کلید مرتب‌سازی: هیچ بخشی حذف نمی‌شود (عدد نمایشی).',
   },
   {
     caption: (
       <>
-        اگر گزارش روی شعبه و بازه‌ی تاریخ باشد، همان جدول خام از ایندکس بهره می‌برد:
-        چون <Ltr>branch</Ltr> و <Ltr>created_at</Ltr> پیشوند <Ltr>ORDER BY</Ltr>{' '}
-        هستند، فقط ۱۲ بخش از ۱۲۰ بخش خوانده می‌شود. پس مشکل در کوئری نیست، در تطابق
-        کلید مرتب‌سازی با نوع گزارش است.
+        اگر گزارش روی شعبه و بازه‌ی تاریخ باشد، همان جدول پایه از ایندکس اصلی بهره
+        می‌برد: چون <Ltr>branch</Ltr> و <Ltr>tx_day</Ltr> پیشوند <Ltr>ORDER BY</Ltr>{' '}
+        هستند، در این مثال نمایشی فقط ۱۲ بخش از ۱۲۰ بخش خوانده می‌شود. پس مشکل در
+        کوئری نیست، در تطابق کلید مرتب‌سازی با نوع گزارش است.
       </>
     ),
     mode: 'scan',
-    query: "SELECT branch, sum(amount) FROM tx WHERE branch = 'central' AND created_at >= today() - 7 GROUP BY branch",
+    query: "SELECT branch, sum(amount) FROM tx WHERE branch = 'central' AND tx_day >= today() - 7 GROUP BY branch",
     columnsRead: [false, true, false, false],
     partsRead: 12,
     totalParts: 120,
@@ -60,32 +61,34 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        برای گزارش کد ملی، جدول دوم <Ltr>tx_by_national_id</Ltr> با{' '}
-        <Ltr>ORDER BY (national_id, created_at)</Ltr> ساخته شد و{' '}
-        <Ltr>Materialized View</Ltr> داده را از جدول خام به آن می‌ریزد. حالا همان
-        کوئری فقط ۱ بخش از ۱۲۰ بخش را می‌خواند؛ ۴۰ هزار ردیف به‌جای ۷۲۰ میلیون ردیف.
+        برای گزارش مشتری، جدول دوم <Ltr>tx_by_customer</Ltr> با{' '}
+        <Ltr>ORDER BY (customer_id, tx_day, tx_time)</Ltr> ساخته می‌شود و{' '}
+        <Ltr>Materialized View</Ltr> داده را از جدول پایه به آن می‌ریزد (گزینهٔ
+        دیگر <Ltr>Projection</Ltr> است). در این مثال نمایشی همان کوئری فقط ۱ بخش از
+        ۱۲۰ بخش را می‌خواند؛ ۴۰ هزار ردیف به‌جای ۷۲۰ میلیون ردیف.
       </>
     ),
     mode: 'scan',
-    query: "SELECT created_at, amount, status FROM tx_by_national_id WHERE national_id = '0012345678' AND created_at >= today() - 30",
-    columnsRead: [true, true, true, true],
+    query: "SELECT tx_time, amount, status FROM tx_by_customer WHERE customer_id = 10042 AND tx_day >= today() - 30",
+    columnsRead: [true, true, true, true, true],
     partsRead: 1,
     totalParts: 120,
     rowsRead: '40K',
     bytesRead: '1.2 MB',
-    note: 'جدول دوم با ORDER BY (national_id, created_at): تقریباً همهٔ بخش‌ها حذف می‌شوند.',
+    note: 'جدول دوم با ORDER BY (customer_id, tx_day, tx_time): در مثال نمایشی بیشتر بخش‌ها حذف می‌شوند.',
   },
   {
     caption: (
       <>
-        در جدول لاگ، شرط روی <Ltr>error_code = 503</Ltr> بسیار گزینشی است اما ستون{' '}
+        در جدول لاگ، شرط روی <Ltr>error_code = 503</Ltr> گزینشی است اما ستون{' '}
         <Ltr>details</Ltr> سنگین است. اگر موتور اول <Ltr>details</Ltr> را برای هر ۸۰
-        بخش بخواند و بعد شرط را اعمال کند، ۱۸ گیگابایت از دیسک خوانده می‌شود.
+        بخش بخواند و بعد شرط را اعمال کند، در این مثال نمایشی ۱۸ گیگابایت از دیسک
+        خوانده می‌شود.
       </>
     ),
     mode: 'scan',
     query: "SELECT event_time, error_code, details FROM app_logs WHERE error_code = 503 AND event_time >= now() - INTERVAL 1 DAY",
-    columnsRead: [true, true, true, true],
+    columnsRead: [true, true, true, true, true],
     partsRead: 80,
     totalParts: 80,
     rowsRead: '480M',
@@ -95,15 +98,16 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        با <Ltr>PREWHERE error_code = 503</Ltr>، اول ستون سبک <Ltr>error_code</Ltr>{' '}
-        روی ۸۰ بخش خوانده و فیلتر می‌شود. فقط ۲ بخش ردیف مطابق دارند، پس ستون{' '}
-        <Ltr>details</Ltr> فقط برای همان ۲ بخش خوانده می‌شود: حجم از ۱۸ گیگابایت به
-        حدود ۰٫۴ گیگابایت می‌رسد.
+        اگر موتور از <Ltr>WHERE</Ltr> به <Ltr>PREWHERE</Ltr> منتقل نکرده باشد، با{' '}
+        <Ltr>PREWHERE error_code = 503</Ltr> اول ستون سبک <Ltr>error_code</Ltr>
+        روی ۸۰ بخش خوانده و فیلتر می‌شود. در این مثال نمایشی فقط ۲ بخش ردیف مطابق
+        دارند، پس <Ltr>details</Ltr> فقط برای همان ۲ بخش خوانده می‌شود و حجم از
+        ۱۸ گیگابایت به حدود ۰٫۴ گیگابایت می‌رسد.
       </>
     ),
     mode: 'scan',
     query: "SELECT event_time, error_code, details FROM app_logs PREWHERE error_code = 503 WHERE event_time >= now() - INTERVAL 1 DAY",
-    columnsRead: [true, true, true, true],
+    columnsRead: [true, true, true, true, true],
     partsRead: 80,
     totalParts: 80,
     rowsRead: '480M → 200',
@@ -114,29 +118,31 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        جدول پارتیشن ماهانه دارد و گزارش ده روز آخر می‌خواهد. نوشتن شرط تاریخ روی
-        ستون پارتیشن <Ltr>created_at</Ltr> باعث می‌شود فقط یک پارتیشن از شش پارتیشن
-        باز شود؛ ۲۰ بخش از ۱۲۰ بخش. این رایگان‌ترین بهینه‌سازی است، به شرط اینکه
-        شرط روی خود ستون نوشته شود نه تابعی از آن.
+        جدول پارتیشن ماهانه بر <Ltr>tx_day</Ltr> دارد و گزارش ده روز آخر می‌خواهد.
+        نوشتن شرط تاریخ روی ستون پارتیشن <Ltr>tx_day</Ltr> باعث می‌شود در این مثال
+        فقط یک پارتیشن از شش پارتیشن باز شود؛ ۲۰ بخش از ۱۲۰ بخش. این ارزان‌ترین
+        بهینه‌سازی مسیر کوئری است، به شرط اینکه شرط روی خود ستون نوشته شود نه
+        تابعی از آن.
       </>
     ),
     mode: 'partition',
-    query: 'SELECT branch, sum(amount) FROM tx WHERE created_at >= today() - 10 GROUP BY branch',
+    query: 'SELECT branch, sum(amount) FROM tx WHERE tx_day >= today() - 10 GROUP BY branch',
     columnsRead: [false, true, true, false],
     partsRead: 20,
     totalParts: 120,
     rowsRead: '120M',
     bytesRead: '2.4 GB',
-    note: 'PARTITION BY toYYYYMM(created_at): فقط پارتیشن ماه جاری باز می‌شود.',
+    note: 'PARTITION BY toYYYYMM(tx_day): فقط پارتیشن ماه جاری باز می‌شود (نمایشی).',
     partitionNote: '1 / 6 partitions باز شد',
   },
   {
     caption: (
       <>
-        برای گزارش نودروزهٔ گردش، جدول متریک روزانه از پیش ساخته شده است. همان گزارش
-        از جدول متریک فقط ۲٫۷ هزار ردیف می‌خواند، در حالی که از جدول خام باید
-        میلیون‌ها ردیف جمع می‌زد. جدول خام برای جزئیات و بازه‌های کوچک می‌ماند و
-        جدول متریک برای گزارش‌های پرتکرار.
+        برای گزارش نودروزهٔ گردش، جدول متریک روزانه از پیش ساخته شده است (از مبنای
+        وضعیت معتبر و با بازسازی کنترل‌شده در صورت اصلاح). در این مثال نمایشی، همان
+        گزارش از جدول متریک فقط ۲٫۷ هزار ردیف می‌خواند، در حالی که از جدول پایه
+        باید میلیون‌ها ردیف جمع می‌زد. جدول پایه برای جزئیات و بازه‌های کوچک می‌ماند
+        و جدول متریک برای گزارش‌های پرتکرار.
       </>
     ),
     mode: 'metric',
@@ -180,8 +186,8 @@ function ScanView({ snapshot }: { snapshot: Snapshot }) {
   const columns = isLogs
     ? ['event_time', 'error_code', 'details']
     : isBranchQuery
-      ? ['branch', 'created_at', 'amount']
-      : ['national_id', 'created_at', 'amount', 'status']
+      ? ['branch', 'tx_day', 'amount']
+      : ['customer_id', 'tx_day', 'tx_time', 'amount', 'status']
   const readCount = isLogs || isBranchQuery ? columns.length : snapshot.columnsRead.filter(Boolean).length
   return (
     <>
@@ -301,7 +307,7 @@ function PartitionView({ snapshot }: { snapshot: Snapshot }) {
         شرط تاریخ روی ستون پارتیشن: {snapshot.partitionNote}
       </text>
       <text x={46} y={256} fontSize={8.5} className="fill-slate-600 dark:fill-slate-300">
-        WHERE created_at &gt;= today() - 10 → فقط پارتیشن ماه جاری خوانده می‌شود
+        WHERE tx_day &gt;= today() - 10 → فقط پارتیشن ماه جاری خوانده می‌شود
       </text>
 
       <rect x={28} y={292} width={624} height={30} rx={6} strokeWidth={1} className={boxClass('idle')} />
@@ -325,13 +331,13 @@ function MetricView({ snapshot }: { snapshot: Snapshot }) {
         گزارش از جدول خام
       </text>
       <text x={46} y={142} fontSize={8.5} className="fill-slate-700 dark:fill-slate-200">
-        میانگین ۷۲۰ میلیون ردیف در بازهٔ نودروزه
+        جمع‌زدن روی ۷۲۰ میلیون ردیف در بازهٔ نودروزه
       </text>
       <text x={46} y={164} fontSize={8.5} className="fill-slate-700 dark:fill-slate-200">
         هر بار تجمیع کامل روی دادهٔ خام
       </text>
       <text x={46} y={188} fontSize={8.5} className="fill-rose-700 dark:fill-rose-300">
-        چند ثانیه تا ده‌ها ثانیه
+        در این سناریوی نمایشی: چند ثانیه
       </text>
 
       <path d="M 322 148 L 360 148" strokeWidth={1.6} strokeDasharray="5 4" className={edgeClass(true)} />
@@ -347,7 +353,7 @@ function MetricView({ snapshot }: { snapshot: Snapshot }) {
         جمع‌زدن دوباره روی ردیف‌های کوچک
       </text>
       <text x={386} y={188} fontSize={8.5} className="fill-emerald-700 dark:fill-emerald-300">
-        چند میلی‌ثانیه
+        در این سناریوی نمایشی: کمتر
       </text>
 
       <rect x={28} y={232} width={624} height={48} rx={8} strokeWidth={1.2} className={boxClass('idle')} />
@@ -355,7 +361,7 @@ function MetricView({ snapshot }: { snapshot: Snapshot }) {
         جدول خام برای جزئیات و بازه‌های کوچک · جدول متریک برای گزارش‌های پرتکرار و بازه‌های بزرگ
       </text>
       <text x={46} y={270} fontSize={8.3} className="fill-slate-500 dark:fill-slate-400">
-        این تفکیک، هم سرعت گزارش را چند مرتبه بهتر می‌کند و هم عمر دادهٔ خام را قابل مدیریت می‌کند.
+        این تفکیک می‌تواند گزارش را سبک‌تر کند؛ بهبود را اندازه بگیرید و مبنای معتبر و بازسازی اصلاحات را فراموش نکنید.
       </text>
 
       <Stat label="ردیف‌های خوانده‌شده" value={snapshot.rowsRead} x={40} />
@@ -378,16 +384,16 @@ export function Clickhouse2QueryOptimizationExplainer() {
       onPrev={() => setStep((current) => Math.max(0, current - 1))}
       onNext={() => setStep((current) => Math.min(SNAPSHOTS.length - 1, current + 1))}
       onReset={() => setStep(0)}
-      figureLabel="مقایسهٔ خواندن بخش‌ها و ستون‌ها در گزارش کد ملی، PREWHERE روی جدول لاگ، حذف پارتیشن با شرط تاریخ و گزارش بازهٔ بزرگ از جدول متریک"
+      figureLabel="مقایسهٔ خواندن بخش‌ها و ستون‌ها در گزارش مشتری، PREWHERE روی جدول لاگ، حذف پارتیشن با شرط تاریخ و گزارش بازهٔ بزرگ از جدول متریک"
       viewBox="0 0 680 380"
       minWidth={630}
       context={
         <span>
-          tx (ORDER BY branch, created_at, type) · tx_by_national_id · app_logs ·
-          PARTITION BY toYYYYMM(created_at)
+          tx (ORDER BY branch, tx_day, tx_time) · tx_by_customer · app_logs ·
+          PARTITION BY toYYYYMM(tx_day)
         </span>
       }
-      footnote="حجم‌ها و تعداد ردیف‌ها برای مقایسهٔ نسبی ساده شده‌اند؛ هدف دیدن جهت تغییرات است."
+      footnote="اعداد و حجم‌ها نمایشی برای مقایسهٔ نسبی‌اند، نه بنچمارک؛ هدف دیدن جهت تغییرات است."
     >
       {snapshot.mode === 'scan' ? <ScanView snapshot={snapshot} /> : null}
       {snapshot.mode === 'partition' ? <PartitionView snapshot={snapshot} /> : null}

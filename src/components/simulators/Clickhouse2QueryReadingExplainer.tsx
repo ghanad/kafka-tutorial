@@ -17,20 +17,20 @@ interface Snapshot {
   note: string
 }
 
-const COLUMNS = ['tx_id', 'created_at', 'branch', 'channel', 'type', 'status', 'amount', 'details']
+const COLUMNS = ['tx_id', 'tx_day', 'branch', 'channel', 'tx_type', 'status', 'amount', 'details']
 
 const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        جدول <Ltr>analytics.tx</Ltr> در بانک آرین ۱۲۰ بخش فعال، هر بخش حدود ۶ میلیون
-        ردیف و در مجموع ۷۲۰ میلیون ردیف دارد. کلید مرتب‌سازی{' '}
-        <Ltr>(branch, created_at, type)</Ltr> است. کوئری گزارش گردش شعبه‌ی مرکزی در
+        در سناریوی آموزشی این فصل فرض می‌کنیم <Ltr>analytics.tx</Ltr> ۱۲۰ بخش فعال،
+        هر بخش حدود ۶ میلیون ردیف و در مجموع ۷۲۰ میلیون ردیف دارد. کلید مرتب‌سازی{' '}
+        <Ltr>(branch, tx_day, tx_time)</Ltr> است. کوئری گزارش گردش شعبه‌ی مرکزی در
         هفت روز آخر فقط به سه ستون نیاز دارد.
       </>
     ),
     mode: 'scan',
-    query: "SELECT branch, sum(amount) FROM tx WHERE branch = 'central' AND created_at >= today() - 7 GROUP BY branch",
+    query: "SELECT branch, sum(amount) FROM tx WHERE branch = 'central' AND tx_day >= today() - 7 GROUP BY branch",
     columnsRead: [false, true, true, false, false, false, true, false],
     partsRead: 12,
     rowsRead: '72M',
@@ -40,14 +40,14 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        چون ذخیره‌سازی ستونی است، موتور فقط ستون‌های <Ltr>created_at</Ltr>،{' '}
+        چون ذخیره‌سازی ستونی است، موتور فقط ستون‌های <Ltr>tx_day</Ltr>،{' '}
         <Ltr>branch</Ltr> و <Ltr>amount</Ltr> را از دیسک می‌خواند. پنج ستون دیگر
         اصلاً باز نمی‌شوند؛ حتی اگر در جدول میلیاردها مقدار داشته باشند. این همان
         مزیت اصلی ستون‌محوری است.
       </>
     ),
     mode: 'scan',
-    query: "SELECT branch, sum(amount) FROM tx WHERE branch = 'central' AND created_at >= today() - 7 GROUP BY branch",
+    query: "SELECT branch, sum(amount) FROM tx WHERE branch = 'central' AND tx_day >= today() - 7 GROUP BY branch",
     columnsRead: [false, true, true, false, false, false, true, false],
     partsRead: 12,
     rowsRead: '72M',
@@ -64,7 +64,7 @@ const SNAPSHOTS: Snapshot[] = [
       </>
     ),
     mode: 'scan',
-    query: 'SELECT * FROM tx WHERE branch = \'central\' AND created_at >= today() - 7',
+    query: 'SELECT * FROM tx WHERE branch = \'central\' AND tx_day >= today() - 7',
     columnsRead: [true, true, true, true, true, true, true, true],
     partsRead: 12,
     rowsRead: '72M',
@@ -109,14 +109,14 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         کوئری گزارش معمولاً نام شعبه را از جدول مرجع{' '}
-        <Ltr>analytics.branches</Ltr> با <Ltr>JOIN</Ltr> می‌گیرد. در{' '}
-        <Ltr>ClickHouse</Ltr> <Ltr>JOIN</Ltr> جدول سمت راست را حافظه‌نشین می‌کند و
-        برای هر گزارش تکرار می‌شود؛ روی جدول‌های بزرگ این هزینه جدی است. بهتر است
-        نام شعبه همان ابتدا کنار رویداد ذخیره شود.
+        <Ltr>analytics.branches</Ltr> با <Ltr>JOIN</Ltr> می‌گیرد. الگوریتم متداول{' '}
+        <Ltr>JOIN</Ltr> جدول سمت راست را حافظه‌نشین می‌کند و برای هر گزارش تکرار
+        می‌شود؛ روی ابعاد بزرگ یا پرتغییر این هزینه جدی است. برای ابعاد کوچک و
+        کم‌تغییر مثل شعبه، ذخیره‌ی نام کنار رویداد یک گزینه‌ی ساده است.
       </>
     ),
     mode: 'join',
-    query: 'SELECT t.branch, b.branch_name, sum(t.amount) FROM tx t JOIN branches b ON b.branch = t.branch GROUP BY t.branch, b.branch_name',
+    query: "SELECT t.branch, b.branch_name, sum(t.amount) FROM tx t JOIN branches b ON b.branch = t.branch WHERE t.branch = 'central' AND t.tx_day >= today() - 7 GROUP BY t.branch, b.branch_name",
     columnsRead: [false, false, true, false, false, false, true, false],
     partsRead: 12,
     rowsRead: '72M + join',
@@ -133,7 +133,7 @@ const SNAPSHOTS: Snapshot[] = [
       </>
     ),
     mode: 'denormalized',
-    query: 'SELECT branch, branch_name, sum(amount) FROM tx GROUP BY branch, branch_name',
+    query: "SELECT branch, branch_name, sum(amount) FROM tx WHERE branch = 'central' AND tx_day >= today() - 7 GROUP BY branch, branch_name",
     columnsRead: [false, false, true, false, false, false, true, false],
     partsRead: 12,
     rowsRead: '72M',
@@ -251,7 +251,7 @@ function JoinView({ snapshot, denormalized }: { snapshot: Snapshot; denormalized
           <text x={68} y={120} fontSize={10} fontWeight={700} className="fill-slate-800 font-mono dark:fill-slate-100">
             analytics.tx (wide fact)
           </text>
-          {['branch', 'branch_name', 'created_at', 'amount', 'status'].map((column, index) => (
+          {['branch', 'branch_name', 'tx_time', 'amount', 'status'].map((column, index) => (
             <g key={column}>
               <rect
                 x={68 + index * 108}
@@ -295,7 +295,7 @@ function JoinView({ snapshot, denormalized }: { snapshot: Snapshot; denormalized
             جدول واقعی · ۱۲۰ بخش
           </text>
           <text x={175} y={170} textAnchor="middle" fontSize={8.5} className="fill-slate-600 dark:fill-slate-300">
-            branch, amount, created_at
+            branch, amount, tx_day
           </text>
           <text x={175} y={192} textAnchor="middle" fontSize={8.5} className="fill-slate-500 dark:fill-slate-400">
             هر گزارش چند میلیون ردیف
@@ -355,11 +355,11 @@ export function Clickhouse2QueryReadingExplainer() {
       minWidth={630}
       context={
         <span>
-          analytics.tx · 120 parts · 720M rows · ORDER BY (branch, created_at, type) ·
+          analytics.tx · 120 parts · 720M rows · ORDER BY (branch, tx_day, tx_time) ·
           branch_name flattened
         </span>
       }
-      footnote="تعداد بخش‌ها و حجم‌ها برای مقایسهٔ نسبی ساده شده‌اند؛ نکتهٔ اصلی نسبت ستون‌ها و بخش‌های خوانده‌شده است."
+      footnote="تعداد بخش‌ها و حجم‌ها اعداد نمایشی سناریوی آموزشی‌اند، نه بنچمارک؛ نکتهٔ اصلی نسبت ستون‌ها و بخش‌های خوانده‌شده است."
     >
       {snapshot.mode === 'scan' ? <ScanView snapshot={snapshot} /> : null}
       {snapshot.mode === 'join' ? <JoinView snapshot={snapshot} denormalized={false} /> : null}

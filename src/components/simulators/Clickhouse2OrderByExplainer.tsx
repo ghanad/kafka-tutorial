@@ -46,8 +46,8 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         در <Ltr>ClickHouse</Ltr>، <Ltr>ORDER BY</Ltr> تعیین می‌کند داده روی دیسک
         چطور مرتب شود؛ نه یک قید یکتایی. این ۱۲ ردیف بر اساس{' '}
-        <Ltr>(branch, date, type)</Ltr> مرتب شده‌اند: اول همهٔ شعبهٔ مرکزی، بعد
-        شرق، بعد غرب.
+        <Ltr>(branch, tx_date, tx_type)</Ltr> مرتب شده‌اند: اول همهٔ شعبهٔ مرکزی،
+        بعد شرق، بعد غرب.
       </>
     ),
     mode: 'sorted',
@@ -79,7 +79,8 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        با شرط <Ltr>WHERE branch = &apos;central&apos; AND date = &apos;11-03&apos;</Ltr>{' '}
+        با شرط{' '}
+        <Ltr>WHERE branch = &apos;central&apos; AND tx_date = &apos;11-03&apos;</Ltr>{' '}
         هر دو ستون پیشوند کلید در دسترس‌اند: <Ltr>G1</Ltr> به‌خاطر بازهٔ تاریخش
         حذف می‌شود و فقط <Ltr>G2</Ltr> خوانده می‌شود. ایندکس فقط روی پیشوند کلید
         کار می‌کند.
@@ -91,10 +92,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        حالا فقط <Ltr>WHERE date = &apos;11-03&apos;</Ltr> بدون <Ltr>branch</Ltr>:{' '}
-        <Ltr>date</Ltr> دومین ستون کلید است و پیشوند نیست، پس هیچ گرنولی حذف
-        نمی‌شود و هر سه گرنول خوانده می‌شوند؛ تفاوت یک کوئری نیم‌ثانیه‌ای و
-        سی‌ثانیه‌ای.
+        حالا فقط <Ltr>WHERE tx_date = &apos;11-03&apos;</Ltr> بدون <Ltr>branch</Ltr>:{' '}
+        <Ltr>tx_date</Ltr> دومین ستون کلید است و پیشوند نیست، پس هیچ گرنولی حذف
+        نمی‌شود و هر سه گرنول خوانده می‌شوند. اندازهٔ تفاوت به حجم داده و انتخاب‌پذیری
+        فیلتر بستگی دارد و باید اندازه‌گیری شود.
       </>
     ),
     mode: 'date-only',
@@ -103,10 +104,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        ترتیب ستون‌ها همه‌چیز را عوض می‌کند. برای گزارش‌های سراسری که مبنایشان
-        تاریخ است، تیم بانک جدول دومی با <Ltr>ORDER BY (date, branch)</Ltr> ساخت.
-        تکرار داده در دو جدول با ترتیب‌های مختلف در <Ltr>ClickHouse</Ltr> روشی
-        معمول و ارزان است.
+        ترتیب ستون‌ها همه‌چیز را عوض می‌کند. برای گزارش‌های سراسری تاریخ‌محور،
+        می‌توان جدول دومی با <Ltr>ORDER BY (tx_date, branch)</Ltr> ساخت. تکرار داده
+        در دو جدول روشی معمول است اما رایگان نیست: فضای ذخیره، نوشتن و بازسازی
+        می‌خواهد؛ برای الگوی دوم باید بین جدول دوم و <Ltr>Projection</Ltr> با
+        آگاهی از هزینه‌ها انتخاب کرد.
       </>
     ),
     mode: 'second-order',
@@ -180,7 +182,7 @@ export function Clickhouse2OrderByExplainer() {
       minWidth={630}
       context={
         <span>
-          ORDER BY (branch, date, type) · granule = 4 rows (simplified vs 8192) ·
+          ORDER BY (branch, tx_date, tx_type) · granule = 4 rows (simplified vs 8192) ·
           sparse index
         </span>
       }
@@ -214,7 +216,7 @@ export function Clickhouse2OrderByExplainer() {
             fontWeight={700}
             className="fill-slate-900 font-mono dark:fill-slate-100"
           >
-            ORDER BY (branch, date, type)
+            ORDER BY (branch, tx_date, tx_type)
           </text>
           <text
             x={48}
@@ -230,7 +232,7 @@ export function Clickhouse2OrderByExplainer() {
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            WHERE branch = ... AND date BETWEEN ...
+            WHERE branch = ... AND tx_date BETWEEN ...
           </text>
           <text
             x={48}
@@ -266,7 +268,7 @@ export function Clickhouse2OrderByExplainer() {
             fontWeight={700}
             className="fill-slate-900 font-mono dark:fill-slate-100"
           >
-            ORDER BY (date, branch)
+            ORDER BY (tx_date, branch)
           </text>
           <text
             x={366}
@@ -282,7 +284,7 @@ export function Clickhouse2OrderByExplainer() {
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            WHERE date BETWEEN ... AND branch = ...
+            WHERE tx_date BETWEEN ... AND branch = ...
           </text>
           <text
             x={366}
@@ -308,7 +310,7 @@ export function Clickhouse2OrderByExplainer() {
             fontSize={9.5}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            تکرار داده برای ترتیب‌های مختلف در ClickHouse عادی و ارزان است.
+            تکرار داده برای ترتیب‌های مختلف عادی است، اما ذخیره و نگهداری می‌خواهد.
           </text>
           <text
             x={340}
@@ -317,7 +319,7 @@ export function Clickhouse2OrderByExplainer() {
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            یک جدول برای همهٔ دسترسی‌ها، معمولاً به معنای بد بودن یکی از آن‌هاست.
+            یک جدول برای همهٔ دسترسی‌ها معمولاً یعنی یکی از الگوها کندتر است.
           </text>
         </>
       ) : null}
@@ -348,7 +350,7 @@ export function Clickhouse2OrderByExplainer() {
             fontSize={10}
             className="fill-slate-900 font-mono dark:fill-slate-100"
           >
-            ORDER BY (branch, date, type)
+            ORDER BY (branch, tx_date, tx_type)
           </text>
           <text
             x={50}
@@ -374,7 +376,7 @@ export function Clickhouse2OrderByExplainer() {
             fontSize={10}
             className="fill-slate-900 font-mono dark:fill-slate-100"
           >
-            PRIMARY KEY (branch, date)
+            PRIMARY KEY (branch, tx_date)
           </text>
           <text
             x={50}
@@ -426,10 +428,10 @@ export function Clickhouse2OrderByExplainer() {
               snapshot.mode === 'branch-only'
                 ? "SELECT * FROM tx WHERE branch = 'central'"
                 : snapshot.mode === 'branch-date'
-                  ? "SELECT * FROM tx WHERE branch = 'central' AND date = '2024-11-03'"
+                  ? "SELECT * FROM tx WHERE branch = 'central' AND tx_date = '2024-11-03'"
                   : snapshot.mode === 'date-only'
-                    ? "SELECT * FROM tx WHERE date = '2024-11-03'"
-                    : 'SELECT * FROM tx  -- sorted by (branch, date, type)'
+                    ? "SELECT * FROM tx WHERE tx_date = '2024-11-03'"
+                    : 'SELECT * FROM tx  -- sorted by (branch, tx_date, tx_type)'
             }
           />
 
@@ -460,7 +462,7 @@ export function Clickhouse2OrderByExplainer() {
                 fontWeight={700}
                 className="fill-slate-700 dark:fill-slate-200"
               >
-                date
+                tx_date
               </text>
               <text
                 x={510}
@@ -469,7 +471,7 @@ export function Clickhouse2OrderByExplainer() {
                 fontWeight={700}
                 className="fill-slate-700 dark:fill-slate-200"
               >
-                type
+                tx_type
               </text>
               {ROWS.map((row, index) => {
                 const y = 90 + index * 21
@@ -572,7 +574,7 @@ export function Clickhouse2OrderByExplainer() {
                       fontSize={8}
                       className="fill-slate-500 font-mono dark:fill-slate-400"
                     >
-                      date {granule.minDate}..{granule.maxDate}
+                      tx_date {granule.minDate}..{granule.maxDate}
                     </text>
                     <path
                       d={`M${x + 95} 142 L${x + 95} 174`}

@@ -25,7 +25,7 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         جدول تراکنش‌های بانک آرین با <Ltr>MergeTree</Ltr> ساخته شد:{" "}
-        <Ltr>ORDER BY (branch, date, type)</Ltr>، پارتیشن ماهانه و ستون‌هایی با
+        <Ltr>ORDER BY (branch, tx_date, tx_type)</Ltr>، پارتیشن ماهانه و ستون‌هایی با
         نوع‌های دقیق. جدول تازه است و هنوز هیچ داده‌ای ندارد؛ پس هیچ{' '}
         <Ltr>part</Ltr>ی هم روی دیسک نیست.
       </>
@@ -108,10 +108,11 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         قبل از هر چیز، <Ltr>DESCRIBE TABLE</Ltr> را اجرا کنید و نوع هر ستون را
-        بررسی کنید: مبلغ باید <Ltr>Decimal(18, 2)</Ltr> باشد، نه <Ltr>Float</Ltr>؛
-        ستون‌های تکراری <Ltr>LowCardinality</Ltr> و فقط یک مورد{' '}
-        <Ltr>Nullable</Ltr>. همان ساختار در <Ltr>system.columns</Ltr> هم هست و برای
-        مستندسازی خودکار طرح داده مفید است.
+        بررسی کنید: مبلغ باید <Ltr>Decimal(18, 2)</Ltr> باشد نه <Ltr>Float</Ltr>،
+        ستون‌های کم‌تعداد <Ltr>LowCardinality</Ltr>، زمان‌ها با منطقهٔ صریح تهران و
+        شناسهٔ مشتری <Ltr>customer_id</Ltr> به‌جای کد ملی. در این جدول آموزشی
+        <Ltr>Nullable</Ltr> استفاده نشده است. همین ساختار در <Ltr>system.columns</Ltr>{' '}
+        هم دیده می‌شود و برای مستندسازی خودکار طرح داده مفید است.
       </>
     ),
     mode: 'describe',
@@ -151,8 +152,8 @@ export function Clickhouse2PartsExplainer() {
       minWidth={630}
       context={
         <span>
-          ENGINE = MergeTree · ORDER BY (branch, date, type) · PARTITION BY
-          toYYYYMM(date) · batch insert
+          ENGINE = MergeTree · ORDER BY (branch, tx_date, tx_type) · PARTITION BY
+          toYYYYMM(ingested_at) · batch insert
         </span>
       }
       footnote="نام partها نمونه است؛ ClickHouse آن‌ها را بر اساس شمارهٔ part و بلوک و سطح merge می‌سازد."
@@ -290,7 +291,7 @@ export function Clickhouse2PartsExplainer() {
 
       {snapshot.mode === 'system-parts' ? (
         <>
-          <PartTitle>SELECT name, rows, granules, bytes_on_disk FROM system.parts</PartTitle>
+          <PartTitle>SELECT name, rows, marks, bytes_on_disk FROM system.parts</PartTitle>
           <rect
             x={24}
             y={64}
@@ -301,7 +302,7 @@ export function Clickhouse2PartsExplainer() {
             className={boxClass('active')}
           />
           {[
-            ['name', 'rows', 'granules', 'bytes_on_disk', 'min branch'],
+            ['name', 'rows', 'marks', 'bytes_on_disk', 'min branch'],
             ['part_1_1_0', '1000', '1', '245,760', 'central'],
             ['part_2_2_0', '1000', '1', '243,712', 'central'],
             ['part_1_2_1', '2000', '1', '487,424', 'central'],
@@ -355,8 +356,8 @@ export function Clickhouse2PartsExplainer() {
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            ستون‌های دیگری مثل bytes_uncompressed و min/max کلید مرتب‌سازی هم موجود
-            است.
+            marks تعداد نشانگرهای ایندکس اولیه (متناظر با تعداد گرنول‌ها) است؛
+            ستون‌های دیگری مثل bytes_uncompressed و min/max کلید هم موجود است.
           </text>
           <text
             x={40}
@@ -371,80 +372,81 @@ export function Clickhouse2PartsExplainer() {
 
       {snapshot.mode === 'describe' ? (
         <>
-          <PartTitle>DESCRIBE TABLE tx — بررسی نوع ستون‌ها</PartTitle>
+          <PartTitle>DESCRIBE TABLE analytics.tx — بررسی نوع ستون‌ها</PartTitle>
           <rect
             x={24}
             y={64}
             width={632}
-            height={196}
+            height={230}
             rx={9}
             strokeWidth={1.3}
             className={boxClass('active')}
           />
           {[
-            ['branch', 'UInt16', 'ok'],
-            ['tx_type', 'LowCardinality(String)', 'ok'],
-            ['amount', 'Decimal(18, 2)', 'ok'],
-            ['created_at', 'DateTime', 'ok'],
-            ['date', 'Date', 'ok'],
-            ['closed_at', 'Nullable(DateTime)', 'warn'],
-          ].map(([name, type, mark], index) => {
-            const y = 78 + index * 29
+            ['tx_id', 'UInt64', 'شناسهٔ تراکنش'],
+            ['revision', 'UInt64', 'نسخهٔ رویداد'],
+            ['tx_time', "DateTime('Asia/Tehran')", 'زمان کسب‌وکار'],
+            ['tx_date', 'Date', 'روز کسب‌وکار'],
+            ['branch', 'LowCardinality(String)', 'کم‌تعداد'],
+            ['channel', 'LowCardinality(String)', 'کم‌تعداد'],
+            ['tx_type', 'LowCardinality(String)', 'کم‌تعداد'],
+            ['amount', 'Decimal(18, 2)', 'دقیق'],
+            ['customer_id', 'UInt64', 'نه کد ملی'],
+            ['status', 'LowCardinality(String)', 'کم‌تعداد'],
+            ['ingested_at', "DateTime('Asia/Tehran')", 'زمان ورود'],
+          ].map(([name, type, note], index) => {
+            const y = 72 + index * 20
             return (
               <g key={name}>
                 <rect
                   x={38}
                   y={y}
                   width={604}
-                  height={24}
+                  height={17}
                   rx={4}
                   strokeWidth={1}
-                  className={boxClass(mark as Mark)}
+                  className={boxClass('ok')}
                 />
                 <text
                   x={52}
-                  y={y + 16}
-                  fontSize={9}
+                  y={y + 12}
+                  fontSize={8.2}
                   className="fill-slate-800 font-mono dark:fill-slate-100"
                 >
                   {name}
                 </text>
                 <text
-                  x={260}
-                  y={y + 16}
-                  fontSize={9}
+                  x={230}
+                  y={y + 12}
+                  fontSize={8.2}
                   className="fill-slate-700 font-mono dark:fill-slate-200"
                 >
                   {type}
                 </text>
                 <text
                   x={630}
-                  y={y + 16}
+                  y={y + 12}
                   textAnchor="end"
-                  fontSize={8.5}
-                  className={
-                    mark === 'warn'
-                      ? 'fill-amber-700 dark:fill-amber-300'
-                      : 'fill-emerald-700 dark:fill-emerald-300'
-                  }
+                  fontSize={8}
+                  className="fill-emerald-700 dark:fill-emerald-300"
                 >
-                  {mark === 'warn' ? 'تنها Nullable عمدی' : 'مطابق طرح'}
+                  {note}
                 </text>
               </g>
             )
           })}
           <text
             x={40}
-            y={290}
+            y={314}
             fontSize={9}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            <Ltr>system.columns</Ltr> همین ساختار را برای مستندسازی خودکار طرح داده
-            نگه می‌دارد.
+            بدون Nullable در این جدول آموزشی؛ <Ltr>system.columns</Ltr> همین ساختار را
+            برای مستندسازی نگه می‌دارد.
           </text>
           <text
             x={40}
-            y={316}
+            y={338}
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >

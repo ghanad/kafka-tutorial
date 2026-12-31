@@ -27,8 +27,8 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         اعلان نسخهٔ تازه آمده. قبل از هر کاری، نسخهٔ فعلی سرور، کلاینت و{' '}
         <Ltr>Keeper</Ltr> را ثبت کنید و تغییرات ناسازگار بین مبدأ و مقصد را
-        بخوانید. سپس نسخهٔ جدید را روی محیط تمرینی با کپی دادهٔ واقعی و کوئری‌های
-        واقعی امتحان کنید. ارتقا از لحظهٔ تست شروع می‌شود، نه لحظهٔ نصب.
+        بخوانید. سپس نسخهٔ جدید را روی محیط تمرینی با کپی دادهٔ واقعی‌نما و همان
+        کوئری‌های گزارش امتحان کنید. ارتقا از لحظهٔ تست شروع می‌شود، نه لحظهٔ نصب.
       </>
     ),
     mode: 'upgrade-plan',
@@ -113,10 +113,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        قدم چهارم: فضای دیسک و حافظه. دیسک <Ltr>default</Ltr> از ۱ ترابایت فقط
-        ۱۸ گیگابایت خالی دارد. بزرگ‌ترین مصرف‌کننده <Ltr>system.query_log</Ltr>{' '}
-        با ۳۸۰ گیگابایت است؛ جدول پایشی که هیچ‌کس عمرش را محدود نکرده بود. ریشهٔ
-        حادثه پیدا شد.
+        قدم چهارم: فضای دیسک و حافظه. دیسک <Ltr>default</Ltr> از حدود ۲٫۲ ترابایت
+        فقط ۱۸ گیگابایت خالی دارد. <Ltr>system.query_log</Ltr> با ۳۸۰ گیگابایت رشد
+        بی‌سقف دارد؛ جدول پایشی که هیچ‌کس عمرش را محدود نکرده بود. ریشهٔ حادثه پیدا
+        شد.
       </>
     ),
     mode: 'incident-disk',
@@ -140,8 +140,8 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         چک‌لیست حادثه را حفظ کنید: تازگی داده و لایهٔ ایستاده، <Ltr>query_log</Ltr>{' '}
         برای کوئری سنگین یا خطادار، بخش‌ها و صف ادغام، فضای دیسک و حافظه، و
-        کلاستر و هماهنگ‌کننده. بیشتر حوادث واقعی در همان دو قدم اول پیدا می‌شوند؛
-        به شرطی که قبلش چک‌لیست را تمرین کرده باشید.
+        کلاستر و هماهنگ‌کننده. در این سناریو هم شواهد اصلی در همان دو قدم اول پیدا می‌شوند؛
+        به شرطی که کوئری‌ها و دسترسی‌ها از قبل آماده باشند.
       </>
     ),
     mode: 'incident-rules',
@@ -581,14 +581,14 @@ function IncidentDiskView() {
         <title>وضعیت دیسک</title>
       </rect>
       <text x={48} y={80} fontSize={8.9} fontWeight={700} className="fill-rose-800 dark:fill-rose-200">
-        default: 982 GiB استفاده‌شده از 1,000 GiB — فقط 18 GiB آزاد (98%)
+        default: 2,182 GiB استفاده‌شده از 2,200 GiB — فقط 18 GiB آزاد (99%)
       </text>
       <rect x={48} y={94} width={584} height={30} rx={6} strokeWidth={1.1} className={boxClass('idle')}>
         <title>نوار دیسک</title>
       </rect>
       <rect x={50} y={96} width={574} height={26} rx={5} className="fill-rose-400 dark:fill-rose-500" />
       <text x={340} y={114} textAnchor="middle" fontSize={8} fontWeight={700} className="fill-white">
-        used 982 GiB
+        used 2,182 GiB
       </text>
       <rect x={30} y={164} width={620} height={114} rx={10} strokeWidth={1.3} className={boxClass('idle')}>
         <title>مصرف‌کننده‌های دیسک</title>
@@ -599,16 +599,16 @@ function IncidentDiskView() {
       <rect x={48} y={202} width={574} height={22} rx={5} className={boxClass('idle')}>
         <title>disk usage segments</title>
       </rect>
-      <rect x={50} y={204} width={330} height={18} rx={4} className="fill-rose-400 dark:fill-rose-500" />
-      <rect x={382} y={204} width={180} height={18} rx={4} className="fill-amber-400 dark:fill-amber-500" />
-      <rect x={564} y={204} width={58} height={18} rx={4} className="fill-emerald-400 dark:fill-emerald-500" />
-      <text x={120} y={217} textAnchor="middle" fontSize={7.4} className="fill-white font-mono">
+      <rect x={50} y={204} width={100} height={18} rx={4} className="fill-rose-400 dark:fill-rose-500" />
+      <rect x={152} y={204} width={376} height={18} rx={4} className="fill-amber-400 dark:fill-amber-500" />
+      <rect x={530} y={204} width={94} height={18} rx={4} className="fill-emerald-400 dark:fill-emerald-500" />
+      <text x={100} y={217} textAnchor="middle" fontSize={7.4} className="fill-white font-mono">
         query_log 380 GiB
       </text>
-      <text x={472} y={217} textAnchor="middle" fontSize={7.4} className="fill-white font-mono">
-        tx 420 GiB
+      <text x={340} y={217} textAnchor="middle" fontSize={7.4} className="fill-white font-mono">
+        tx ~1.4 TiB
       </text>
-      <text x={595} y={217} textAnchor="middle" fontSize={7} className="fill-white font-mono">
+      <text x={577} y={217} textAnchor="middle" fontSize={7} className="fill-white font-mono">
         other
       </text>
       <text x={48} y={250} fontSize={8.4} className="fill-slate-700 dark:fill-slate-200">
@@ -718,7 +718,7 @@ function IncidentRulesView() {
         <title>نکته پایانی</title>
       </rect>
       <text x={340} y={343} textAnchor="middle" fontSize={8.8} className="fill-emerald-800 dark:fill-emerald-200">
-        بیشتر حوادث واقعی در همان دو قدم اول پیدا می‌شوند؛ اگر چک‌لیست تمرین‌شده باشد.
+        شواهد اصلی معمولاً در همان دو قدم اول پیدا می‌شوند؛ اگر کوئری‌ها از قبل آماده باشند.
       </text>
     </>
   )
@@ -744,14 +744,14 @@ export function Clickhouse2MaintenanceExplainer() {
       }))}
       context={
         <span>
-          25.8 → 26.3 · staging compare · rolling one replica · incident 02:07 ·
+          25.8 → 26.3 (فرضی) · staging compare · rolling one replica · incident 02:07 ·
           freshness · query_log · system.disks
         </span>
       }
       figureLabel="نمودار گام‌به‌گام ارتقای نسخه و پاسخ به حادثه در ClickHouse: تست محیط تمرینی، ارتقای Rolling، بررسی تازگی داده، لاگ کوئری، بخش‌ها، دیسک و رفع حادثه"
       viewBox="0 0 680 380"
       minWidth={620}
-      footnote="سناریوی حادثه و اعداد آن ساده‌شده‌اند. نام ستون‌ها و پیام‌های خطا بین نسخه‌های ClickHouse ممکن است تفاوت‌های جزئی داشته باشند."
+      footnote="سناریوی حادثه، نسخه‌ها و اعداد آن فرضی و ساده‌شده‌اند. نام ستون‌ها، پیام‌های خطا و رفتار ارتقا بین نسخه‌های ClickHouse ممکن است تفاوت داشته باشند."
     >
       {snapshot.mode === 'upgrade-plan' ? <UpgradePlanView /> : null}
       {snapshot.mode === 'upgrade-staging' ? <UpgradeStagingView /> : null}

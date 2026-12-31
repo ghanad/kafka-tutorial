@@ -36,9 +36,9 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         وقتی واحد پارتیشن با سیاست <Ltr>TTL</Ltr> هم‌راستا باشد، حذف عملاً حذف
         پارتیشن یا <Ltr>part</Ltr> تمام‌شده است: ارزان و بدون اسکن ردیف‌به‌ردیف.
-        بعد از این پاس پس‌زمینه فقط پارتیشن <Ltr>2024-01</Ltr> می‌ماند. تیم بانک
-        آرین <Ltr>TTL</Ltr> را برای همهٔ جدول‌های لاگ الزامی کرد و پایش «حجم دیسک
-        بر حسب ماه» را به داشبورد افزود.
+        بعد از این پاس پس‌زمینه فقط پارتیشن <Ltr>2024-01</Ltr> می‌ماند. در سناریوی
+        بانک آرین، <Ltr>TTL</Ltr> برای جدول‌های لاگ انتخاب شد و پایش «حجم دیسک بر
+        حسب ماه» به داشبورد اضافه شد.
       </>
     ),
     mode: 'ttl-dropped',
@@ -49,7 +49,8 @@ const SNAPSHOTS: Snapshot[] = [
         برای ستون‌ها هم می‌توانید <Ltr>TTL</Ltr> جدا تعریف کنید: مثلاً ستون جزئیات
         کامل تراکنش فقط سه ماه بماند و بعد به مقدار پیش‌فرض برگردد، در حالی که
         ردیف و ستون‌های سبک مثل مبلغ و تاریخ همچنان باقی می‌مانند. این کار حجم
-        ستون‌های حجیم را کم می‌کند بدون اینکه تاریخچهٔ تراکنش را از دست بدهید.
+        ستون‌های حجیم را کم می‌کند، اما چون ردیف می‌ماند معمولاً با بازنویسی بخش
+        انجام می‌شود و مقدار پیش‌فرض با مقدار خالی واقعی قابل تشخیص نیست.
       </>
     ),
     mode: 'column-ttl',
@@ -60,8 +61,8 @@ const SNAPSHOTS: Snapshot[] = [
         در نقطهٔ مقابل، <Ltr>mutation</Ltr> است: تغییر دادهٔ موجود با{' '}
         <Ltr>ALTER TABLE ... DELETE</Ltr> یا <Ltr>UPDATE ... WHERE</Ltr>. مکانیزم
         آن این است که بخش‌های مربوط بازنویسی می‌شوند؛ حتی برای تغییر یک ردیف، کل{' '}
-        <Ltr>part</Ltr>هایی که آن ردیف در آن‌هاست دوباره نوشته می‌شوند. روی جدول
-        چندصد گیگابایتی با بخش‌های بزرگ، این یعنی ساعت‌ها کار دیسک و مصرف منابع.
+        <Ltr>part</Ltr>هایی که آن ردیف در آن‌هاست دوباره نوشته می‌شوند. این یعنی
+        کار دیسک و فضای موقت؛ در ادامه یک مثال فرضی از چهار بخش بزرگ را می‌بینید.
       </>
     ),
     mode: 'mutation-rewrite',
@@ -81,10 +82,10 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         الگوی درست تغییر داده در <Ltr>ClickHouse</Ltr> «نسخهٔ جدید بنویس» است: به‌جای
-        <Ltr>UPDATE</Ltr>، رویداد جدیدی با نسخهٔ بالاتر درج کنید و تمیزکاری را به{' '}
-        <Ltr>ReplacingMergeTree</Ltr> بسپارید. اگر گزارش باید وضعیت لحظه‌ای را نشان
-        دهد، این منطق را در لایهٔ کوئری یا یک جدول تجمیعی به‌روز نگه دارید، نه با
-        <Ltr>UPDATE</Ltr> روی دادهٔ خام.
+        <Ltr>UPDATE</Ltr>، ردیف جدیدی با <Ltr>revision</Ltr> بالاتر درج کنید و
+        تمیزکاری فیزیکی را به <Ltr>ReplacingMergeTree</Ltr> بسپارید. صحت گزارش به
+        زمان <Ltr>merge</Ltr> وابسته نیست؛ آخرین نسخه را صریح انتخاب کنید یا از
+        جدول وضعیت کنترل‌شده بخوانید، نه با <Ltr>UPDATE</Ltr> روی دادهٔ خام.
       </>
     ),
     mode: 'append-design',
@@ -135,7 +136,7 @@ export function Clickhouse2TtlMutationExplainer() {
           monthly · ALTER TABLE ... DELETE/UPDATE
         </span>
       }
-      footnote="TTL و mutation هر دو پس‌زمینه‌ای‌اند؛ زمان دقیق اجرا به merges و بار سرور بستگی دارد."
+      footnote="TTL و mutation هر دو پس‌زمینه‌ای‌اند؛ زمان دقیق اجرا به merges، نسخه و بار سرور بستگی دارد و اعداد نمودار فرضی‌اند."
     >
       {snapshot.mode === 'ttl-grid' || snapshot.mode === 'ttl-dropped' ? (
         <>
@@ -268,7 +269,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={8.8}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            tx_id=9823411 · amount=125000 · details=&apos;transfer to account ...&apos;
+            id=9823411 · amount=125000 · details=&apos;transfer to account ...&apos;
           </text>
           <text
             x={48}
@@ -310,7 +311,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={8.8}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            tx_id=9823411 · amount=125000 · details=&apos;&apos;
+            id=9823411 · amount=125000 · details=&apos;&apos;
           </text>
           <text
             x={48}
@@ -340,10 +341,10 @@ export function Clickhouse2TtlMutationExplainer() {
             x={340}
             y={74}
             textAnchor="middle"
-            fontSize={9}
+            fontSize={8.5}
             className="fill-slate-900 font-mono dark:fill-slate-100"
           >
-            ALTER TABLE tx DELETE WHERE tx_id = 9823411
+            ALTER TABLE analytics.tx DELETE WHERE id = 9823411
           </text>
           {[0, 1, 2, 3].map((index) => {
             const x = 38 + index * 156
@@ -372,10 +373,10 @@ export function Clickhouse2TtlMutationExplainer() {
                   x={x + 70}
                   y={156}
                   textAnchor="middle"
-                  fontSize={8.5}
+                  fontSize={8}
                   className="fill-slate-600 font-mono dark:fill-slate-300"
                 >
-                  100 GB · 24M rows
+                  فرضی: 100 GB
                 </text>
                 <text
                   x={x + 70}
@@ -417,7 +418,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontWeight={700}
             className="fill-rose-800 dark:fill-rose-200"
           >
-            ۴ part جدید نوشته می‌شود · حدود 400 GB خواندن و نوشتن
+            ۴ بخش بازنویسی می‌شود: حدود ۴۰۰ GB خواندن + ۴۰۰ GB نوشتن (فرضی)
           </text>
           <text
             x={340}
@@ -426,7 +427,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={8.8}
             className="fill-slate-700 dark:fill-slate-200"
           >
-            نه یک ردیف کوچک: mutation ابزار نادر است، نه ابزار روزمره.
+            بخش‌های قدیمی و جدید موقتاً با هم می‌مانند؛ فضای آزاد لازم است.
           </text>
           <text
             x={340}
@@ -435,8 +436,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={8.8}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            هر mutation باید ثبت و توجیه شود؛ فاصلهٔ کم بین mutationها علامت هشدار
-            طراحی است.
+            اعداد مثال فرضی است؛ هر mutation باید ثبت و توجیه شود.
           </text>
         </>
       ) : null}
@@ -474,7 +474,7 @@ export function Clickhouse2TtlMutationExplainer() {
             strokeWidth={1.3}
             className={boxClass('warn')}
           />
-          {['mutation_42', 'DELETE WHERE tx_id = 9823411', '3', '0'].map((cell, index) => (
+          {['mutation_42', 'DELETE WHERE id = 9823411', '3', '0'].map((cell, index) => (
             <text
               key={index}
               x={[50, 150, 390, 510][index]}
@@ -577,7 +577,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={8.5}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            tx-100 · v1 · pending
+            100 · r1 · pending
           </text>
           <text
             x={48}
@@ -585,7 +585,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={8.5}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            tx-100 · v2 · approved  ← new
+            100 · r2 · success  ← new
           </text>
           <text
             x={175}
@@ -594,7 +594,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={8.5}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            ReplacingMergeTree در merge
+            ReplacingMergeTree در merge همان پارتیشن
           </text>
           <text
             x={175}
@@ -603,7 +603,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={8.5}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            نسخهٔ قدیمی را کنار می‌گذارد.
+            نسخهٔ قدیمی را فیزیکی کنار می‌گذارد.
           </text>
 
           <rect
@@ -623,20 +623,20 @@ export function Clickhouse2TtlMutationExplainer() {
             fontWeight={700}
             className="fill-rose-800 dark:fill-rose-200"
           >
-            UPDATE روی دادهٔ خام
+            UPDATE روی جدول نسخه‌دار
           </text>
           <text
             x={378}
             y={120}
-            fontSize={8.5}
+            fontSize={8}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            ALTER TABLE tx UPDATE ...
+            ALTER TABLE tx_status UPDATE
           </text>
           <text
             x={378}
             y={146}
-            fontSize={8.5}
+            fontSize={8}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
             WHERE tx_id = 100
@@ -667,8 +667,8 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={9.5}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            اگر گزارش باید وضعیت لحظه‌ای را نشان دهد، این منطق را در لایهٔ کوئری یا
-            جدول تجمیعی نگه دارید.
+            گزارش آخرین revision معتبر را صریح انتخاب می‌کند؛ نه به merge تکیه
+            می‌کند.
           </text>
           <text
             x={340}
@@ -677,7 +677,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            جریان append به merge اجازه می‌دهد کار را در پس‌زمینه و ارزان انجام دهد.
+            جریان append به merge اجازه می‌دهد کار فیزیکی را در پس‌زمینه انجام دهد.
           </text>
           <text
             x={340}
@@ -686,8 +686,7 @@ export function Clickhouse2TtlMutationExplainer() {
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            نتیجهٔ نهایی را در جدول پایه نگه دارید و نسخه‌های تکراری را از مسیر
-            گزارش دور کنید.
+            نسخهٔ قدیمی دیررس نباید برنده شود و تعارض هم‌نسخه باید ثبت شود.
           </text>
         </>
       ) : null}

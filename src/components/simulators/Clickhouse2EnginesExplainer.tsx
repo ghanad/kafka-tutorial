@@ -25,10 +25,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        <Ltr>ReplacingMergeTree</Ltr>: تراکنش <Ltr>tx-100</Ltr> دو نسخه دارد. نسخهٔ
-        ۱ در حالت <Ltr>pending</Ltr> ثبت شده و بعد نسخهٔ ۲ با وضعیت{' '}
-        <Ltr>approved</Ltr> آمده است. تا وقتی <Ltr>merge</Ltr> اجرا نشود، هر دو
-        ردیف در جدول‌اند و کوئری هر دو را می‌بیند.
+        <Ltr>ReplacingMergeTree(revision)</Ltr>: تراکنش <Ltr>tx-100</Ltr> دو نسخه
+        دارد. <Ltr>revision = 1</Ltr> با وضعیت <Ltr>pending</Ltr> ثبت شده و بعد{' '}
+        <Ltr>revision = 2</Ltr> با وضعیت <Ltr>success</Ltr> آمده است. تا وقتی{' '}
+        <Ltr>merge</Ltr> اجرا نشود، هر دو ردیف در جدول‌اند و کوئری هر دو را می‌بیند.
       </>
     ),
     mode: 'replacing-before',
@@ -36,11 +36,13 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        در زمان <Ltr>merge</Ltr>، <Ltr>ReplacingMergeTree(version)</Ltr> ردیف‌های
-        هم‌کلید را جمع می‌کند و فقط نسخهٔ تازه‌تر را نگه می‌دارد: <Ltr>tx-100</Ltr>{' '}
-        با وضعیت <Ltr>approved</Ltr> می‌ماند. چون این کار به‌طور قطعی در لحظهٔ درج
-        انجام نمی‌شود، کوئری‌ها باید آخرین نسخه را انتخاب کنند یا از{' '}
-        <Ltr>FINAL</Ltr> استفاده کنند که هزینه دارد.
+        در زمان <Ltr>merge</Ltr> داخل همان پارتیشن،{' '}
+        <Ltr>ReplacingMergeTree(revision)</Ltr> ردیف‌های هم‌کلید کامل{' '}
+        <Ltr>ORDER BY</Ltr> را جمع می‌کند و فقط بیشترین نسخه را نگه می‌دارد:{' '}
+        <Ltr>tx-100</Ltr> با وضعیت <Ltr>success</Ltr> می‌ماند. زمان merge قطعی نیست؛
+        گزارش‌ها باید آخرین نسخه را صریح انتخاب کنند یا با آگاهی از هزینه از{' '}
+        <Ltr>FINAL</Ltr> استفاده کنند. تکرار یک revision با محتوای متفاوت هم تعارض
+        است، نه چیزی که merge در سکوت حل کند.
       </>
     ),
     mode: 'replacing-after',
@@ -50,7 +52,9 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         <Ltr>SummingMergeTree</Ltr>: دو درج برای دقیقهٔ <Ltr>10:42</Ltr> و نوع{' '}
         <Ltr>card</Ltr> رسیده است. هر ردیف مقدار و شمارش جزئی خودش را دارد؛ چون
-        هنوز <Ltr>merge</Ltr> انجام نشده، جدول هر دو ردیف را جدا نگه می‌دارد.
+        هنوز <Ltr>merge</Ltr> انجام نشده، جدول هر دو ردیف را جدا نگه می‌دارد. این
+        جدول فقط برای جمع شمارش‌های از قبل یکتاشده است؛ تکرار یک رویداد را تشخیص
+        نمی‌دهد.
       </>
     ),
     mode: 'summing-before',
@@ -61,7 +65,8 @@ const SNAPSHOTS: Snapshot[] = [
         در <Ltr>merge</Ltr>، ردیف‌های با کلید یکسان جمع می‌شوند:{' '}
         <Ltr>120 + 80 = 200</Ltr> و <Ltr>3 + 2 = 5</Ltr>. اما بخش‌های ادغام‌نشده
         هنوز جزئی‌اند؛ پس کوئری گزارش باید همیشه با <Ltr>SUM</Ltr> بنویسد تا چه
-        بخش‌ها ادغام شده باشند و چه نشده باشند، جواب درست باشد.
+        بخش‌ها ادغام شده باشند و چه نشده باشند، جواب درست باشد. اگر همان رویداد دو
+        بار وارد شود، جمع هم دو برابر می‌شود.
       </>
     ),
     mode: 'summing-after',
@@ -71,8 +76,9 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         <Ltr>AggregatingMergeTree</Ltr> حالت تعمیم‌یافتهٔ همان ایده است: به‌جای عدد
         نهایی، «حالت تجمیعی» نگه می‌دارد. یک <Ltr>Materialized View</Ltr> هنگام درج
-        دادهٔ خام، <Ltr>sumState</Ltr> و <Ltr>countState</Ltr> را در جدول مقصد
-        می‌ریزد؛ اینجا دو ردیف حالت برای کلید یکسان داریم.
+        بلوک‌های تازه، <Ltr>sumState</Ltr> و <Ltr>countState</Ltr> را در جدول مقصد
+        می‌ریزد؛ اینجا دو ردیف حالت برای کلید یکسان داریم. MV دادهٔ قبلی را خودکار
+        نمی‌سازد و تغییرات merge جدول خام را عقب‌گرد نمی‌کند.
       </>
     ),
     mode: 'aggregating-before',
@@ -83,8 +89,8 @@ const SNAPSHOTS: Snapshot[] = [
         در <Ltr>merge</Ltr>، حالت‌های هم‌کلید با هم ترکیب می‌شوند:{' '}
         <Ltr>sumState</Ltr>ها جمع و <Ltr>countState</Ltr>ها با هم ادغام می‌شوند.
         گزارش نهایی با <Ltr>sumMerge</Ltr> و <Ltr>countMerge</Ltr> روی جدول کوچک
-        اجرا می‌شود؛ همین الگوی «تجمیع مرحله‌ای» برای داشبوردهای بانک آرین صرفهٔ
-        حافظه و سرعت واقعی آورد.
+        اجرا می‌شود. این الگو در سناریوی بانک آرین برای داشبوردها انتخاب شد؛ سودش
+        باید با بار نماینده سنجیده شود و تکرار رویداد خام را حذف نمی‌کند.
       </>
     ),
     mode: 'aggregating-after',
@@ -92,10 +98,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        <Ltr>CollapsingMergeTree</Ltr>: برای رویدادهای ورود و خروج نشست، هر ردیف
-        یک «رویداد» است نه یک «وضعیت». نشست <Ltr>s-7</Ltr> یک ردیف{' '}
-        <Ltr>sign = +1</Ltr> برای شروع و یک ردیف <Ltr>sign = -1</Ltr> برای پایان
-        دارد؛ نشست <Ltr>s-8</Ltr> هنوز باز است.
+        <Ltr>CollapsingMergeTree(sign)</Ltr>: هر ردیف یک «ردیف وضعیت» با{' '}
+        <Ltr>sign = +1</Ltr> یا «ردیف لغو» با <Ltr>sign = -1</Ltr> است. برای تغییر
+        وضعیت نشست <Ltr>s-7</Ltr>، ابتدا <Ltr>open +1</Ltr> نوشته شده، بعد همان
+        وضعیت با <Ltr>-1</Ltr> لغو و <Ltr>closed +1</Ltr> ثبت شده است. نشست{' '}
+        <Ltr>s-8</Ltr> هنوز باز است.
       </>
     ),
     mode: 'collapsing-before',
@@ -103,10 +110,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        در <Ltr>merge</Ltr>، ردیف‌های <Ltr>+1</Ltr> و <Ltr>-1</Ltr> با کلید یکسان
-        یکدیگر را خنثی می‌کنند و نشست <Ltr>s-7</Ltr> از جدول جمع می‌شود. فقط نشست
-        باز <Ltr>s-8</Ltr> می‌ماند؛ اگر بخواهید وضعیت لحظه‌ای را پیش از merge
-        ببینید، باید <Ltr>sum(sign)</Ltr> را در کوئری حساب کنید.
+        در <Ltr>merge</Ltr>، ردیف‌های <Ltr>+1</Ltr> و <Ltr>-1</Ltr> هم‌کلید یکدیگر
+        را خنثی می‌کنند و برای <Ltr>s-7</Ltr> فقط وضعیت <Ltr>closed</Ltr> می‌ماند.
+        این خنثی‌سازی به نظم رسیدن ردیف‌ها (+) قبل از (-) وابسته است؛ پیش از merge
+        هم باید <Ltr>sum(sign)</Ltr> را در کوئری حساب کنید.
       </>
     ),
     mode: 'collapsing-after',
@@ -116,8 +123,8 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         <Ltr>VersionedCollapsingMergeTree(sign, version)</Ltr> همان ایده را با یک
         ستون نسخه کامل می‌کند: ردیف‌های هم‌کلید و هم‌نسخه با علامت‌های مخالف هم را
-        خنثی می‌کنند، حتی اگر درج‌ها بی‌ترتیب برسند. نسخهٔ ۱ خنثی می‌شود و نسخهٔ ۲
-        که تازه‌تر است می‌ماند.
+        خنثی می‌کنند، حتی اگر درج‌ها بی‌ترتیب برسند. جفت نسخهٔ ۱ خنثی می‌شود و
+        وضعیت نسخهٔ ۲ می‌ماند.
       </>
     ),
     mode: 'versioned',
@@ -274,20 +281,20 @@ export function Clickhouse2EnginesExplainer() {
       minWidth={630}
       context={
         <span>
-          ReplacingMergeTree(version) · SummingMergeTree · AggregatingMergeTree ·
+          ReplacingMergeTree(revision) · SummingMergeTree · AggregatingMergeTree ·
           CollapsingMergeTree(sign) · VersionedCollapsingMergeTree(sign, version)
         </span>
       }
-      footnote="همهٔ این ادغام‌ها در زمان merge و به‌صورت پس‌زمینه رخ می‌دهند؛ تا قبل از merge ممکن است ردیف‌های ادغام‌نشده در جدول باشند."
+      footnote="همهٔ این ادغام‌ها در زمان merge و فقط داخل یک پارتیشن رخ می‌دهند؛ زمانشان قطعی نیست و تا قبل از merge ممکن است ردیف‌های ادغام‌نشده در جدول باشند."
     >
       {snapshot.mode === 'replacing-before' ? (
         <EngineTable
-          title="ReplacingMergeTree — قبل از merge"
-          headers={['tx_id', 'version', 'status']}
+          title="ReplacingMergeTree(revision) — قبل از merge"
+          headers={['tx_id', 'revision', 'status']}
           rows={[
             { cells: ['tx-100', '1', 'pending'], mark: 'warn' },
-            { cells: ['tx-100', '2', 'approved'], mark: 'active' },
-            { cells: ['tx-101', '1', 'approved'], mark: 'muted' },
+            { cells: ['tx-100', '2', 'success'], mark: 'active' },
+            { cells: ['tx-101', '1', 'success'], mark: 'muted' },
           ]}
           note="هر دو نسخهٔ tx-100 در جدول دیده می‌شوند."
         />
@@ -296,33 +303,41 @@ export function Clickhouse2EnginesExplainer() {
       {snapshot.mode === 'replacing-after' ? (
         <>
           <EngineTable
-            title="ReplacingMergeTree(version) — بعد از merge"
-            headers={['tx_id', 'version', 'status']}
+            title="ReplacingMergeTree(revision) — بعد از merge در همان پارتیشن"
+            headers={['tx_id', 'revision', 'status']}
             rows={[
-              { cells: ['tx-100', '2', 'approved'], mark: 'ok' },
-              { cells: ['tx-101', '1', 'approved'], mark: 'muted' },
+              { cells: ['tx-100', '2', 'success'], mark: 'ok' },
+              { cells: ['tx-101', '1', 'success'], mark: 'muted' },
             ]}
             highlightedColumn={2}
-            note="فقط ردیف با بیشترین version برای هر کلید می‌ماند."
+            note="برای هر کلید ORDER BY، بیشترین revision می‌ماند."
           />
           <rect
-            x={100}
-            y={286}
-            width={480}
-            height={46}
+            x={86}
+            y={282}
+            width={508}
+            height={58}
             rx={8}
             strokeWidth={1.3}
             className={boxClass('warn')}
           />
           <text
             x={340}
-            y={314}
+            y={304}
             textAnchor="middle"
-            fontSize={9}
+            fontSize={8.8}
             className="fill-amber-800 dark:fill-amber-200"
           >
-            FINAL تضمین‌شده است، اما هزینهٔ خواندن را بالا می‌برد؛ طراحی را به آن
-            وابسته نکنید.
+            FINAL خواندن را گران‌تر می‌کند و مرز پارتیشن را رد نمی‌کند.
+          </text>
+          <text
+            x={340}
+            y={326}
+            textAnchor="middle"
+            fontSize={8.8}
+            className="fill-amber-800 dark:fill-amber-200"
+          >
+            تعارض هم‌نسخه با محتوای متفاوت باید سیاست صریح داشته باشد.
           </text>
         </>
       ) : null}
@@ -486,23 +501,27 @@ export function Clickhouse2EnginesExplainer() {
       {snapshot.mode === 'collapsing-before' ? (
         <EngineTable
           title="CollapsingMergeTree — قبل از merge"
-          headers={['session_id', 'sign', 'event']}
+          headers={['session_id', 'sign', 'state']}
           rows={[
-            { cells: ['s-7', '+1', 'start'], mark: 'warn' },
-            { cells: ['s-7', '-1', 'end'], mark: 'warn' },
-            { cells: ['s-8', '+1', 'start'], mark: 'muted' },
+            { cells: ['s-7', '+1', 'open'], mark: 'warn' },
+            { cells: ['s-7', '-1', 'open'], mark: 'warn' },
+            { cells: ['s-7', '+1', 'closed'], mark: 'active' },
+            { cells: ['s-8', '+1', 'open'], mark: 'muted' },
           ]}
-          note="هر ردیف یک رویداد است: +1 ورود، -1 خروج."
+          note="+1 ردیف وضعیت و -1 لغو همان وضعیت است."
         />
       ) : null}
 
       {snapshot.mode === 'collapsing-after' ? (
         <EngineTable
           title="CollapsingMergeTree — بعد از merge"
-          headers={['session_id', 'sign', 'event']}
-          rows={[{ cells: ['s-8', '+1', 'start'], mark: 'ok' }]}
-          highlightedColumn={1}
-          note="ردیف‌های s-7 با علامت‌های مخالف یکدیگر را خنثی کردند."
+          headers={['session_id', 'sign', 'state']}
+          rows={[
+            { cells: ['s-7', '+1', 'closed'], mark: 'ok' },
+            { cells: ['s-8', '+1', 'open'], mark: 'muted' },
+          ]}
+          highlightedColumn={2}
+          note="جفت open با +1/-1 خنثی شد؛ وضعیت جدید s-7 می‌ماند."
         />
       ) : null}
 
@@ -510,11 +529,11 @@ export function Clickhouse2EnginesExplainer() {
         <>
           <EngineTable
             title="VersionedCollapsingMergeTree(sign, version)"
-            headers={['session_id', 'sign', 'version', 'event']}
+            headers={['session_id', 'sign', 'version', 'state']}
             rows={[
-              { cells: ['s-9', '+1', '1', 'active'], mark: 'warn' },
-              { cells: ['s-9', '-1', '1', 'cancel'], mark: 'warn' },
-              { cells: ['s-9', '+1', '2', 'active (new)'], mark: 'ok' },
+              { cells: ['s-9', '+1', '1', 'open'], mark: 'warn' },
+              { cells: ['s-9', '-1', '1', 'open'], mark: 'warn' },
+              { cells: ['s-9', '+1', '2', 'closed'], mark: 'ok' },
             ]}
             highlightedColumn={3}
             note="جفت هم‌نسخه (+1/-1 با version=1) خنثی می‌شود؛ نسخهٔ ۲ می‌ماند."
@@ -526,7 +545,7 @@ export function Clickhouse2EnginesExplainer() {
             fontSize={9}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            ستون version ترتیب نسل‌ها را مشخص می‌کند، حتی اگر درج‌ها بی‌ترتیب برسند.
+            ستون version جفت‌ها را مشخص می‌کند، حتی اگر درج‌ها بی‌ترتیب برسند.
           </text>
         </>
       ) : null}
@@ -535,11 +554,11 @@ export function Clickhouse2EnginesExplainer() {
         <>
           <Title>خانوادهٔ MergeTree — هر موتور چه چیزی را در merge جمع می‌کند؟</Title>
           {[
-            ['ReplacingMergeTree', 'هم‌کلیدها → آخرین نسخه'],
-            ['SummingMergeTree', 'هم‌کلیدها → جمع ستون‌های عددی'],
-            ['AggregatingMergeTree', 'هم‌کلیدها → ترکیب حالت‌های تجمیعی'],
-            ['CollapsingMergeTree', 'رویدادهای +1/-1 → خنثی‌سازی'],
-            ['VersionedCollapsingMergeTree', 'همان + ستون version برای ترتیب'],
+            ['ReplacingMergeTree', 'هم‌کلید یک پارتیشن → بیشترین revision'],
+            ['SummingMergeTree', 'هم‌کلید → جمع عددی (بدون حذف تکرار)'],
+            ['AggregatingMergeTree', 'هم‌کلید → ترکیب حالت‌ها (بدون حذف تکرار)'],
+            ['CollapsingMergeTree', 'ردیف‌های +1/-1 هم‌کلید → خنثی‌سازی'],
+            ['VersionedCollapsingMergeTree', 'همان + تطبیق جفت‌ها با version'],
           ].map(([engine, action], index) => {
             const y = 58 + index * 48
             return (
@@ -581,7 +600,7 @@ export function Clickhouse2EnginesExplainer() {
             fontSize={9}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            ادغام = جمع‌وجور کردن داده در پس‌زمینه، نه شبیه‌سازی به‌روزرسانی تراکنشی
+            ادغام = جمع‌وجور کردن فیزیکی در پس‌زمینه، نه شبیه‌سازی به‌روزرسانی تراکنشی
           </text>
         </>
       ) : null}

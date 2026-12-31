@@ -50,10 +50,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        اما عددی که تصمیم می‌سازد در <Ltr>EXPLAIN ESTIMATE</Ltr> است. برای فیلتر{' '}
-        <Ltr>branch = 'central' AND created_at &gt;= today() - 7</Ltr> چون شرط روی
-        پیشوند <Ltr>ORDER BY</Ltr> است، تخمین می‌زند فقط ۱۲ بخش از ۱۲۰ بخش و حدود
-        ۷۲ میلیون ردیف از ۷۲۰ میلیون ردیف خوانده شود؛ یعنی فیلتر واقعاً کار می‌کند.
+        اما شاهد مهم بعدی برای تصمیم، <Ltr>EXPLAIN ESTIMATE</Ltr> است. در این سناریوی
+        نمایشی، برای فیلتر <Ltr>branch = 'central' AND tx_day &gt;= today() - 7</Ltr>{' '}
+        چون شرط روی پیشوند <Ltr>ORDER BY</Ltr> است، تخمین می‌زند فقط ۱۲ بخش از ۱۲۰
+        بخش و حدود ۷۲ میلیون ردیف از ۷۲۰ میلیون ردیف خوانده شود؛ یعنی فیلتر واقعاً
+        کار می‌کند.
       </>
     ),
     mode: 'estimate',
@@ -62,10 +63,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        همان جدول را با شرط <Ltr>status = 'failed'</Ltr> امتحان کنید. چون{' '}
-        <Ltr>status</Ltr> در <Ltr>ORDER BY</Ltr> نیست، <Ltr>ESTIMATE</Ltr> نشان
-        می‌دهد هر ۱۲۰ بخش و همهٔ ۷۲۰ میلیون ردیف خوانده می‌شوند. حالا مشکل را
-        پیدا کرده‌اید: سرعت سرور نیست، عدم تطابق شرط با کلید مرتب‌سازی است.
+        همان جدول را در این سناریو با شرط <Ltr>status = 'failed'</Ltr> امتحان کنید.
+        چون <Ltr>status</Ltr> در <Ltr>ORDER BY</Ltr> نیست، <Ltr>ESTIMATE</Ltr> نشان
+        می‌دهد هر ۱۲۰ بخش و همهٔ ۷۲۰ میلیون ردیف خوانده می‌شوند. این شاهد است که
+        مشکل در تطابق شرط با کلید مرتب‌سازی است، نه فقط سرعت سرور.
       </>
     ),
     mode: 'estimate',
@@ -75,9 +76,9 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         <Ltr>system.query_log</Ltr> حافظهٔ واقعی سیستم است: زمان اجرا، ردیف‌ها،
-        بایت‌ها، حافظه و متن کوئری. اینجا ده کوئری سنگین هفته را بر اساس{' '}
-        <Ltr>read_bytes</Ltr> مرتب می‌کنیم. کوئری شمارهٔ ۱ با ۱۸ گیگابایت خواندن
-        و ۴٫۲ ثانیه، صف اول بازبینی است.
+        بایت‌ها، حافظه و متن کوئری. در این سناریوی نمایشی، پنج نمونه از کوئری‌های سنگین هفته را بر اساس{' '}
+        <Ltr>read_bytes</Ltr> مرتب می‌کنیم. ردیف اول با ۱۸ گیگابایت خواندن و
+        ۴٫۲ ثانیه، صف اول بازبینی است؛ اعداد نمایشی‌اند.
       </>
     ),
     mode: 'querylog',
@@ -87,9 +88,9 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         اگر بر اساس <Ltr>normalized_query_hash</Ltr> گروه‌بندی کنید، معلوم می‌شود
-        کدام الگوی کوئری در طول هفته بار زیادی ساخته است. مثلاً یک گزارش که ۲۸۰ بار
-        تکرار شده و هر بار ۳٫۱ گیگابایت خوانده، مجموعاً ۸۶۸ گیگابایت مصرف کرده؛ حتی
-        اگر هر اجرای آن به‌تنهایی «کند» به نظر نرسد.
+        کدام الگوی کوئری در طول هفته بار زیادی ساخته است. در این سناریوی نمایشی مثلاً یک گزارش
+        ۲۸۰ بار تکرار شده و هر بار ۳٫۱ گیگابایت خوانده، پس مجموعاً ۸۶۸ گیگابایت
+        مصرف کرده؛ حتی اگر هر اجرای آن به‌تنهایی «کند» به نظر نرسد.
       </>
     ),
     mode: 'querylog',
@@ -153,14 +154,14 @@ function SyntaxView({ variant }: { variant: number }) {
     'SELECT branch, sum(amount)',
     'FROM analytics.tx',
     "WHERE branch = 'central'",
-    '  AND created_at >= today() - 7',
+    '  AND tx_day >= today() - 7',
     'GROUP BY branch',
   ]
   const normalized = [
     'SELECT branch, sum(amount)',
     'FROM analytics.tx',
     'PREWHERE branch = \'central\'',
-    'WHERE created_at >= today() - 7',
+    'WHERE tx_day >= today() - 7',
     'GROUP BY branch',
   ]
   if (variant === 0) {
@@ -182,7 +183,7 @@ function SyntaxView({ variant }: { variant: number }) {
       <CodePanel title="EXPLAIN SYNTAX — نسخهٔ بازنویسی‌شده" lines={normalized} y={50} height={140} activeLine={2} />
       <rect x={28} y={214} width={624} height={72} rx={8} strokeWidth={1.2} className={boxClass('ok')} />
       <text x={46} y={240} fontSize={9} className="fill-emerald-800 dark:fill-emerald-200">
-        شرط سبک شعبه به PREWHERE منتقل شد؛ قبل از خواندن ستون‌های سنگین اعمال می‌شود
+        در این نمونه، شرط سبک شعبه به PREWHERE منتقل شد؛ قبل از خواندن ستون‌های سنگین اعمال می‌شود
       </text>
       <text x={46} y={264} fontSize={8.5} className="fill-slate-600 dark:fill-slate-300">
         اگر شرطی در جای غیرمنتظره‌ای نشسته باشد، EXPLAIN SYNTAX سریع معلومش می‌کند
@@ -194,7 +195,7 @@ function SyntaxView({ variant }: { variant: number }) {
 function TreeView() {
   const steps = [
     { label: 'ReadFromMergeTree', detail: 'analytics.tx · parts: 12 / 120', x: 40 },
-    { label: 'Filter', detail: 'branch = central AND created_at ...', x: 190 },
+    { label: 'Filter', detail: 'branch = central AND tx_day ...', x: 190 },
     { label: 'Aggregating', detail: 'sum(amount) · GROUP BY branch', x: 340 },
     { label: 'Sorting', detail: 'ORDER BY branch', x: 490 },
   ]
@@ -257,7 +258,7 @@ function EstimateView({ variant }: { variant: number }) {
       <rect x={28} y={60} width={624} height={38} rx={7} strokeWidth={1.3} className={boxClass('active')} />
       <text x={42} y={84} fontSize={8.3} className="fill-slate-800 font-mono dark:fill-slate-100">
         {good
-          ? "SELECT branch, sum(amount) FROM tx WHERE branch = 'central' AND created_at >= today() - 7 GROUP BY branch"
+          ? "SELECT branch, sum(amount) FROM tx WHERE branch = 'central' AND tx_day >= today() - 7 GROUP BY branch"
           : "SELECT branch, sum(amount) FROM tx WHERE status = 'failed' GROUP BY branch"}
       </text>
 
@@ -385,7 +386,7 @@ function QueryLogView({ variant }: { variant: number }) {
   return (
     <>
       <text x={30} y={42} fontSize={9} fontWeight={700} className="fill-slate-700 dark:fill-slate-200">
-        {variant === 0 ? 'ده کوئری سنگین هفته بر اساس read_bytes' : 'گروه‌بندی بر اساس normalized_query_hash'}
+        {variant === 0 ? 'پنج نمونه از کوئری‌های سنگین هفته بر اساس read_bytes' : 'گروه‌بندی بر اساس normalized_query_hash'}
       </text>
       <rect x={28} y={54} width={624} height={30} rx={6} strokeWidth={1.1} className={boxClass('active')} />
       {(variant === 0
@@ -465,7 +466,7 @@ export function Clickhouse2ExplainPlanExplainer() {
           system.query_log
         </span>
       }
-      footnote="خروجی‌ها برای خوانایی خلاصه شده‌اند؛ نام ستون‌ها و ساختار کلی مراحل با ClickHouse هم‌خوان است."
+      footnote="خروجی‌ها خلاصه شده‌اند و اعداد و ردیف‌ها نمایشی سناریوی آموزشی‌اند، نه بنچمارک؛ نام ستون‌ها و ساختار کلی مراحل با ClickHouse هم‌خوان است."
     >
       {snapshot.mode === 'syntax' ? <SyntaxView variant={snapshot.variant} /> : null}
       {snapshot.mode === 'tree' ? <TreeView /> : null}

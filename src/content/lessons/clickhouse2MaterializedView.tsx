@@ -4,11 +4,24 @@ import { CodeBlock } from '../../components/ui/CodeBlock'
 import { DeepDive, DeepDiveSection } from '../../components/ui/DeepDive'
 import { Ltr } from '../../components/ui/Ltr'
 
-const mvExample = `-- جدول مقصد: جمع‌پذیر و کوچک
-CREATE TABLE analytics.tx_by_minute
+const mvExample = `-- مثال ساده‌شده و مستقل: هر ردیف event_log یک رویداد تغییرناپذیر فرضی است؛
+-- این جمع رویداد خام است، نه گزارش آخرین وضعیت معتبر بانک آرین.
+CREATE TABLE analytics.event_log
 (
-    minute      DateTime,
-    branch      LowCardinality(String),
+    event_id   String,
+    branch     UInt8,
+    tx_type    LowCardinality(String),
+    amount     Decimal(18, 2),
+    created_at DateTime('Asia/Tehran')
+)
+ENGINE = MergeTree
+ORDER BY (created_at, event_id)
+
+-- جدول مقصد: جمع‌پذیر و کوچک
+CREATE TABLE analytics.event_by_minute
+(
+    minute      DateTime('Asia/Tehran'),
+    branch      UInt8,
     tx_type     LowCardinality(String),
     amount_sum  Decimal(18, 2),
     tx_count    UInt64
@@ -16,9 +29,9 @@ CREATE TABLE analytics.tx_by_minute
 ENGINE = SummingMergeTree
 ORDER BY (branch, tx_type, minute)
 
--- ویو: تریگر روی درج جدول خام
-CREATE MATERIALIZED VIEW analytics.tx_by_minute_mv
-TO analytics.tx_by_minute
+-- ویو: تریگر روی درج جدول خام؛ فقط بلوک‌های تازه را می‌بیند
+CREATE MATERIALIZED VIEW analytics.event_by_minute_mv
+TO analytics.event_by_minute
 AS
 SELECT
     toStartOfMinute(created_at) AS minute,
@@ -26,7 +39,7 @@ SELECT
     tx_type,
     sum(amount) AS amount_sum,
     count() AS tx_count
-FROM analytics.tx
+FROM analytics.event_log
 GROUP BY minute, branch, tx_type`
 
 const reportQuery = `SELECT
@@ -35,15 +48,15 @@ const reportQuery = `SELECT
     tx_type,
     sum(amount_sum) AS amount_sum,
     sum(tx_count)   AS tx_count
-FROM analytics.tx_by_minute
+FROM analytics.event_by_minute
 WHERE minute >= today() - 1
 GROUP BY minute, branch, tx_type
 ORDER BY minute, branch, tx_type`
 
-const aggregatingExample = `CREATE TABLE analytics.tx_by_minute_agg
+const aggregatingExample = `CREATE TABLE analytics.event_by_minute_agg
 (
-    minute      DateTime,
-    branch      LowCardinality(String),
+    minute      DateTime('Asia/Tehran'),
+    branch      UInt8,
     tx_type     LowCardinality(String),
     amount_state AggregateFunction(sum, Decimal(18, 2)),
     count_state  AggregateFunction(count)
@@ -51,8 +64,8 @@ const aggregatingExample = `CREATE TABLE analytics.tx_by_minute_agg
 ENGINE = AggregatingMergeTree
 ORDER BY (branch, tx_type, minute)
 
-CREATE MATERIALIZED VIEW analytics.tx_by_minute_agg_mv
-TO analytics.tx_by_minute_agg
+CREATE MATERIALIZED VIEW analytics.event_by_minute_agg_mv
+TO analytics.event_by_minute_agg
 AS
 SELECT
     toStartOfMinute(created_at) AS minute,
@@ -60,7 +73,7 @@ SELECT
     tx_type,
     sumState(amount) AS amount_state,
     countState()     AS count_state
-FROM analytics.tx
+FROM analytics.event_log
 GROUP BY minute, branch, tx_type
 
 -- گزارش نهایی
@@ -70,18 +83,18 @@ SELECT
     tx_type,
     sumMerge(amount_state) AS amount_sum,
     countMerge(count_state) AS tx_count
-FROM analytics.tx_by_minute_agg
+FROM analytics.event_by_minute_agg
 GROUP BY minute, branch, tx_type`
 
 const backfill = `-- پر کردن گذشته به‌صورت جداگانه و کنترل‌شده
-INSERT INTO analytics.tx_by_minute
+INSERT INTO analytics.event_by_minute
 SELECT
     toStartOfMinute(created_at) AS minute,
     branch,
     tx_type,
     sum(amount) AS amount_sum,
     count() AS tx_count
-FROM analytics.tx
+FROM analytics.event_log
 WHERE created_at < '2026-12-01'
 GROUP BY minute, branch, tx_type`
 
@@ -99,9 +112,11 @@ export function Clickhouse2MaterializedViewContent() {
       </p>
 
       <p>
-        نمودار تعاملی زیر دو <Ltr>INSERT</Ltr> متوالی در جدول تراکنش‌های بانک آرین
-        را دنبال می‌کند: ویو هر بار فقط بلوک تازه را می‌بیند، آن را بر اساس دقیقه و
-        نوع گروه می‌زند و در جدول <Ltr>SummingMergeTree</Ltr> می‌نویسد.
+        نمودار تعاملی زیر دو <Ltr>INSERT</Ltr> متوالی در یک جدول رویداد خام فرضی را
+        دنبال می‌کند: ویو هر بار فقط بلوک تازه را می‌بیند، آن را بر اساس دقیقه و نوع
+        گروه می‌زند و در جدول <Ltr>SummingMergeTree</Ltr> می‌نویسد. این یک مثال
+        ساده‌شده و مستقل برای نشان‌دادن مکانیک ویو است؛ جمع رویدادهای خام با گزارش
+        «آخرین وضعیت معتبر هر تراکنش» در بانک آرین یکی نیست.
       </p>
 
       <Clickhouse2MaterializedViewExplainer />
@@ -110,7 +125,9 @@ export function Clickhouse2MaterializedViewContent() {
         در گام ۲ نمودار، سه ردیف خام بلوک <Ltr>A</Ltr> به دو ردیف تجمیعی تبدیل
         می‌شود و گام ۳ نشان می‌دهد بلوک <Ltr>B</Ltr> دوباره از صفر گروه‌بندی می‌شود،
         نه روی نتیجهٔ قبلی. گام‌های ۶ و ۷ هم دو محدودیت مهم را نشان می‌دهند: ویو
-        گذشته را نمی‌بیند و حذف یا تغییر در مبدأ را بازمحاسبه نمی‌کند.
+        گذشته را نمی‌بیند و حذف یا تغییر در مبدأ را بازمحاسبه نمی‌کند. گام آخر هم
+        به این نکته می‌رسد که ویو در مسیر درج اجرا می‌شود و کندی یا خطای آن می‌تواند
+        درج را تحت تأثیر بگذارد.
       </p>
 
       <h2>تریگر روی درج، نه کوئری کش‌شده</h2>
@@ -131,7 +148,7 @@ export function Clickhouse2MaterializedViewContent() {
         جدول مقصد را بازمی‌سازید و گذشته را از جدول خام دوباره پر می‌کنید.
       </p>
 
-      <h2>سه نتیجهٔ مستقیم</h2>
+      <h2>چهار نتیجهٔ مستقیم</h2>
 
       <p>
         <strong>اول، ویو فقط دادهٔ تازه را می‌بیند، نه دادهٔ موجود.</strong> اگر ویو
@@ -142,18 +159,28 @@ export function Clickhouse2MaterializedViewContent() {
       </p>
 
       <p>
-        <strong>دوم، اگر بخشی از مبدأ ادغام یا حذف شود، ویو خودش بازمحاسبه
-        نمی‌شود.</strong> ویو روی درج فعال است، نه روی <Ltr>merge</Ltr> یا{' '}
-        <Ltr>mutation</Ltr> جدول مبدأ. اگر ردیفی را از جدول خام حذف کنید، ردیف
-        تجمیعی آن در جدول مقصد باقی می‌ماند. برای همین جدول‌های تجمیعی معمولاً از
-        دادهٔ خام تغییرناپذیر ساخته می‌شوند یا اصلاح‌ها از مسیر رویداد جدید می‌آیند.
+        <strong>دوم، ویو تکرار بین INSERTهای جدا یا اصلاح گذشته را حذف نمی‌کند.</strong>{' '}
+        ویو روی بلوک ورودی همان <Ltr>INSERT</Ltr> کار می‌کند؛ نه ردیف‌های قبلی همین
+        جدول را می‌بیند، نه تغییرات بعدی. اگر همان رویداد یا نسخهٔ اصلاحی در یک{' '}
+        <Ltr>INSERT</Ltr> دیگر برسد، ویو دوباره آن را پردازش و به مقصد اضافه می‌کند.
+        پس نمی‌توان گفت «ویو با زنجیرهٔ <Ltr>FINAL</Ltr> بین درج‌ها رفع تکرار می‌کند».
       </p>
 
       <p>
-        <strong>سوم، ویو به دادهٔ خام دست نمی‌گذارد؛ جریان را تکثیر می‌کند.</strong>{' '}
-        جدول مبدأ همان‌طور که بود می‌ماند و جدول مقصد یک نسخهٔ فشرده و تجمیع‌شدهٔ
-        تازه است. اگر بعداً خواندن خام لازم شد، در دسترس است؛ فقط باید هزینهٔ
-        ذخیره‌سازی و کوئری خام را بپذیرید.
+        <strong>سوم، ویو روی merge یا حذف مبدأ بازمحاسبه نمی‌شود.</strong> ویو روی
+        درج فعال است، نه روی <Ltr>merge</Ltr> یا <Ltr>mutation</Ltr> جدول مبدأ. اگر
+        ردیفی را از جدول خام حذف کنید، ردیف تجمیعی آن در جدول مقصد باقی می‌ماند. برای
+        همین جدول‌های تجمیعی معمولاً از تاریخچهٔ تغییرناپذیر ساخته می‌شوند و اصلاح
+        دیررس با بازسازی محدودهٔ متأثر اعمال می‌شود، نه با انتظار از ویو.
+      </p>
+
+      <p>
+        <strong>چهارم، ویو در مسیر درج مشترک است؛ مقصد مستقل مطلق نیست.</strong> ویو
+        بخشی از پردازش همان <Ltr>INSERT</Ltr> است و خروجی‌اش در جدول مقصد نوشته
+        می‌شود. کندی، خطا یا ازدحام جدول مقصد می‌تواند درج در جدول مبدأ را کند یا
+        ناموفق کند؛ به‌خصوص اگر چند ویو سنگین روی یک جدول مبدأ باشند. جدول مبدأ
+        دست‌نخورده می‌ماند و مقصد یک نسخهٔ فشرده و تجمیع‌شدهٔ تازه است، اما این
+        تکثیر با هزینهٔ اثرگذاری روی مسیر درج همراه است.
       </p>
 
       <Callout variant="warning" title="ویو جایگزین backfill نیست">
@@ -164,20 +191,24 @@ export function Clickhouse2MaterializedViewContent() {
         </p>
       </Callout>
 
-      <h2>الگوی بانک آرین: از جدول خام به جدول دقیقه‌ای</h2>
+      <h2>مثال ساده‌شده: از رویداد خام به جمع دقیقه‌ای</h2>
 
       <p>
-        برای بانک آرین، الگوی اصلی این بود: جدول تراکنش‌ها به عنوان منبع، یک ویو که
-        هر بلوک تازه را بر اساس شعبه، نوع و دقیقه گروه‌بندی و جمع می‌زند، و جدولی با
-        موتور <Ltr>SummingMergeTree</Ltr> به عنوان مقصد. داشبورد بعداً از جدول کوچک
-        تجمیعی می‌خواند، نه از جدول خام. اختلاف حجم چند صد برابری بود و پاسخ داشبورد
-        از چند ثانیه به چند میلی‌ثانیه رسید.
+        <strong>این مثال مستقل و ساده‌شده است:</strong> جدول <Ltr>analytics.event_log</Ltr>{' '}
+        فرض می‌کند هر ردیف یک رویداد تغییرناپذیر است و ویو هر بلوک تازه را بر اساس
+        شعبه، نوع و دقیقه جمع می‌زند و در <Ltr>SummingMergeTree</Ltr> می‌نویسد. این
+        الگو برای رویدادهای تغییرناپذیر یا تجمیع‌های کمکی مناسب است، اما گزارش موفق
+        بانک آرین «آخرین وضعیت معتبر هر <Ltr>tx_id</Ltr>» است؛ در آن گزارش، جمع
+        مبلغ رویدادهای خام می‌تواند تکرار و اصلاح را دوباره بشمارد. برای آن گزارش
+        باید تاریخچهٔ رویدادها را نگه داشت، آخرین وضعیت معتبر را با{' '}
+        <Ltr>tx_id</Ltr> و <Ltr>revision</Ltr> قطعی ساخت و جدول گزارش را برای
+        محدودهٔ متأثر بازسازی کرد.
       </p>
 
       <CodeBlock
         code={mvExample}
         language="sql"
-        filename="جدول مقصد جمع‌پذیر و ویو تجمیع دقیقه‌ای"
+        filename="جدول مقصد جمع‌پذیر و ویو تجمیع دقیقه‌ای (مثال ساده‌شده)"
       />
 
       <p>
@@ -185,13 +216,15 @@ export function Clickhouse2MaterializedViewContent() {
         <Ltr>merge</Ltr> انجام می‌دهد، نه لزوماً در لحظهٔ درج. پس ممکن است برای یک
         کلید چند ردیف در جدول مقصد ببینید. کوئری گزارش باید همیشه با{' '}
         <Ltr>SUM</Ltr> و <Ltr>GROUP BY</Ltr> نوشته شود تا چه بخش‌ها ادغام شده باشند
-        و چه نشده باشند، جواب درست باشد.
+        و چه نشده باشند، جواب درست باشد. اما دقت کنید: <Ltr>SummingMergeTree</Ltr>{' '}
+        فقط ردیف‌های هم‌کلید را جمع می‌زند؛ اگر یک رویداد تکراری در بلوک بعدی دوباره
+        برسد، ویو دوباره آن را تجمیع می‌کند و جمع دو بار حساب می‌شود.
       </p>
 
       <CodeBlock
         code={reportQuery}
         language="sql"
-        filename="کوئری گزارش روی جدول تجمیعی"
+        filename="کوئری گزارش روی جدول تجمیعی (مثال ساده‌شده)"
       />
 
       <p>
@@ -199,13 +232,17 @@ export function Clickhouse2MaterializedViewContent() {
         جدول مقصد را <Ltr>AggregatingMergeTree</Ltr> می‌سازید و در ویو از توابع{' '}
         <Ltr>sumState</Ltr> و <Ltr>countState</Ltr> استفاده می‌کنید. گزارش نهایی هم
         با <Ltr>sumMerge</Ltr> و <Ltr>countMerge</Ltr> خوانده می‌شود. ایده همان
-        تجمیع مرحله‌ای است، فقط حالت‌ها قابل تعمیم‌ترند.
+        تجمیع مرحله‌ای است، فقط حالت‌ها قابل تعمیم‌ترند. این حالت‌ها هم ضدتکرار
+        نیستند: اگر بلوک تکراری دوباره برسد، <Ltr>sumState</Ltr> دوباره به جمع
+        اضافه می‌کند. <Ltr>uniqState</Ltr> فقط برای شمارش مقادیر یکتاست و جمع مبلغ را
+        در برابر تکرار مقاوم نمی‌کند؛ دو تراکنش مستقل با مبلغ برابر هم باید هر دو
+        حساب شوند.
       </p>
 
       <CodeBlock
         code={aggregatingExample}
         language="sql"
-        filename="همان الگو با AggregatingMergeTree"
+        filename="همان الگو با AggregatingMergeTree (مثال ساده‌شده)"
       />
 
       <h2>نکتهٔ ظریف: مرز دسته، نه بازهٔ زمانی</h2>
@@ -229,7 +266,7 @@ export function Clickhouse2MaterializedViewContent() {
       <DeepDive title="POPULATE، جدول درونی و چند جزئیات دیگر Materialized View">
         <DeepDiveSection title="TO در برابر جدول درونی">
           <p>
-            وقتی ویو را با <Ltr>TO analytics.tx_by_minute</Ltr> می‌سازید، جدول مقصد
+            وقتی ویو را با <Ltr>TO analytics.event_by_minute</Ltr> می‌سازید، جدول مقصد
             جدول مستقلی است که خودتان تعریف کرده‌اید. اگر <Ltr>TO</Ltr> را ننویسید،{' '}
             <Ltr>ClickHouse</Ltr> یک جدول درونی با نام <Ltr>.inner.</Ltr> می‌سازد.
             جدول مستقل با <Ltr>TO</Ltr> خواناتر و قابل مدیریت‌تر است؛ به‌خصوص وقتی
@@ -267,11 +304,13 @@ export function Clickhouse2MaterializedViewContent() {
 
       <p>
         ویو را روی جدولی بگذارید که درج آن تمیز و دسته‌ای است، و جدول مقصد را طوری
-        انتخاب کنید که جمع‌پذیر باشد. اگر ویو شما به <Ltr>JOIN</Ltr> یا زیرکوئری
-        روی جدول‌های دیگر نیاز دارد، معمولاً نشانهٔ این است که کار را در جای اشتباهی
-        گذاشته‌اید؛ چون ویو در زمان درج و برای هر بلوک اجرا می‌شود و هر بار آن{' '}
-        <Ltr>JOIN</Ltr> را تکرار می‌کند. اگر غنی‌سازی لازم است، بهتر است پیش از
-        رسیدن به جدول خام انجام شود یا با یک دیکشنری سبک در زمان خواندن.
+        انتخاب کنید که جمع‌پذیر باشد. به یاد داشته باشید که ویو در مسیر درج اجرا
+        می‌شود و یک لایهٔ اضافه در همان <Ltr>INSERT</Ltr> است: چند ویو سنگین یا خطا
+        در مقصد، درج را کند یا ناموفق می‌کند. اگر ویو شما به <Ltr>JOIN</Ltr> یا
+        زیرکوئری روی جدول‌های دیگر نیاز دارد، معمولاً نشانهٔ این است که کار را در
+        جای اشتباهی گذاشته‌اید؛ چون ویو در زمان درج و برای هر بلوک اجرا می‌شود و هر
+        بار آن <Ltr>JOIN</Ltr> را تکرار می‌کند. اگر غنی‌سازی لازم است، بهتر است پیش
+        از رسیدن به جدول خام انجام شود یا با یک دیکشنری سبک در زمان خواندن.
       </p>
 
       <h2>اشتباه‌های رایج</h2>
@@ -301,15 +340,31 @@ export function Clickhouse2MaterializedViewContent() {
         گزارش بدون <Ltr>GROUP BY</Ltr> و <Ltr>SUM</Ltr> عدد اشتباه می‌دهد.
       </p>
 
+      <p>
+        <strong>انتظار حذف تکرار از ویو:</strong> ویو بین <Ltr>INSERT</Ltr>های جدا
+        رفع تکرار نمی‌کند و اصلاح گذشته را خودکار اعمال نمی‌کند. برای گزارش آخرین
+        وضعیت معتبر، تاریخچهٔ قابل بازپخش را نگه دارید، آخرین نسخهٔ قطعی هر{' '}
+        <Ltr>tx_id</Ltr> را انتخاب کنید و جدول گزارش را برای محدودهٔ متأثر بازسازی
+        کنید.
+      </p>
+
+      <p>
+        <strong>فرض استقلال کامل مسیر درج:</strong> کندی یا خطای ویو یا جدول مقصد
+        می‌تواند درج در جدول مبدأ را هم کند یا متوقف کند. ظرفیت مقصد و تعداد ویوها
+        را مانند بخشی از ظرفیت درج در نظر بگیرید.
+      </p>
+
       <h2>جمع‌بندی</h2>
 
       <p>
-        <Ltr>Materialized View</Ltr> در <Ltr>ClickHouse</Ltr> یک تریگر تجمیع در زمان
-        درج است: فقط بلوک‌های تازه را می‌بیند، دادهٔ خام را تغییر نمی‌دهد، و نتیجه
-        را در جدول مقصد می‌نویسد. این ابزار ستون فقرات تبدیل دادهٔ خام به نتیجهٔ
-        گزارش است، به شرط آنکه جدول مبدأ درج تمیز داشته باشد، جدول مقصد جمع‌پذیر
-        باشد و گذشته جداگانه پر شود. در درس بعد می‌بینیم همین ویو چطور روی جدول{' '}
-        <Ltr>Kafka</Ltr> می‌نشیند و ورود جریانی داده را ممکن می‌کند.
+        <Ltr>Materialized View</Ltr> در <Ltr>ClickHouse</Ltr> یک تریگر در زمان درج
+        است: فقط بلوک‌های تازه را می‌بیند، دادهٔ خام را تغییر نمی‌دهد، بین{' '}
+        <Ltr>INSERT</Ltr>های جدا رفع تکرار نمی‌کند و اصلاح یا حذف گذشته را بازمحاسبه
+        نمی‌کند. ویو بخشی از مسیر درج مشترک است؛ کندی یا خطای آن می‌تواند درج را کند
+        یا ناموفق کند. این ابزار برای تبدیل بلوک‌های تازه به نتیجهٔ سبک مناسب است، به
+        شرط آنکه جدول مقصد جمع‌پذیر باشد و گذشته جداگانه پر شود. برای گزارش
+        آخرین‌وضعیت بانک آرین، تاریخچه، نسخهٔ قطعی و بازسازی کنترل‌شده لازم است. در
+        درس بعد می‌بینیم همین ویو چطور روی جدول <Ltr>Kafka</Ltr> می‌نشیند.
       </p>
     </>
   )

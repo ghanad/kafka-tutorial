@@ -6,11 +6,17 @@ import { Ltr } from '../../components/ui/Ltr'
 
 const kafkaTable = `CREATE TABLE analytics.tx_kafka
 (
-    tx_id      UInt64,
-    branch     UInt8,
-    tx_type    LowCardinality(String),
-    amount     Decimal(18, 2),
-    created_at DateTime
+    event_id    String,
+    tx_id       UInt64,
+    revision    UInt64,
+    tx_time     DateTime('Asia/Tehran'),
+    branch      LowCardinality(String),
+    channel     LowCardinality(String),
+    tx_type     LowCardinality(String),
+    amount      Decimal(18, 2),
+    customer_id UInt64,
+    status      LowCardinality(String),
+    source      LowCardinality(String)
 )
 ENGINE = Kafka
 SETTINGS
@@ -22,22 +28,43 @@ SETTINGS
     kafka_max_block_size = 65536,
     kafka_handle_error_mode = 'stream'`
 
-const destinationAndMv = `CREATE TABLE analytics.tx
+const destinationAndMv = `-- تاریخچهٔ append-only: همهٔ رویدادهای وضعیت را نگه می‌دارد، حتی تکراری‌ها
+CREATE TABLE analytics.tx_events
 (
-    tx_id      UInt64,
-    branch     UInt8,
-    tx_type    LowCardinality(String),
-    amount     Decimal(18, 2),
-    created_at DateTime
+    event_id    String,
+    tx_id       UInt64,
+    revision    UInt64,
+    tx_time     DateTime('Asia/Tehran'),
+    tx_day      Date DEFAULT toDate(tx_time),
+    branch      LowCardinality(String),
+    channel     LowCardinality(String),
+    tx_type     LowCardinality(String),
+    amount      Decimal(18, 2),
+    customer_id UInt64,
+    status      LowCardinality(String),
+    source      LowCardinality(String),
+    ingested_at DateTime DEFAULT now()
 )
 ENGINE = MergeTree
-PARTITION BY toYYYYMM(created_at)
-ORDER BY (branch, created_at, tx_id)
+PARTITION BY toYYYYMM(ingested_at)
+ORDER BY (tx_id, revision)
 
 CREATE MATERIALIZED VIEW analytics.tx_kafka_mv
-TO analytics.tx
+TO analytics.tx_events
 AS
-SELECT tx_id, branch, tx_type, amount, created_at
+SELECT
+    event_id,
+    tx_id,
+    revision,
+    tx_time,
+    toDate(tx_time) AS tx_day,
+    branch,
+    channel,
+    tx_type,
+    amount,
+    customer_id,
+    status,
+    source
 FROM analytics.tx_kafka
 WHERE _error = ''`
 
@@ -93,7 +120,8 @@ export function Clickhouse2KafkaEngineContent() {
         جلو برد؛ همان سه پیام دیگر برای مصرف‌کنندهٔ بعدی نیستند. گام ۴ نشان می‌دهد
         دو نمونهٔ <Ltr>ClickHouse</Ltr> با یک نام گروه چطور پارتیشن‌ها را بین خود
         تقسیم می‌کنند، و گام ۵ می‌بیند که یک پیام خراب چطور مصرف‌کننده را روی همان
-        offset قفل می‌کند.
+        offset قفل می‌کند. در گام ۳ هم توجه کنید مقصد، تاریخچهٔ append-only است؛ ویو
+        تکرار را حذف نمی‌کند.
       </p>
 
       <h2>چرا SELECT مستقیم از جدول Kafka اشتباه است؟</h2>
@@ -114,9 +142,11 @@ export function Clickhouse2KafkaEngineContent() {
         الگوی درست، زنجیرهٔ سه‌تایی است: جدول <Ltr>Kafka</Ltr> به عنوان منبع، یک{' '}
         <Ltr>Materialized View</Ltr> روی آن، و یک جدول <Ltr>MergeTree</Ltr> به عنوان
         مقصد. ویو هر بلوک خوانده‌شده از <Ltr>Kafka</Ltr> را می‌گیرد و در جدول مقصد
-        می‌نویسد. این ترکیب ستون فقرات ورود دادهٔ جریانی در <Ltr>ClickHouse</Ltr>{' '}
-        است و همان الگوی ویو روی درج است که در درس قبل دیدیم؛ فقط این بار جدول مبدأ
-        یک مصرف‌کنندهٔ <Ltr>Kafka</Ltr> است، نه یک جدول معمولی.
+        می‌نویسد. مقصد را در اینجا تاریخچهٔ append-only رویداد وضعیت{' '}
+        <Ltr>analytics.tx_events</Ltr> می‌گیریم تا همهٔ رویدادها برای بازپخش و
+        حسابرسی بمانند؛ ویو فقط اضافه می‌کند و تکرار بین بلوک‌ها یا اصلاح گذشته را
+        حذف نمی‌کند. کارکردن با این زنجیره همان الگوی ویو روی درج است؛ فقط این بار
+        جدول مبدأ یک مصرف‌کنندهٔ <Ltr>Kafka</Ltr> است.
       </p>
 
       <CodeBlock
@@ -136,7 +166,10 @@ export function Clickhouse2KafkaEngineContent() {
           اگر جدول <Ltr>Kafka</Ltr> بسازید و ویو را فراموش کنید، چیزی در جدول مقصد
           نوشته نمی‌شود و تا وقتی کوئری‌ای از جدول <Ltr>Kafka</Ltr> نخواند،
           مصرف‌کننده کار نمی‌کند. همیشه هر سه ضلع زنجیره را با هم بسازید و بلافاصله
-          با یک پیام آزمایشی کل مسیر را بررسی کنید.
+          با یک پیام آزمایشی کل مسیر را بررسی کنید. مقصد این زنجیره در اینجا یک
+          تاریخچهٔ append-only است؛ ویو هر بلوک خوانده‌شده را فقط اضافه می‌کند و
+          تکرار یا اصلاح را حذف نمی‌کند. کندی یا خطای ویو و جدول مقصد هم می‌تواند
+          مسیر درج/مصرف را کند یا متوقف کند، چون ویو بخشی از همین مسیر است.
         </p>
       </Callout>
 
@@ -154,10 +187,15 @@ export function Clickhouse2KafkaEngineContent() {
       <p>
         <strong>گروه مصرف‌کننده، مرز مالکیت داده است:</strong> همهٔ نمونه‌هایی که یک
         نام گروه دارند، با هم یک مصرف‌کننده‌اند و هر پیام فقط به یکی از آن‌ها
-        می‌رسد؛ تعداد مصرف‌کننده‌های مؤثر هم از تعداد پارتیشن‌ها بیشتر نمی‌شود. اگر
-        دو سیستم مستقل با دو نام گروه متفاوت به یک تاپیک وصل شوند، هر کدام یک نسخهٔ
-        کامل از پیام‌ها را می‌گیرند. پس یک نام گروه برای هر مسیر مستقل، و مراقب
-        نباشید که اشتباهی دو گروه برای یک مسیر بسازید.
+        می‌رسد؛ اما یک مصرف‌کننده می‌تواند چند پارتیشن را بخواند. پس برابری تعداد
+        مصرف‌کننده‌ها و پارتیشن‌ها قانون نیست: با ۶ پارتیشن و ۴ مصرف‌کننده لزوماً دو
+        پارتیشن بیکار نمی‌مانند؛ هر چهار مصرف‌کننده می‌توانند فعال باشند و دو
+        مصرف‌کننده دو پارتیشن بگیرند. اگر تعداد مصرف‌کننده‌ها از پارتیشن‌ها بیشتر
+        شود، مصرف‌کننده‌های اضافه بیکار می‌مانند و lag به ظرفیت، توزیع بار و وضعیت
+        مصرف‌کننده‌ها بستگی دارد، نه فقط به تعداد آن‌ها. اگر دو سیستم مستقل با دو نام
+        گروه متفاوت به یک تاپیک وصل شوند، هر کدام یک نسخهٔ کامل از پیام‌ها را
+        می‌گیرند؛ پس یک نام گروه برای هر مسیر مستقل بگذارید و مراقب باشید اشتباهی
+        دو گروه برای یک مسیر نسازید.
       </p>
 
       <p>
@@ -186,8 +224,9 @@ export function Clickhouse2KafkaEngineContent() {
         <Ltr>_error = ''</Ltr> فقط پیام‌های سالم را به مقصد می‌فرستد. گزینهٔ{' '}
         <Ltr>kafka_skip_broken_messages</Ltr> هم پیام خراب را بی‌صدا رد می‌کند که
         در سیستم مالی پذیرفتنی نیست. در محیط تولید باید پیام خراب نگه داشته و جدول
-        خطا پایش شود؛ تیم بانک آرین هر پیام ردشده را با متن خام و علت خطا نگه
-        می‌داشت و صبح‌ها گزارش مغایرت می‌گرفت.
+        خطا پایش شود؛ در سناریوی بانک آرین، تیم داده هر پیام ردشده را با متن خام و
+        علت خطا نگه می‌داشت و در گزارش مغایرت بررسی می‌کرد. نام و وجود گزینه‌های
+        خطا به نسخه وابسته است؛ پیش از اتکا در نسخهٔ خود بررسی کنید.
       </p>
 
       <CodeBlock
@@ -198,11 +237,13 @@ export function Clickhouse2KafkaEngineContent() {
 
       <Callout variant="info" title="شکل دیگر مهار خطا: dead letter queue">
         <p>
-          در نسخه‌های تازه‌تر <Ltr>ClickHouse</Ltr> مقدار{' '}
-          <Ltr>dead_letter_queue</Ltr> برای <Ltr>kafka_handle_error_mode</Ltr> هم
-          وجود دارد و جدول سیستمی <Ltr>system.dead_letter_queue</Ltr> پیام‌های خراب
-          را نگه می‌دارد. هر دو مسیر یک هدف دارند: جریان متوقف نشود و پیام خراب
-          برای بررسی باقی بماند. انتخاب بین‌شان به نسخه و نیاز پایش شما بستگی دارد.
+          در برخی نسخه‌های <Ltr>ClickHouse</Ltr> مقدار{' '}
+          <Ltr>dead_letter_queue</Ltr> برای <Ltr>kafka_handle_error_mode</Ltr> وجود
+          دارد و جدول سیستمی <Ltr>system.dead_letter_queue</Ltr> پیام‌های خراب را
+          نگه می‌دارد. این قابلیت در همهٔ نسخه‌ها یکسان نیست؛ در نسخهٔ خود بررسی
+          کنید و اگر موجود نبود، مسیر جدول خطا با <Ltr>stream</Ltr> را نگه دارید.
+          هر دو مسیر یک هدف دارند: جریان متوقف نشود و پیام خراب برای بررسی باقی
+          بماند.
         </p>
       </Callout>
 
@@ -248,8 +289,11 @@ export function Clickhouse2KafkaEngineContent() {
             offset مصرف‌کننده را در <Ltr>Kafka</Ltr> ثبت می‌کند. اگر بین نوشتن بخش در
             جدول مقصد و ثبت offset خطا یا راه‌اندازی مجدد رخ دهد، همان بلوک دوباره
             خوانده و دوباره نوشته می‌شود. به همین دلیل مسیر <Ltr>Kafka</Ltr> به{' '}
-            <Ltr>ClickHouse</Ltr> تضمین «حداقل یک بار» می‌دهد، نه «دقیقاً یک بار»؛ در
-            درس ۵-۵ راه کنار آمدن با این واقعیت را می‌بینیم.
+            <Ltr>ClickHouse</Ltr> تضمین «حداقل یک بار» می‌دهد، نه «دقیقاً یک بار»؛
+            پس بلوک تکراری دوباره به تاریخچه اضافه می‌شود. تحمل این تکرار با مدل
+            تاریخچه + آخرین وضعیت معتبر هر <Ltr>tx_id</Ltr> بر اساس{' '}
+            <Ltr>revision</Ltr> و بازسازی کنترل‌شده انجام می‌شود که در درس ۵-۵
+            می‌بینیم.
           </p>
         </DeepDiveSection>
 
@@ -300,16 +344,31 @@ export function Clickhouse2KafkaEngineContent() {
         سیستم مالی، پیام بد باید در جدول خطا دیده شود و گزارش مغایرت بگیرد.
       </p>
 
+      <p>
+        <strong>انتظار حذف تکرار از ویو یا جدول Kafka:</strong> ویو فقط بلوک تازه را
+        به تاریخچه اضافه می‌کند؛ اگر بلوک یا پیام بازپخش شود، ردیف تکراری وارد
+        تاریخچه می‌شود. این تکرار با کلید <Ltr>tx_id</Ltr> و <Ltr>revision</Ltr> و
+        مدل آخرین‌وضعیت تحمل می‌شود، نه با حذف آن در ویو.
+      </p>
+
+      <p>
+        <strong>یکی دانستن برابری تعداد مصرف‌کننده و پارتیشن:</strong> یک مصرف‌کننده
+        می‌تواند چند پارتیشن بخواند؛ با ۶ پارتیشن و ۴ مصرف‌کننده لزوماً دو پارتیشن
+        بیکار نمی‌مانند. lag را با اندازه‌گیری ظرفیت، توزیع و وضعیت مصرف‌کننده‌ها
+        بسنجید.
+      </p>
+
       <h2>جمع‌بندی</h2>
 
       <p>
         موتور <Ltr>Kafka</Ltr> در <Ltr>ClickHouse</Ltr> یک جدول مصرف‌کننده است، نه یک
         صف ذخیره‌ساز. <Ltr>SELECT</Ltr> مستقیم از آن داده را مصرف می‌کند، پس الگوی
         درست همیشه زنجیرهٔ جدول <Ltr>Kafka</Ltr>، <Ltr>Materialized View</Ltr> و
-        جدول <Ltr>MergeTree</Ltr> است. پارامترهای گروه مصرف‌کننده، فرمت، رفتار خطا
-        و اندازهٔ بلوک باید آگاهانه انتخاب و پایش شوند. در درس بعد می‌بینیم چگونه
-        تغییرات یک پایگاه تراکنشی <Ltr>PostgreSQL</Ltr> با <Ltr>CDC</Ltr> به همین
-        زنجیره می‌رسد.
+        جدول <Ltr>MergeTree</Ltr> است؛ در اینجا مقصد یک تاریخچهٔ append-only است که
+        تکرار را تحمل می‌کند و آخرین‌وضعیت از آن ساخته می‌شود. پارامترهای گروه
+        مصرف‌کننده، فرمت، رفتار خطا، نسخه و اندازهٔ بلوک باید آگاهانه انتخاب و پایش
+        شوند. در درس بعد می‌بینیم چگونه تغییرات یک پایگاه تراکنشی{' '}
+        <Ltr>PostgreSQL</Ltr> با <Ltr>CDC</Ltr> به همین زنجیره می‌رسد.
       </p>
     </>
   )

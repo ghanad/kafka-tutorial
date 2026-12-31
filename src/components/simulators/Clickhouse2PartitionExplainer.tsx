@@ -24,9 +24,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        <Ltr>PARTITION BY toYYYYMM(date)</Ltr> داده را فیزیکی تقسیم می‌کند: هر ماه
-        یک پوشهٔ جدا روی دیسک با partهای خودش. این جدول تراکنش‌ها شش ماه داده دارد،
-        از <Ltr>2024-11</Ltr> تا <Ltr>2025-04</Ltr>.
+        <Ltr>PARTITION BY toYYYYMM(ingested_at)</Ltr> داده را فیزیکی تقسیم می‌کند: هر ماه
+        یک پوشهٔ جدا روی دیسک با partهای خودش. این جدول آموزشی شش ماه داده دارد، از{' '}
+        <Ltr>2024-11</Ltr> تا <Ltr>2025-04</Ltr>. پارتیشن روی زمان ورود تغییرناپذیر
+        است، نه تاریخ کسب‌وکاری که ممکن است اصلاح شود.
       </>
     ),
     mode: 'months',
@@ -34,9 +35,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        کوئری روی بازهٔ <Ltr>2025-02-10</Ltr> تا <Ltr>2025-02-20</Ltr> فقط پوشهٔ{' '}
-        <Ltr>2025-02</Ltr> را باز می‌کند؛ پنج پوشهٔ دیگر حتی باز نمی‌شوند. این یک
-        مزیت خوب است، اما مزیت اصلی پارتیشن جای دیگری است.
+        کوئری روی بازهٔ <Ltr>ingested_at</Ltr> از <Ltr>2025-02-10</Ltr> تا{' '}
+        <Ltr>2025-02-20</Ltr> فقط پوشهٔ <Ltr>2025-02</Ltr> را باز می‌کند؛ پنج پوشهٔ
+        دیگر حتی باز نمی‌شوند. این pruning فقط وقتی کار می‌کند که فیلتر روی خود کلید
+        پارتیشن باشد؛ اگر گزارش فقط <Ltr>tx_date</Ltr> را فیلتر کند، همهٔ
+        پارتیشن‌های داخل نگهداری باید دیده شوند.
       </>
     ),
     mode: 'prune',
@@ -44,9 +47,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        مزیت اصلی مدیریت داده است: حذف دادهٔ قدیمی تقریباً لحظه‌ای است. برای حذف
-        دادهٔ سه ماه اول کافی است همان سه پارتیشن حذف شوند؛ نه میلیاردها ردیف
-        یکی‌یکی. در پایگاه دادهٔ ردیفی این کار ساعت‌ها طول می‌کشد.
+        مزیت اصلی مدیریت داده است: حذف دادهٔ قدیمی با جدا کردن پوشه‌ها انجام
+        می‌شود، بدون پیمایش ردیف‌ها. برای حذف دادهٔ سه ماه اول کافی است همان سه
+        پارتیشن جدا حذف شوند، نه میلیاردها ردیف یکی‌یکی. در پایگاه دادهٔ ردیفی حذف
+        این حجم معمولاً بسیار سنگین‌تر است.
       </>
     ),
     mode: 'drop',
@@ -65,9 +69,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        کلید پارتیشن را از ستونی انتخاب کنید که به‌طور طبیعی با زمان توزیع می‌شود.
-        اگر بر اساس شناسهٔ مشتری پارتیشن‌بندی کنید، تعداد پارتیشن‌ها منفجر می‌شود.
-        اگر ستون زمانی ندارید، پارتیشن‌بندی را نگذارید یا یک پارتیشن واحد بگذارید.
+        کلید پارتیشن را از ستونی با کاردینالیتی کم انتخاب کنید که طبیعی با زمان
+        توزیع شود. اگر بر اساس شناسهٔ مشتری پارتیشن‌بندی کنید، تعداد پارتیشن‌ها
+        منفجر می‌شود. اگر ستون زمانی مناسب ندارید، پارتیشن‌بندی را نگذارید تا یک
+        پارتیشن پیش‌فرض بماند؛ و اگر زمان کسب‌وکار قابل اصلاح است، زمان ورود
+        تغییرناپذیر مبنای امن‌تری است.
       </>
     ),
     mode: 'badkey',
@@ -75,10 +81,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        در ترکیب با <Ltr>TTL</Ltr>، پارتیشن معنای بیشتری پیدا می‌کند: اگر واحد
-        پارتیشن با <Ltr>TTL</Ltr> هم‌راستا باشد، حذف دادهٔ قدیمی‌تر از یک مدت
-        خودکار و کارآمد انجام می‌شود؛ چون کل پارتیشن‌های گذشته‌شده یک‌جا کنار
-        می‌روند.
+        در ترکیب با <Ltr>TTL</Ltr>، پارتیشن معنای بیشتری پیدا می‌کند: اگر ستون و
+        واحد پارتیشن با <Ltr>TTL</Ltr> هم‌راستا باشد، حذف خودکار دادهٔ قدیمی‌تر
+        کارآمدتر است. ولی <Ltr>TTL</Ltr> در پس‌زمینه اعمال می‌شود و زمان دقیق حذف
+        را تضمین نمی‌کند؛ برای حذف زمان‌بندی‌شده باید <Ltr>DROP PARTITION</Ltr> یا
+        بازبینی نگهداری را هم در نظر گرفت.
       </>
     ),
     mode: 'ttl',
@@ -116,7 +123,7 @@ export function Clickhouse2PartitionExplainer() {
       minWidth={620}
       context={
         <span>
-          PARTITION BY toYYYYMM(date) · 6 monthly partitions · DROP PARTITION ·
+          PARTITION BY toYYYYMM(ingested_at) · 6 monthly partitions · DROP PARTITION ·
           TTL
         </span>
       }
@@ -212,7 +219,7 @@ export function Clickhouse2PartitionExplainer() {
               fontSize={9.5}
               className="fill-slate-600 dark:fill-slate-300"
             >
-              WHERE date BETWEEN &apos;2025-02-10&apos; AND &apos;2025-02-20&apos;
+              WHERE ingested_at BETWEEN &apos;2025-02-10&apos; AND &apos;2025-02-20&apos;
             </text>
           ) : null}
           {snapshot.mode === 'drop' ? (
@@ -231,7 +238,7 @@ export function Clickhouse2PartitionExplainer() {
                 fontSize={9.5}
                 className="fill-rose-700 font-mono dark:fill-rose-300"
               >
-                ALTER TABLE tx DROP PARTITION 202411, 202412, 202501
+                ALTER TABLE analytics.tx DROP PARTITION 202411
               </text>
               <text
                 x={340}
@@ -240,7 +247,7 @@ export function Clickhouse2PartitionExplainer() {
                 fontSize={9}
                 className="fill-slate-500 dark:fill-slate-400"
               >
-                حذف سه ماه، تقریباً لحظه‌ای
+                برای هر ماه یک دستور DROP PARTITION
               </text>
             </>
           ) : null}
@@ -262,7 +269,7 @@ export function Clickhouse2PartitionExplainer() {
                 fontSize={9.5}
                 className="fill-slate-600 dark:fill-slate-300"
               >
-                TTL date + INTERVAL 18 MONTH روی مرز ماه می‌افتد
+                TTL ingested_at + INTERVAL 18 MONTH روی مرز ماه می‌افتد
               </text>
               <text
                 x={340}
@@ -457,7 +464,7 @@ export function Clickhouse2PartitionExplainer() {
             fontWeight={700}
             className="fill-emerald-800 dark:fill-emerald-200"
           >
-            PARTITION BY toYYYYMM(date)
+            PARTITION BY toYYYYMM(ingested_at)
           </text>
           <text
             x={364}
@@ -491,7 +498,7 @@ export function Clickhouse2PartitionExplainer() {
             fontSize={9.5}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            سرعت کوئری از ORDER BY و گرنول‌ها می‌آید؛
+            سرعت اصلی از ORDER BY و گرنول‌ها می‌آید؛ پارتیشن فقط با فیلتر روی
           </text>
           <text
             x={340}
@@ -500,7 +507,7 @@ export function Clickhouse2PartitionExplainer() {
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            پارتیشن برای مدیریت داده و حذف/بایگانی سریع است.
+            کلید خودش prune می‌کند؛ مزیت اصلی‌اش مدیریت داده و حذف سریع است.
           </text>
         </>
       ) : null}

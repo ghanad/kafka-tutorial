@@ -24,7 +24,7 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         جدول تراکنش‌های بانک آرین با <Ltr>MergeTree</Ltr> و{' '}
-        <Ltr>ORDER BY (branch, date, type)</Ltr> ساخته شده و تازه است. تا وقتی
+        <Ltr>ORDER BY (branch, date, tx_type)</Ltr> ساخته شده و تازه است. تا وقتی
         هیچ درجی انجام نشود، روی دیسک هیچ <Ltr>part</Ltr>ی وجود ندارد؛ جدول فقط
         یک تعریف و چند پوشهٔ خالی است.
       </>
@@ -100,10 +100,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        سیستم همیشه به سمت تعداد کم بخش‌های بزرگ می‌رود، اما هرگز به یک{' '}
-        <Ltr>part</Ltr> واحد نمی‌رسد؛ ادغام کل جدول در هر بار خودش گران است. در
-        حالت پایدار چند بخش با اندازه‌های مختلف می‌بینید که مرتباً ادغام و جایگزین
-        می‌شوند.
+        سیستم به سمت تعداد کم بخش‌های بزرگ می‌رود، اما هرگز به یک <Ltr>part</Ltr>{' '}
+        واحد نمی‌رسد؛ ادغام کل جدول در هر بار خودش گران است. در حالت پایدار چند بخش
+        با اندازه‌های مختلف می‌بینید که مرتباً ادغام و جایگزین می‌شوند. زمان این
+        mergeها قطعی نیست؛ پس صحت گزارش را به انجام‌شدنشان گره نزنید.
       </>
     ),
     mode: 'steady',
@@ -229,11 +229,11 @@ export function Clickhouse2MergeTreeExplainer() {
       minWidth={630}
       context={
         <span>
-          ENGINE = MergeTree · ORDER BY (branch, date, type) · PARTITION BY
+          ENGINE = MergeTree · ORDER BY (branch, date, tx_type) · PARTITION BY
           toYYYYMM(date)
         </span>
       }
-      footnote="نام partها نمونه است؛ ClickHouse نام را از شمارهٔ بلوک‌ها و سطح merge می‌سازد."
+      footnote="نام و تعداد partها نمونه است؛ ClickHouse نام را از شمارهٔ بلوک‌ها و سطح merge می‌سازد و زمان merge را تضمین نمی‌کند."
     >
       {snapshot.mode === 'empty' ? (
         <>
@@ -600,7 +600,7 @@ export function Clickhouse2MergeTreeExplainer() {
             fontSize={8.5}
             className="fill-slate-600 font-mono dark:fill-slate-300"
           >
-            ORDER BY (branch, date, type)
+            ORDER BY (branch, date, tx_type)
           </text>
         </>
       ) : null}

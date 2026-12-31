@@ -477,7 +477,7 @@ export function Clickhouse2KafkaEngineExplainer() {
             y={186}
             width={254}
             height={64}
-            title="analytics.tx"
+            title="analytics.tx_events"
             subtitle="MergeTree · یک part شش‌ردیفی"
             mark="ok"
             mono
@@ -716,7 +716,7 @@ export function Clickhouse2KafkaEngineExplainer() {
             y={178}
             width={250}
             height={64}
-            title="analytics.tx"
+            title="analytics.tx_events"
             subtitle="پنج پیام سالم → part"
             mark="ok"
             mono

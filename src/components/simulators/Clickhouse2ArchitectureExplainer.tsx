@@ -27,7 +27,8 @@ const SNAPSHOTS: Snapshot[] = [
         سرویس اجرا می‌شود. همین یک فرآیند هم‌زمان چند نقش دارد: پذیرش کوئری از
         پروتکل بومی روی پورت ۹۰۰۰ و <Ltr>HTTP</Ltr> روی ۸۱۲۳، مدیریت{' '}
         <Ltr>part</Ltr> ها و <Ltr>merge</Ltr> ها و <Ltr>TTL</Ltr>، اجرای موازی
-        روی هسته‌های پردازنده و حلقهٔ پس‌زمینهٔ نگهداری.
+        روی هسته‌های پردازنده و حلقهٔ پس‌زمینهٔ نگهداری. این نقش‌ها روی یک سرور و
+        دیسک مشترک اجرا می‌شوند؛ برای بار جدی باید سقف منابع و پایش را جدی گرفت.
       </>
     ),
     mode: 'process',
@@ -69,7 +70,7 @@ const SNAPSHOTS: Snapshot[] = [
         یک <Ltr>cluster</Ltr> مجموعه‌ای از <Ltr>shard</Ltr> ها و{' '}
         <Ltr>replica</Ltr> هاست که در فایل تنظیمات به یک نام ثبت می‌شود. در
         تصویر، نام <Ltr>bank-analytics</Ltr> دو شارد و چهار replica را کنار هم
-        نگه می‌دارد؛ این مفاهیم را در فصل ششم کامل باز می‌کنیم.
+        نگه می‌دارد؛ این مفاهیم را در فصل هفتم کامل باز می‌کنیم.
       </>
     ),
     mode: 'cluster',
@@ -77,13 +78,14 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        جایگاه <Ltr>ClickHouse</Ltr> در معماری بانک آرین مهم‌تر از خودش است:
-        تراکنش‌ها در <Ltr>Kafka</Ltr> تولید می‌شوند، جدول <Ltr>Kafka</Ltr> آن را
-        مصرف می‌کند، یک <Ltr>Materialized View</Ltr> داده را به جدول{' '}
-        <Ltr>MergeTree</Ltr> می‌ریزد و اطلاعات شعب و کارت‌ها از طریق{' '}
-        <Ltr>CDC</Ltr> از <Ltr>PostgreSQL</Ltr> می‌آید. در انتهای خط هم{' '}
-        <Ltr>Grafana</Ltr>، ابزارهای <Ltr>BI</Ltr> و <Ltr>API</Ltr>{' '}
-        گزارش‌گیری می‌نشینند.
+        کانال‌ها، <Ltr>CDC</Ltr> هستهٔ <Ltr>PostgreSQL</Ltr> با{' '}
+        <Ltr>Debezium</Ltr> و فایل تسویهٔ شبانه همگی رویدادهای وضعیت را با یک
+        قرارداد نسخه‌دار به <Ltr>Kafka</Ltr> می‌فرستند. جدول <Ltr>Kafka</Ltr> آن
+        را مصرف می‌کند و <Ltr>Materialized View</Ltr> در تاریخچهٔ{' '}
+        <Ltr>MergeTree</Ltr> می‌نویسد؛ از تاریخچه، آخرین وضعیت معتبر هر{' '}
+        <Ltr>tx_id</Ltr> و تجمیع‌های روزانه به‌صورت کنترل‌شده بازسازی می‌شوند.
+        ابزارهای <Ltr>BI</Ltr>، <Ltr>Grafana</Ltr> و <Ltr>API</Ltr> گزارش را از
+        همین لایهٔ سرویس می‌خوانند.
       </>
     ),
     mode: 'pipeline',
@@ -92,10 +94,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        <Ltr>ClickHouse</Ltr> نه دادهٔ اصلی را نگه می‌دارد و نه تراکنش‌ها را
-        می‌پذیرد؛ آن را در حاشیهٔ جریان اصلی می‌گذارید و برای خواندن و تحلیل
-        استفاده می‌کنید. همین جداسازی اجازه می‌دهد تحلیل‌های سنگین به هستهٔ بانک
-        فشار نیاورند.
+        <Ltr>PostgreSQL</Ltr> مرجع ثبت تراکنش است و <Ltr>ClickHouse</Ltr> نه آن را
+        به‌عنوان مرجع ثبت نگه می‌دارد و نه تراکنش می‌پذیرد. مرجع گزارش، تاریخچهٔ
+        نسخه‌دار و آخرین وضعیت معتبری است که از قرارداد مشترک ساخته می‌شود؛ هیچ
+        مسیری نباید تاریخچه را دور بزند و مستقیم در جدول‌های سرویس گزارش بنویسد.
+        همین جداسازی اجازه می‌دهد تحلیل‌های سنگین به هستهٔ بانک فشار نیاورند.
       </>
     ),
     mode: 'pipeline',
@@ -104,10 +107,12 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        سه اصل طراحی را نگه دارید: دادهٔ تحلیلی ذاتاً <Ltr>append-only</Ltr> است؛
-        به‌جای به‌روزرسانی نسخهٔ جدید بنویسید و ادغام را به پس‌زمینه بسپارید.
-        نوشتن دسته‌ای و خواندن ستونی دو روی یک تصمیم‌اند. و کار سنگین مثل
-        مرتب‌سازی، تجمیع و پاک‌سازی وظیفهٔ <Ltr>merge</Ltr> است، نه وظیفهٔ کوئری.
+        سه اصل طراحی: اول، تاریخچهٔ نسخه‌دار یک انتخاب طراحی است، نه خاصیت ذاتی
+        دادهٔ تحلیلی؛ نسخهٔ جدید ثبت می‌شود تا اصلاح و بازپخش قابل حسابرسی باشد و
+        گزارش از آخرین وضعیت معتبر ساخته شود. دوم، نوشتن دسته‌ای و خواندن ستونی
+        دو روی یک تصمیم‌اند. سوم، کارهای سنگین نگهداری مثل مرتب‌سازی و ادغام در
+        پس‌زمینه انجام می‌شود، اما زمان <Ltr>merge</Ltr> قطعی نیست و نباید شرط صحت
+        گزارش باشد.
       </>
     ),
     mode: 'principles',
@@ -195,7 +200,7 @@ export function Clickhouse2ArchitectureExplainer() {
   const pipelineMarks: Record<string, Mark> = {
     programs: separation ? 'idle' : 'active',
     kafka: separation ? 'idle' : 'active',
-    pg: separation ? 'ok' : 'idle',
+    pg: separation ? 'ok' : 'active',
     kafkaEngine: 'active',
     mv: 'active',
     mt: 'active',
@@ -220,7 +225,7 @@ export function Clickhouse2ArchitectureExplainer() {
           · Memory | cluster: shards + replicas
         </span>
       }
-      footnote="نمودارها ساده‌شده‌اند؛ جزئیات خوشه، replication و استقرار در فصل‌های بعدی باز می‌شود."
+      footnote="نمودارها ساده‌شده‌اند؛ جزئیات خوشه، replication و استقرار در فصل‌های بعدی باز می‌شود. نسخهٔ مشخصی از ClickHouse مبنای این درس نیست؛ پورت‌های پیش‌فرض و رفتار تنظیمات را با مستندات نسخهٔ خودتان بررسی کنید."
     >
       {snapshot.mode === 'process' ? (
         <>
@@ -643,8 +648,8 @@ export function Clickhouse2ArchitectureExplainer() {
             y={42}
             width={104}
             height={56}
-            title="برنامه‌های بانک"
-            subtitle="تولید رویداد"
+            title="منابع رویداد"
+            subtitle="کانال · CDC · تسویه"
             mark={pipelineMarks.programs}
             titleSize={9}
           />
@@ -654,7 +659,7 @@ export function Clickhouse2ArchitectureExplainer() {
             width={104}
             height={56}
             title="Kafka topic"
-            subtitle="تراکنش‌ها"
+            subtitle="قرارداد نسخه‌دار"
             mark={pipelineMarks.kafka}
             titleSize={9.5}
           />
@@ -702,9 +707,9 @@ export function Clickhouse2ArchitectureExplainer() {
             y={48}
             width={140}
             height={46}
-            title="MergeTree"
+            title="History (MergeTree)"
             mark={pipelineMarks.mt}
-            titleSize={9.5}
+            titleSize={8.5}
           />
           <Arrow d="M376 70 L390 70" active />
           <Arrow d="M490 70 L504 70" active />
@@ -719,21 +724,29 @@ export function Clickhouse2ArchitectureExplainer() {
             mark={pipelineMarks.pg}
             titleSize={10}
           />
-          <Arrow
-            d="M148 173 L442 173 L442 100"
-            active={pipelineMarks.pg === 'idle' || pipelineMarks.pg === 'active'}
-          />
+          <Arrow d="M83 140 L83 102" active />
           <text
-            x={300}
-            y={165}
+            x={148}
+            y={124}
             textAnchor="middle"
-            fontSize={9}
-            className="fill-slate-500 dark:fill-slate-400"
+            fontSize={8.5}
+            className="fill-slate-500 font-mono dark:fill-slate-400"
           >
-            CDC: شعب و کارت‌ها
+            Debezium CDC
           </text>
 
-          <Arrow d="M578 94 L578 230" active />
+          <NodeBox
+            x={508}
+            y={140}
+            width={140}
+            height={56}
+            title="Latest + agg"
+            subtitle="بازسازی کنترل‌شده"
+            mark="active"
+            titleSize={9}
+          />
+          <Arrow d="M578 94 L578 136" active />
+          <Arrow d="M578 196 L578 230" active />
           <Arrow d="M335 230 L595 230" active />
           <Arrow d="M335 230 L335 264" active />
           <Arrow d="M465 230 L465 264" active />
@@ -792,8 +805,8 @@ export function Clickhouse2ArchitectureExplainer() {
         <>
           {[
             {
-              title: '۱. append-only',
-              lines: ['به‌جای به‌روزرسانی،', 'نسخهٔ جدید بنویس', 'ادغام را به پس‌زمینه بسپار'],
+              title: '۱. تاریخچهٔ نسخه‌دار',
+              lines: ['به‌جای بازنویسی،', 'نسخهٔ جدید ثبت کن', 'گزارش از آخرین وضعیت'],
             },
             {
               title: '۲. دو روی یک تصمیم',
@@ -801,7 +814,7 @@ export function Clickhouse2ArchitectureExplainer() {
             },
             {
               title: '۳. کار سنگین در پس‌زمینه',
-              lines: ['مرتب‌سازی و تجمیع', 'و پاک‌سازی', 'وظیفهٔ merge است نه کوئری'],
+              lines: ['مرتب‌سازی و ادغام', 'و TTL در پس‌زمینه', 'merge شرط صحت نیست'],
             },
           ].map((card, index) => {
             const x = 24 + index * 220

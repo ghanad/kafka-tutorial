@@ -582,7 +582,7 @@ function QueryLogView() {
 function PartsView() {
   const cards = [
     { table: 'tx', parts: '2', mark: 'ok' as const },
-    { table: 'tx_daily_metric', parts: '1', mark: 'ok' as const },
+    { table: 'tx_daily_agg', parts: '1', mark: 'ok' as const },
     { table: 'logs', parts: '48', mark: 'warn' as const },
   ]
   return (

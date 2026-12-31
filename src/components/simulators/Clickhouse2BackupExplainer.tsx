@@ -35,8 +35,7 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         لایهٔ اول، بازسازی از منبع است. اگر <Ltr>PostgreSQL</Ltr> و{' '}
         <Ltr>Kafka</Ltr> تاریخچه را نگه می‌دارند، جدول خام را خالی می‌کنید و از
-        مسیر <Ltr>CDC</Ltr> یا بارگذاری دوباره پر می‌کنید. بانک آرین این مسیر را
-        عمداً در محیط تمرینی اجرا کرد تا مطمئن شود واقعاً کار می‌کند.
+        مسیر <Ltr>CDC</Ltr> یا بارگذاری دوباره پر می‌کنید. این مسیر باید در محیط تمرینی واقعاً اجرا و زمان‌سنجی شود تا مطمئن شویم کار می‌کند.
       </>
     ),
     mode: 'replay',
@@ -57,9 +56,9 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         برای لایهٔ دوم، <Ltr>ClickHouse</Ltr> دستور <Ltr>BACKUP</Ltr> دارد. با{' '}
         <Ltr>BACKUP TABLE</Ltr> جدول تجمیعی کوچک در مقصد <Ltr>Disk</Ltr> یا{' '}
-        <Ltr>S3</Ltr> نوشته می‌شود و وضعیت <Ltr>BACKUP_CREATED</Ltr> برمی‌گردد.
-        این بکاپ از جنس فایل‌های بومی <Ltr>ClickHouse</Ltr> است، نه یک اسنپ‌شات
-        تراکنشی پایگاه داده.
+        <Ltr>S3</Ltr> نوشته می‌شود و وضعیت نهایی در <Ltr>system.backups</Ltr> دیده
+        می‌شود (نام وضعیت بین نسخه‌ها تغییر می‌کند). این بکاپ از جنس فایل‌های بومی{' '}
+        <Ltr>ClickHouse</Ltr> است، نه یک اسنپ‌شات تراکنشی پایگاه داده.
       </>
     ),
     mode: 'backup',
@@ -80,7 +79,7 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         بکاپی که بازیابی آن آزمایش نشده، بکاپ نیست. حداقل هر چند ماه، بکاپ را روی
         محیط دیگر با نام تازه بازیابی کنید و گزارش را از آن بگیرید. اینجا جدول
-        بازیابی‌شدهٔ <Ltr>tx_daily_metric_check</Ltr> همان تعداد ردیف و همان جمع
+        بازیابی‌شدهٔ <Ltr>tx_daily_agg_check</Ltr> همان تعداد ردیف و همان جمع
         مبلغ جدول اصلی را می‌دهد؛ تازه بعد از این تست می‌توانید به بکاپ اعتماد کنید.
       </>
     ),
@@ -206,7 +205,7 @@ function ReplayView() {
         PostgreSQL
       </text>
       <text x={105} y={116} textAnchor="middle" fontSize={8} className="fill-slate-600 font-mono dark:fill-slate-300">
-        120M tx · بازهٔ کامل
+        ~2.2B tx · ۱۸ ماه فرضی
       </text>
       <Arrow x1={184} y1={105} x2={252} y2={105} />
       <text x={218} y={94} textAnchor="middle" fontSize={7.4} className="fill-slate-500 dark:fill-slate-400">
@@ -232,7 +231,7 @@ function ReplayView() {
         تطبیق با منبع
       </text>
       <text x={573} y={114} textAnchor="middle" fontSize={8.1} className="fill-slate-700 font-mono dark:fill-slate-200">
-        count = 120M ✓
+        count ≈ 2.2B ✓
       </text>
       <text x={573} y={134} textAnchor="middle" fontSize={8.1} className="fill-slate-700 font-mono dark:fill-slate-200">
         sum = source ✓
@@ -260,14 +259,14 @@ function CostView() {
   const rows = [
     {
       name: 'analytics.tx (خام)',
-      size: '~420 GiB',
+      size: '~1.4 TiB',
       width: 540,
       mark: 'bad' as const,
       note: 'از منبع بازسازی می‌شود؛ بکاپ کامل گران است',
     },
     {
-      name: 'analytics.tx_daily_metric',
-      size: '12 GiB',
+      name: 'analytics.tx_daily_agg',
+      size: '~12 GiB (فرضی)',
       width: 100,
       mark: 'ok' as const,
       note: 'تجمیعی و کوچک؛ نامزد اصلی بکاپ',
@@ -332,8 +331,8 @@ function BackupView() {
         <title>دستور بکاپ</title>
       </rect>
       {[
-        'BACKUP TABLE analytics.tx_daily_metric',
-        "TO Disk('backups', '2026-12-30/tx_daily_metric')",
+        'BACKUP TABLE analytics.tx_daily_agg',
+        "TO Disk('backups', '2026-12-30/tx_daily_agg')",
         '',
         '-- یا مقصد ابری: TO S3(...)',
       ].map((line, index) => (
@@ -354,7 +353,7 @@ function BackupView() {
         نتیجه در clickhouse-client
       </text>
       <text x={180} y={232} textAnchor="middle" fontSize={8.2} className="fill-slate-700 font-mono dark:fill-slate-200">
-        status = BACKUP_CREATED
+        status = BACKUP_CREATED (نسخه‌به‌نسخه)
       </text>
       <text x={180} y={254} textAnchor="middle" fontSize={8} className="fill-slate-500 dark:fill-slate-400">
         یک شناسهٔ بکاپ هم برمی‌گردد
@@ -367,7 +366,7 @@ function BackupView() {
         مقصد: backups/2026-12-30/
       </text>
       <text x={521} y={226} textAnchor="middle" fontSize={8.2} className="fill-slate-700 font-mono dark:fill-slate-200">
-        tx_daily_metric/
+        tx_daily_agg/
       </text>
       <text x={521} y={250} textAnchor="middle" fontSize={8} className="fill-slate-600 dark:fill-slate-300">
         فایل‌های بومی بکاپ + متادیتا
@@ -387,8 +386,8 @@ function BackupView() {
 
 function CodeView() {
   const files = [
-    { path: 'sql/tables/tx_daily_metric.sql', note: 'CREATE TABLE' },
-    { path: 'sql/views/tx_daily_mv.sql', note: 'VIEW + MV' },
+    { path: 'sql/tables/tx_daily_agg.sql', note: 'CREATE TABLE' },
+    { path: 'sql/views/mv_tx_daily.sql', note: 'VIEW + MV' },
     { path: 'config/users.d/etl.xml', note: 'کاربران و پروفایل‌ها' },
     { path: 'migrations/2026_12_30_add_channel.sql', note: 'تغییر ساختار' },
   ]
@@ -418,7 +417,7 @@ function CodeView() {
       </text>
       {[
         'SHOW CREATE TABLE analytics.tx',
-        'SHOW CREATE TABLE analytics.tx_daily_mv',
+        'SHOW CREATE TABLE analytics.mv_tx_daily',
         'SHOW CREATE USER etl',
         'SELECT * FROM system.users',
       ].map((line, index) => (
@@ -447,13 +446,13 @@ function RestoreTestView() {
         <title>دستور بازیابی آزمایشی</title>
       </rect>
       <text x={48} y={80} fontSize={8.4} className="fill-slate-800 font-mono dark:fill-slate-100">
-        RESTORE TABLE analytics.tx_daily_metric
+        RESTORE TABLE analytics.tx_daily_agg
       </text>
       <text x={48} y={100} fontSize={8.4} className="fill-slate-800 font-mono dark:fill-slate-100">
-        {'  AS analytics.tx_daily_metric_check'}
+        {'  AS analytics.tx_daily_agg_check'}
       </text>
       <text x={48} y={120} fontSize={8.4} className="fill-slate-800 font-mono dark:fill-slate-100">
-        {"FROM Disk('backups', '2026-12-30/tx_daily_metric')"}
+        {"FROM Disk('backups', '2026-12-30/tx_daily_agg')"}
       </text>
       <rect x={30} y={160} width={286} height={112} rx={9} strokeWidth={1.4} className={boxClass('ok')}>
         <title>مقایسه بازیابی</title>
@@ -468,7 +467,7 @@ function RestoreTestView() {
         sum = 48,235,120,000
       </text>
       <text x={173} y={262} textAnchor="middle" fontSize={8} className="fill-slate-500 dark:fill-slate-400">
-        tx_daily_metric
+        tx_daily_agg
       </text>
       <rect x={364} y={160} width={286} height={112} rx={9} strokeWidth={1.4} className={boxClass('ok')}>
         <title>مقایسه بازیابی</title>
@@ -483,7 +482,7 @@ function RestoreTestView() {
         sum = 48,235,120,000 ✓
       </text>
       <text x={507} y={262} textAnchor="middle" fontSize={8} className="fill-slate-500 dark:fill-slate-400">
-        tx_daily_metric_check
+        tx_daily_agg_check
       </text>
       <text x={340} y={304} textAnchor="middle" fontSize={8.7} className="fill-slate-600 dark:fill-slate-300">
         هر چند ماه روی محیط دیگر بازیابی کنید و گزارش را از آن بگیرید.
@@ -518,7 +517,7 @@ function ClusterView() {
         درست: BACKUP ... ON CLUSTER با مقصد مشترک S3 یا دیسک مشترک
       </text>
       <text x={48} y={168} fontSize={6.9} className="fill-slate-700 font-mono dark:fill-slate-200">
-        {`BACKUP TABLE analytics.tx_daily_metric ON CLUSTER 'bank_cluster' TO S3(...)`}
+        {`BACKUP TABLE analytics.tx_daily_agg ON CLUSTER 'bank_cluster' TO S3(...)`}
       </text>
       <text x={48} y={185} fontSize={8} className="fill-slate-600 dark:fill-slate-300">
         یا از هر شارد یک نسخهٔ جداگانه از یک replica سالم بگیرید.
@@ -530,7 +529,7 @@ function ClusterView() {
         بازیابی: روی ساختار یکسان، با ON CLUSTER
       </text>
       <text x={48} y={254} fontSize={7} className="fill-slate-700 font-mono dark:fill-slate-200">
-        {`SYSTEM SYNC REPLICA ON CLUSTER 'bank_cluster' analytics.tx_daily_metric`}
+        {`SYSTEM SYNC REPLICA ON CLUSTER 'bank_cluster' analytics.tx_daily_agg`}
       </text>
       <text x={340} y={302} textAnchor="middle" fontSize={8.7} className="fill-slate-600 dark:fill-slate-300">
         مقصد ON CLUSTER باید برای همهٔ میزبان‌ها مشترک باشد؛ آرشیو zip/tar در این حالت پذیرفته نیست.

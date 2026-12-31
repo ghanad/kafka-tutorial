@@ -9,9 +9,9 @@ type Mode =
   | 'first-block'
   | 'crash'
   | 'replay'
-  | 'wrong-sum'
-  | 'replacing'
-  | 'merge'
+  | 'latest-state'
+  | 'rebuild'
+  | 'audit'
   | 'monitoring'
   | 'reconcile'
   | 'rule'
@@ -28,9 +28,9 @@ const SNAPSHOTS: Snapshot[] = [
         تاپیک <Ltr>tx-events</Ltr> پنج پیام با offsetهای <Ltr>101</Ltr> تا{' '}
         <Ltr>105</Ltr> دارد: مبلغ‌های ۱۲۰، ۸۰، ۴۰، ۶۰ و ۱۰۰ هزار تومان که جمعشان{' '}
         <Ltr>400</Ltr> است. مصرف‌کنندهٔ <Ltr>ClickHouse</Ltr> آخرین بار offset{' '}
-        <Ltr>100</Ltr> را ثبت کرده و جدول مقصد خالی است. از اینجا مسیر «حداقل یک
-        بار» را دنبال می‌کنیم: هر پیام حتماً نوشته می‌شود، اما ممکن است دوباره هم
-        نوشته شود.
+        <Ltr>100</Ltr> را ثبت کرده و تاریخچهٔ <Ltr>tx_events</Ltr> خالی است. از
+        اینجا مسیر «حداقل یک بار» را دنبال می‌کنیم: هر پیام حتماً نوشته می‌شود، اما
+        ممکن است دوباره هم نوشته شود.
       </>
     ),
     mode: 'start',
@@ -39,9 +39,10 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         مصرف‌کننده بلوک اول یعنی offsetهای <Ltr>101</Ltr> تا <Ltr>103</Ltr> را
-        می‌خواند، ویو سه ردیف (۱۲۰، ۸۰، ۴۰) را در <Ltr>part_1</Ltr> می‌نویسد و بعد
-        offset <Ltr>103</Ltr> را ثبت می‌کند. جدول مقصد سه ردیف و جمع ۲۴۰ دارد؛ دو
-        پیام هنوز در تاپیک باقی مانده‌اند، پس عقب‌ماندگی مصرف‌کننده ۲ است.
+        می‌خواند، ویو سه ردیف (۱۲۰، ۸۰، ۴۰) را در <Ltr>part_1</Ltr> تاریخچه
+        می‌نویسد و بعد offset <Ltr>103</Ltr> را ثبت می‌کند. تاریخچه سه ردیف و جمع
+        خام ۲۴۰ دارد؛ دو پیام هنوز در تاپیک باقی مانده‌اند، پس عقب‌ماندگی مصرف‌کننده
+        ۲ است.
       </>
     ),
     mode: 'first-block',
@@ -51,9 +52,9 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         مصرف‌کننده بلوک دوم یعنی offsetهای <Ltr>104</Ltr> و <Ltr>105</Ltr> را
         می‌خواند، ردیف‌های ۶۰ و ۱۰۰ را در <Ltr>part_2</Ltr> می‌نویسد و پیش از ثبت
-        offset از کار می‌افتد. داده در جدول مقصد نشسته (جمع ۴۰۰) اما offset ثبت‌شده
-        هنوز <Ltr>103</Ltr> است؛ فاصلهٔ بین «نوشتن داده» و «ثبت offset» همان نقطه‌ای
-        است که تکرار از آن می‌آید.
+        offset از کار می‌افتد. داده در تاریخچه نشسته (جمع خام ۴۰۰) اما offset
+        ثبت‌شده هنوز <Ltr>103</Ltr> است؛ فاصلهٔ بین «نوشتن داده» و «ثبت offset»
+        همان نقطه‌ای است که تکرار از آن می‌آید.
       </>
     ),
     mode: 'crash',
@@ -64,8 +65,8 @@ const SNAPSHOTS: Snapshot[] = [
         پس از راه‌اندازی مجدد، مصرف‌کننده از آخرین offset ثبت‌شده یعنی <Ltr>103</Ltr>{' '}
         ادامه می‌دهد و دوباره <Ltr>104</Ltr> و <Ltr>105</Ltr> را می‌خواند.{' '}
         <Ltr>part_3</Ltr> همان دو ردیف را دوباره می‌نویسد و این بار offset{' '}
-        <Ltr>105</Ltr> ثبت می‌شود. عقب‌ماندگی حالا صفر است، اما جدول هفت ردیف و جمع
-        ۵۶۰ دارد: lag صفر به معنای درستی داده نیست.
+        <Ltr>105</Ltr> ثبت می‌شود. عقب‌ماندگی حالا صفر است، اما تاریخچه هفت ردیف و
+        جمع خام ۵۶۰ دارد: <Ltr>lag</Ltr> صفر به معنای درستی گزارش نیست.
       </>
     ),
     mode: 'replay',
@@ -73,37 +74,35 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        اگر یک <Ltr>SummingMergeTree</Ltr> از پیش تجمیع‌شده داشته باشیم و ویو همان
-        جمع‌ها را بنویسد، تکرار بدتر می‌شود: merge دوباره ۶۰ و ۱۰۰ را به جمع اضافه
-        می‌کند و گزارش ۵۶۰ نشان می‌دهد. <Ltr>SummingMergeTree</Ltr> ضدتکرار نیست؛
-        برای تحمل تکرار باید کلید منطقی یکتا داشته باشیم که ردیف تکراری را روی هم
-        بیندازد، نه جمعش کند.
+        بازسازی کنترل‌شده از تاریخچه، برای هر <Ltr>tx_id</Ltr> ردیف با بیشترین{' '}
+        <Ltr>revision</Ltr> را انتخاب می‌کند. تکرار همان <Ltr>tx_id</Ltr> و{' '}
+        <Ltr>revision</Ltr> و محتوا بی‌اثر است؛ پس <Ltr>tx_state</Ltr> پنج ردیف و
+        جمع ۴۰۰ دارد. این نتیجه به <Ltr>FINAL</Ltr> یا زمان <Ltr>merge</Ltr>{' '}
+        وابسته نیست.
       </>
     ),
-    mode: 'wrong-sum',
+    mode: 'latest-state',
   },
   {
     caption: (
       <>
-        طراحی درست برای تحمل تکرار: جدول مقصد <Ltr>ReplacingMergeTree(version)</Ltr>{' '}
-        با کلید <Ltr>tx_id</Ltr> باشد تا ردیف‌های تکراری یک شناسه روی هم بیفتند.
-        تا قبل از merge هنوز هفت ردیف داریم، اما کوئری گزارش با{' '}
-        <Ltr>FINAL</Ltr> (یا <Ltr>argMax</Ltr> بر اساس نسخه) پنج ردیف و جمع ۴۰۰
-        می‌دهد. هرچه گزارش‌ها درست‌تر، تکرار در ذخیره‌سازی قابل تحمل‌تر.
+        بازسازی محدودهٔ متأثر (روز و شعبهٔ قدیم و جدید) با جدول staging و جایگزینی
+        کنترل‌شده انجام می‌شود. اگر بعداً نسخهٔ قدیمی‌تر دیر برسد یا فایل تسویه
+        بازپخش شود، فقط به تاریخچه اضافه می‌شود و چون نسخهٔ بالاتر غالب است، نتیجهٔ
+        نهایی عوض نمی‌شود. جمع مجدد روی نتایج قبلی انجام نمی‌دهیم.
       </>
     ),
-    mode: 'replacing',
+    mode: 'rebuild',
   },
   {
     caption: (
       <>
-        در <Ltr>merge</Ltr> پس‌زمینه، ردیف‌های هم‌کلید جمع می‌شوند و جدول به پنج ردیف
-        با جمع ۴۰۰ برمی‌گردد. اما گزارش نباید منتظر merge بماند؛ قبل از merge هم
-        باید با <Ltr>FINAL</Ltr> یا <Ltr>argMax</Ltr> جواب درست را بدهد. حالا
-        می‌توانیم پایش را ببینیم: lag و جدول خطا و تطبیق شبانه.
+        تاریخچهٔ هفت‌ردیفی برای حسابرسی و بازپخش باقی می‌ماند؛ جدول وضعیت جای
+        تاریخچهٔ حسابرسی را نمی‌گیرد. اگر تراکنشی اصلاح یا ابطال شود، نسخه‌های قبلی
+        هم باید برای پاسخ به حسابرسی موجود باشند.
       </>
     ),
-    mode: 'merge',
+    mode: 'audit',
   },
   {
     caption: (
@@ -112,8 +111,10 @@ const SNAPSHOTS: Snapshot[] = [
         آخرین offset ثبت‌شده تا انتهای تاپیک؛ اینجا lag صفر است. در سمت{' '}
         <Ltr>ClickHouse</Ltr>، <Ltr>system.kafka_consumers</Ltr> وضعیت مصرف‌کننده و
         جدول خطا پیام‌های ردشده را نشان می‌دهد. و در سمت جدول مقصد، فقط مقایسه با
-        منبع است که می‌گوید داده درست است یا نه؛ چون lag صفر بود و باز هم تکرار
-        داشتیم.
+        منبع است که می‌گوید داده درست است یا نه؛ چون lag صفر بود و باز هم تاریخچه
+        تکراری داشت. یک مصرف‌کننده می‌تواند چند پارتیشن بخواند؛ با شش پارتیشن و
+        چهار مصرف‌کننده لزوماً دو پارتیشن بی‌مصرف نمی‌مانند و lag به ظرفیت، توزیع
+        بار و وضعیت مصرف بستگی دارد.
       </>
     ),
     mode: 'monitoring',
@@ -121,12 +122,12 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        شغل شبانهٔ تطبیق بانک آرین جمع مبلغ روز کاری قبل را در{' '}
-        <Ltr>PostgreSQL</Ltr> با جمع مبلغ در <Ltr>ClickHouse</Ltr> مقایسه می‌کند:
-        منبع ۴۰۰ و مقصد با <Ltr>FINAL</Ltr> هم ۴۰۰، پس تفاوت صفر و خط لوله سالم
-        است. اگر همان‌طور خام جمع می‌زدیم ۵۶۰ می‌شد و تفاوت ۱۶۰ ما را به بررسی جدول
-        خطا و lag می‌فرستاد. همین سنجهٔ ساده بیشتر از هر داشبورد سرعت، اعتماد
-        مدیران را جلب کرد.
+        شغل شبانهٔ تطبیق بانک آرین جمع مبلغ و تعداد تراکنش‌های موفق روز کاری قبل را
+        در <Ltr>PostgreSQL</Ltr> با <Ltr>tx_state</Ltr> در <Ltr>ClickHouse</Ltr>{' '}
+        مقایسه می‌کند: هر دو ۴۰۰ و ۵ تراکنش، با تعریف واحد «آخرین وضعیت معتبر،
+        فقط <Ltr>status = 'success'</Ltr>، مرز روز در <Ltr>Asia/Tehran</Ltr>».
+        تفاوت صفر یعنی خط لوله سالم است؛ اگر تعریف دو طرف یکی نباشد، هشدار
+        بی‌اعتبار می‌شود.
       </>
     ),
     mode: 'reconcile',
@@ -136,9 +137,10 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         فصل پنجم اینجا جمع می‌شود: داده به سه شکل می‌رسد، دسته‌ای از فایل، ناهمگام،
         یا جریانی از <Ltr>Kafka</Ltr>. <Ltr>Materialized View</Ltr> روی درج ستون
-        فقرات تجمیع است، <Ltr>CDC</Ltr> مسیر کامل‌تری برای پایگاه تراکنشی است، و در
-        همهٔ این‌ها فرض «حداقل یک بار» و یک سنجهٔ تطبیق ساده پایهٔ اعتماد عملیاتی
-        است.
+        فقرات تجمیع داده‌های جریانی است، اما نه تضمین رفع تکرار و نه جایگزین
+        تاریخچه. <Ltr>CDC</Ltr> مسیر کامل‌تری برای پایگاه تراکنشی است، و در همهٔ
+        این‌ها تاریخچهٔ نسخه‌دار، آخرین وضعیت معتبر، بازسازی کنترل‌شده و یک سنجهٔ
+        تطبیق با تعریف واحد پایهٔ اعتماد عملیاتی است.
       </>
     ),
     mode: 'rule',
@@ -221,13 +223,22 @@ function TopicStrip({ marks }: { marks: Record<number, Mark> }) {
 
 interface DestRow {
   tx: string
+  rev: string
   amount: number
   mark?: Mark
 }
 
-function DestTable({ rows }: { rows: DestRow[] }) {
-  const x = 424
-  const width = 228
+function DestTable({
+  title,
+  rows,
+  x = 424,
+  width = 228,
+}: {
+  title: string
+  rows: DestRow[]
+  x?: number
+  width?: number
+}) {
   const top = 120
   const rowHeight = 21
   return (
@@ -240,7 +251,7 @@ function DestTable({ rows }: { rows: DestRow[] }) {
         fontWeight={700}
         className="fill-slate-700 font-mono dark:fill-slate-200"
       >
-        analytics.tx · ReplacingMergeTree
+        {title}
       </text>
       <rect
         x={x}
@@ -251,30 +262,23 @@ function DestTable({ rows }: { rows: DestRow[] }) {
         strokeWidth={1}
         className={boxClass('idle')}
       />
-      <text
-        x={x + 68}
-        y={top + 14}
-        textAnchor="middle"
-        fontSize={7.2}
-        fontWeight={700}
-        className="fill-slate-500 font-mono dark:fill-slate-400"
-      >
-        tx_id
-      </text>
-      <text
-        x={x + 170}
-        y={top + 14}
-        textAnchor="middle"
-        fontSize={7.2}
-        fontWeight={700}
-        className="fill-slate-500 font-mono dark:fill-slate-400"
-      >
-        amount
-      </text>
+      {['tx_id', 'rev', 'amount'].map((header, index) => (
+        <text
+          key={header}
+          x={x + [64, 138, 190][index]}
+          y={top + 14}
+          textAnchor="middle"
+          fontSize={7.2}
+          fontWeight={700}
+          className="fill-slate-500 font-mono dark:fill-slate-400"
+        >
+          {header}
+        </text>
+      ))}
       {rows.map((row, index) => {
         const y = top + rowHeight + 4 + index * (rowHeight + 3)
         return (
-          <g key={`${row.tx}-${index}`}>
+          <g key={`${row.tx}-${row.rev}-${index}`}>
             <rect
               x={x}
               y={y}
@@ -284,24 +288,18 @@ function DestTable({ rows }: { rows: DestRow[] }) {
               strokeWidth={1}
               className={boxClass(row.mark ?? 'idle')}
             />
-            <text
-              x={x + 68}
-              y={y + 14}
-              textAnchor="middle"
-              fontSize={7.3}
-              className="fill-slate-800 font-mono dark:fill-slate-100"
-            >
-              {row.tx}
-            </text>
-            <text
-              x={x + 170}
-              y={y + 14}
-              textAnchor="middle"
-              fontSize={7.3}
-              className="fill-slate-800 font-mono dark:fill-slate-100"
-            >
-              {row.amount}
-            </text>
+            {[row.tx, row.rev, String(row.amount)].map((cell, cellIndex) => (
+              <text
+                key={cellIndex}
+                x={x + [64, 138, 190][cellIndex]}
+                y={y + 14}
+                textAnchor="middle"
+                fontSize={7.3}
+                className="fill-slate-800 font-mono dark:fill-slate-100"
+              >
+                {cell}
+              </text>
+            ))}
           </g>
         )
       })}
@@ -354,56 +352,20 @@ function CommitBox({
   )
 }
 
-function PartsPanel({
-  parts,
-  totalRows,
-  totalSum,
+function SummaryBox({
+  label,
+  value,
   mark = 'idle',
 }: {
-  parts: string[]
-  totalRows: number
-  totalSum: number
+  label: string
+  value: string
   mark?: Mark
 }) {
   return (
     <>
-      <text
-        x={28}
-        y={196}
-        fontSize={8.2}
-        fontWeight={700}
-        className="fill-slate-600 font-mono dark:fill-slate-300"
-      >
-        parts
-      </text>
-      {parts.map((part, index) => {
-        const y = 204 + index * 28
-        return (
-          <g key={part}>
-            <rect
-              x={28}
-              y={y}
-              width={356}
-              height={22}
-              rx={5}
-              strokeWidth={1}
-              className={boxClass(index === parts.length - 1 ? mark : 'idle')}
-            />
-            <text
-              x={206}
-              y={y + 15}
-              textAnchor="middle"
-              fontSize={7.4}
-              className="fill-slate-700 font-mono dark:fill-slate-200"
-            >
-              {part}
-            </text>
-          </g>
-        )
-      })}
       <rect
         x={28}
-        y={296}
+        y={196}
         width={356}
         height={44}
         rx={8}
@@ -412,13 +374,13 @@ function PartsPanel({
       />
       <text
         x={206}
-        y={323}
+        y={223}
         textAnchor="middle"
         fontSize={8.2}
         fontWeight={700}
         className="fill-slate-800 font-mono dark:fill-slate-100"
       >
-        {`rows = ${totalRows}  ·  raw SUM = ${totalSum}`}
+        {`${label} = ${value}`}
       </text>
     </>
   )
@@ -437,24 +399,24 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
       onPrev={() => setStep((current) => Math.max(0, current - 1))}
       onNext={() => setStep((current) => Math.min(SNAPSHOTS.length - 1, current + 1))}
       onReset={() => setStep(0)}
-      figureLabel="سناریوی نوشتن داده، خطا پیش از ثبت offset، تکرار پیام، تحمل تکرار با ReplacingMergeTree و تطبیق شبانه"
+      figureLabel="سناریوی نوشتن داده، خطا پیش از ثبت offset، تکرار پیام، تاریخچهٔ tx_events، بازسازی tx_state و تطبیق شبانه"
       viewBox="0 0 680 420"
       minWidth={630}
       context={
         <span>
-          at-least-once · committed offset · replay · ReplacingMergeTree(version) ·
-          FINAL · lag · reconciliation
+          at-least-once · committed offset · replay · tx_events history ·
+          controlled rebuild · tx_state · lag · reconciliation
         </span>
       }
-      footnote="اعداد مبلغ به هزار تومان و برای پنج تراکنش یک روز کاری فرض شده‌اند؛ جمع درست ۴۰۰ است."
+      footnote="اعداد مبلغ به هزار تومان و برای پنج تراکنش یک روز کاری فرض شده‌اند؛ جمع درست ۴۰۰ است و تاریخچهٔ خام می‌تواند تکراری داشته باشد."
     >
       {snapshot.mode === 'start' ? (
         <>
-          <Title>شروع: پنج پیام منتظر، جدول مقصد خالی</Title>
+          <Title>شروع: پنج پیام منتظر، تاریخچه خالی</Title>
           <TopicStrip marks={{}} />
           <CommitBox offset={100} lag={5} note="آمادهٔ خواندن offset 101 تا 105" />
-          <DestTable rows={[]} />
-          <PartsPanel parts={[]} totalRows={0} totalSum={0} />
+          <DestTable title="analytics.tx_events · تاریخچه" rows={[]} />
+          <SummaryBox label="history rows · raw SUM" value="0 · 0" />
           <rect
             x={28}
             y={352}
@@ -471,7 +433,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.4}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            جمع درست روز ۴۰۰ است؛ هدف رساندن هر پنج پیام به جدول مقصد بدون گم شدن هیچ‌کدام.
+            جمع درست روز ۴۰۰ است؛ هدف رساندن هر پنج پیام به تاریخچه بدون گم شدن هیچ‌کدام.
           </text>
         </>
       ) : null}
@@ -479,9 +441,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
       {snapshot.mode === 'first-block' ? (
         <>
           <Title>بلوک اول خوانده و ثبت شد</Title>
-          <TopicStrip
-            marks={{ 101: 'muted', 102: 'muted', 103: 'muted' }}
-          />
+          <TopicStrip marks={{ 101: 'muted', 102: 'muted', 103: 'muted' }} />
           <CommitBox
             offset={103}
             lag={2}
@@ -489,18 +449,14 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             mark="ok"
           />
           <DestTable
+            title="analytics.tx_events · تاریخچه"
             rows={[
-              { tx: 'tx-101', amount: 120, mark: 'ok' },
-              { tx: 'tx-102', amount: 80, mark: 'ok' },
-              { tx: 'tx-103', amount: 40, mark: 'ok' },
+              { tx: 'tx-101', rev: '1', amount: 120, mark: 'ok' },
+              { tx: 'tx-102', rev: '1', amount: 80, mark: 'ok' },
+              { tx: 'tx-103', rev: '1', amount: 40, mark: 'ok' },
             ]}
           />
-          <PartsPanel
-            parts={['part_1 · 3 rows · sum 240']}
-            totalRows={3}
-            totalSum={240}
-            mark="ok"
-          />
+          <SummaryBox label="history rows · raw SUM" value="3 · 240" mark="ok" />
           <rect
             x={28}
             y={352}
@@ -541,23 +497,16 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             mark="bad"
           />
           <DestTable
+            title="analytics.tx_events · تاریخچه"
             rows={[
-              { tx: 'tx-101', amount: 120, mark: 'idle' },
-              { tx: 'tx-102', amount: 80, mark: 'idle' },
-              { tx: 'tx-103', amount: 40, mark: 'idle' },
-              { tx: 'tx-104', amount: 60, mark: 'warn' },
-              { tx: 'tx-105', amount: 100, mark: 'warn' },
+              { tx: 'tx-101', rev: '1', amount: 120, mark: 'idle' },
+              { tx: 'tx-102', rev: '1', amount: 80, mark: 'idle' },
+              { tx: 'tx-103', rev: '1', amount: 40, mark: 'idle' },
+              { tx: 'tx-104', rev: '1', amount: 60, mark: 'warn' },
+              { tx: 'tx-105', rev: '1', amount: 100, mark: 'warn' },
             ]}
           />
-          <PartsPanel
-            parts={[
-              'part_1 · 3 rows · sum 240',
-              'part_2 · 2 rows · sum 160 (offset ثبت نشد)',
-            ]}
-            totalRows={5}
-            totalSum={400}
-            mark="warn"
-          />
+          <SummaryBox label="history rows · raw SUM" value="5 · 400" mark="warn" />
           <rect
             x={28}
             y={352}
@@ -574,7 +523,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.4}
             className="fill-rose-800 dark:fill-rose-200"
           >
-            داده در مقصد است اما Kafka هنوز فکر می‌کند offset 103 آخرین نقطهٔ ثبت‌شده است.
+            داده در تاریخچه است اما Kafka هنوز فکر می‌کند offset 103 آخرین نقطهٔ ثبت‌شده است.
           </text>
         </>
       ) : null}
@@ -598,26 +547,18 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             mark="bad"
           />
           <DestTable
+            title="analytics.tx_events · تاریخچه"
             rows={[
-              { tx: 'tx-101', amount: 120, mark: 'idle' },
-              { tx: 'tx-102', amount: 80, mark: 'idle' },
-              { tx: 'tx-103', amount: 40, mark: 'idle' },
-              { tx: 'tx-104', amount: 60, mark: 'warn' },
-              { tx: 'tx-105', amount: 100, mark: 'warn' },
-              { tx: 'tx-104', amount: 60, mark: 'bad' },
-              { tx: 'tx-105', amount: 100, mark: 'bad' },
+              { tx: 'tx-101', rev: '1', amount: 120, mark: 'idle' },
+              { tx: 'tx-102', rev: '1', amount: 80, mark: 'idle' },
+              { tx: 'tx-103', rev: '1', amount: 40, mark: 'idle' },
+              { tx: 'tx-104', rev: '1', amount: 60, mark: 'warn' },
+              { tx: 'tx-105', rev: '1', amount: 100, mark: 'warn' },
+              { tx: 'tx-104', rev: '1', amount: 60, mark: 'bad' },
+              { tx: 'tx-105', rev: '1', amount: 100, mark: 'bad' },
             ]}
           />
-          <PartsPanel
-            parts={[
-              'part_1 · 3 rows · sum 240',
-              'part_2 · 2 rows · sum 160',
-              'part_3 · 2 rows · sum 160 (تکراری)',
-            ]}
-            totalRows={7}
-            totalSum={560}
-            mark="bad"
-          />
+          <SummaryBox label="history rows · raw SUM" value="7 · 560" mark="bad" />
           <rect
             x={28}
             y={352}
@@ -634,117 +575,22 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.4}
             className="fill-rose-800 dark:fill-rose-200"
           >
-            lag صفر است، اما جدول هفت ردیف دارد و جمع خام ۵۶۰ شده است.
+            lag صفر است، اما تاریخچه هفت ردیف دارد و جمع خام ۵۶۰ شده است.
           </text>
         </>
       ) : null}
 
-      {snapshot.mode === 'wrong-sum' ? (
+      {snapshot.mode === 'latest-state' ? (
         <>
-          <Title>الگوی غلط: SummingMergeTree ضدتکرار نیست</Title>
-          <rect
-            x={28}
-            y={52}
-            width={624}
-            height={96}
-            rx={9}
-            strokeWidth={1.3}
-            className={boxClass('bad')}
-          />
-          <text
-            x={48}
-            y={80}
-            fontSize={8.8}
-            fontWeight={700}
-            className="fill-slate-800 font-mono dark:fill-slate-100"
-          >
-            Kafka replay → MV aggregates again → SummingMergeTree adds again
-          </text>
-          <text
-            x={48}
-            y={106}
-            fontSize={8.3}
-            className="fill-slate-700 dark:fill-slate-200"
-          >
-            part_1: card 240 · part_2: card 160 · part_3: card 160 (replay)
-          </text>
-          <text
-            x={48}
-            y={132}
-            fontSize={8.3}
-            className="fill-rose-700 dark:fill-rose-300"
-          >
-            merge → 240 + 160 + 160 = 560 به‌جای ۴۰۰
-          </text>
-          <rect
-            x={80}
-            y={178}
-            width={520}
-            height={72}
-            rx={9}
-            strokeWidth={1.3}
-            className={boxClass('warn')}
-          />
-          <text
-            x={340}
-            y={206}
-            textAnchor="middle"
-            fontSize={9}
-            className="fill-slate-800 dark:fill-slate-100"
-          >
-            جمع‌پذیر بودن جدول، تکرار را حل نمی‌کند؛ آن را جمع می‌زند.
-          </text>
-          <text
-            x={340}
-            y={230}
-            textAnchor="middle"
-            fontSize={8.4}
-            className="fill-slate-600 dark:fill-slate-300"
-          >
-            باید یک کلید منطقی یکتا وجود داشته باشد که ردیف تکراری را جایگزین کند، نه جمع.
-          </text>
-          <rect
-            x={80}
-            y={278}
-            width={520}
-            height={72}
-            rx={9}
-            strokeWidth={1.3}
-            className={boxClass('ok')}
-          />
-          <text
-            x={340}
-            y={306}
-            textAnchor="middle"
-            fontSize={8.8}
-            className="fill-emerald-900 dark:fill-emerald-100"
-          >
-            ReplacingMergeTree(version) ORDER BY tx_id
-          </text>
-          <text
-            x={340}
-            y={330}
-            textAnchor="middle"
-            fontSize={8.3}
-            className="fill-slate-600 dark:fill-slate-300"
-          >
-            ردیف‌های 104 و 105 با همان tx_id و version روی هم می‌افتند.
-          </text>
-        </>
-      ) : null}
-
-      {snapshot.mode === 'replacing' ? (
-        <>
-          <Title>تحمل تکرار: کلید منطقی و ReplacingMergeTree</Title>
+          <Title>بازسازی کنترل‌شده: آخرین وضعیت معتبر هر tx_id</Title>
           <DestTable
+            title="analytics.tx_state · بازسازی‌شده"
             rows={[
-              { tx: 'tx-101', amount: 120, mark: 'idle' },
-              { tx: 'tx-102', amount: 80, mark: 'idle' },
-              { tx: 'tx-103', amount: 40, mark: 'idle' },
-              { tx: 'tx-104', amount: 60, mark: 'warn' },
-              { tx: 'tx-105', amount: 100, mark: 'warn' },
-              { tx: 'tx-104', amount: 60, mark: 'bad' },
-              { tx: 'tx-105', amount: 100, mark: 'bad' },
+              { tx: 'tx-101', rev: '1', amount: 120, mark: 'ok' },
+              { tx: 'tx-102', rev: '1', amount: 80, mark: 'ok' },
+              { tx: 'tx-103', rev: '1', amount: 40, mark: 'ok' },
+              { tx: 'tx-104', rev: '1', amount: 60, mark: 'ok' },
+              { tx: 'tx-105', rev: '1', amount: 100, mark: 'ok' },
             ]}
           />
           <rect
@@ -763,7 +609,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontWeight={700}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            SELECT sum(amount) FROM analytics.tx FINAL
+            max(revision) per tx_id
           </text>
           <text
             x={44}
@@ -771,7 +617,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.4}
             className="fill-slate-700 font-mono dark:fill-slate-200"
           >
-            FINAL: 5 rows · sum = 400  ✓
+            tx_state: 5 rows · sum = 400 ✓
           </text>
           <text
             x={44}
@@ -779,7 +625,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.2}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            گزارش با FINAL یا argMax(max, version) همیشه آخرین نسخه را می‌بیند.
+            تکرار همان tx_id و revision و محتوا بی‌اثر است.
           </text>
           <text
             x={44}
@@ -787,9 +633,8 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.2}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            ذخیره‌سازی هنوز تکراری است؛ ولی گزارش به آن حساس نیست.
+            نسخه‌های مساوی با محتوای متفاوت، تعارض و قرنطینه می‌شوند.
           </text>
-
           <rect
             x={28}
             y={252}
@@ -806,7 +651,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontWeight={700}
             className="fill-slate-800 font-mono dark:fill-slate-100"
           >
-            SELECT sum(amount) FROM analytics.tx
+            history raw: 7 rows · sum = 560
           </text>
           <text
             x={44}
@@ -814,7 +659,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.4}
             className="fill-rose-700 font-mono dark:fill-rose-300"
           >
-            بدون FINAL: 7 rows · sum = 560  ✗
+            history ≠ report
           </text>
           <text
             x={44}
@@ -822,7 +667,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            کوئری‌های گزارش نباید نسخه‌های قبل از merge را با هم بشمارند.
+            تاریخچه برای حسابرسی و بازپخش است، نه جمع گزارش.
           </text>
           <rect
             x={80}
@@ -840,46 +685,208 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.4}
             className="fill-slate-700 dark:fill-slate-200"
           >
-            گزارش را طوری بنویسید که به وجود ردیف تکراری حساس نباشد.
+            گزارش از tx_state خوانده می‌شود، نه از FINAL روی ReplacingMergeTree.
           </text>
         </>
       ) : null}
 
-      {snapshot.mode === 'merge' ? (
+      {snapshot.mode === 'rebuild' ? (
         <>
-          <Title>بعد از merge: ذخیره‌سازی هم تمیز شد</Title>
-          <DestTable
-            rows={[
-              { tx: 'tx-101', amount: 120, mark: 'ok' },
-              { tx: 'tx-102', amount: 80, mark: 'ok' },
-              { tx: 'tx-103', amount: 40, mark: 'ok' },
-              { tx: 'tx-104', amount: 60, mark: 'ok' },
-              { tx: 'tx-105', amount: 100, mark: 'ok' },
-            ]}
-          />
-          <PartsPanel
-            parts={['part_merged · 5 rows · sum 400']}
-            totalRows={5}
-            totalSum={400}
-            mark="ok"
-          />
+          <Title>بازسازی محدودهٔ متأثر و جایگزینی کنترل‌شده</Title>
           <rect
             x={28}
-            y={352}
+            y={54}
             width={624}
-            height={48}
+            height={96}
             rx={9}
-            strokeWidth={1.2}
+            strokeWidth={1.3}
+            className={boxClass('active')}
+          />
+          <text
+            x={340}
+            y={82}
+            textAnchor="middle"
+            fontSize={8.9}
+            fontWeight={700}
+            className="fill-slate-800 dark:fill-slate-100"
+          >
+            tx_events → staging → replace affected partitions
+          </text>
+          <text
+            x={340}
+            y={108}
+            textAnchor="middle"
+            fontSize={8.3}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            محدودهٔ قدیم و جدید (روز/شعبه/ماه) هر دو بازسازی می‌شوند.
+          </text>
+          <text
+            x={340}
+            y={132}
+            textAnchor="middle"
+            fontSize={8.3}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            جمع مجدد روی نتایج قبلی انجام نمی‌شود؛ همه‌چیز از تاریخچه ساخته می‌شود.
+          </text>
+          <rect
+            x={28}
+            y={170}
+            width={624}
+            height={90}
+            rx={9}
+            strokeWidth={1.3}
             className={boxClass('ok')}
           />
           <text
             x={340}
-            y={381}
+            y={200}
+            textAnchor="middle"
+            fontSize={8.9}
+            className="fill-emerald-900 dark:fill-emerald-100"
+          >
+            نسخهٔ قدیمی دیررس یا بازپخش فایل تسویه: فقط به تاریخچه اضافه می‌شود
+          </text>
+          <text
+            x={340}
+            y={226}
             textAnchor="middle"
             fontSize={8.4}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            merge ردیف‌های هم‌کلید را یکی کرد؛ اما زمان merge تضمینی نیست، پس گزارش همچنان باید مقاوم باشد.
+            چون نسخهٔ بالاتر غالب است، نتیجهٔ نهایی tx_state و گزارش عوض نمی‌شود.
+          </text>
+          <text
+            x={340}
+            y={248}
+            textAnchor="middle"
+            fontSize={8.2}
+            className="fill-slate-500 dark:fill-slate-400"
+          >
+            شرط: قرارداد نسخه و اعتبارسنجی در همهٔ منابع یکسان باشد.
+          </text>
+          <rect
+            x={28}
+            y={282}
+            width={624}
+            height={72}
+            rx={9}
+            strokeWidth={1.3}
+            className={boxClass('warn')}
+          />
+          <text
+            x={340}
+            y={310}
+            textAnchor="middle"
+            fontSize={8.6}
+            className="fill-slate-700 dark:fill-slate-200"
+          >
+            هزینهٔ بازسازی باید اندازه‌گیری و با پنجرهٔ زمانی مدیریت شود.
+          </text>
+          <text
+            x={340}
+            y={334}
+            textAnchor="middle"
+            fontSize={8.3}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            اما درستی گزارش نباید به زمان merge پس‌زمینه وابسته باشد.
+          </text>
+        </>
+      ) : null}
+
+      {snapshot.mode === 'audit' ? (
+        <>
+          <Title>تاریخچه برای حسابرسی می‌ماند</Title>
+          <DestTable
+            title="analytics.tx_events · کامل"
+            rows={[
+              { tx: 'tx-101', rev: '1', amount: 120, mark: 'idle' },
+              { tx: 'tx-102', rev: '1', amount: 80, mark: 'idle' },
+              { tx: 'tx-103', rev: '1', amount: 40, mark: 'idle' },
+              { tx: 'tx-104', rev: '1', amount: 60, mark: 'idle' },
+              { tx: 'tx-105', rev: '1', amount: 100, mark: 'idle' },
+              { tx: 'tx-104', rev: '1', amount: 60, mark: 'warn' },
+              { tx: 'tx-105', rev: '1', amount: 100, mark: 'warn' },
+            ]}
+          />
+          <rect
+            x={28}
+            y={120}
+            width={376}
+            height={130}
+            rx={9}
+            strokeWidth={1.3}
+            className={boxClass('warn')}
+          />
+          <text
+            x={44}
+            y={146}
+            fontSize={8.6}
+            fontWeight={700}
+            className="fill-slate-800 dark:fill-slate-100"
+          >
+            چرا هر دو لازم است؟
+          </text>
+          <text
+            x={44}
+            y={172}
+            fontSize={8.3}
+            className="fill-slate-700 dark:fill-slate-200"
+          >
+            tx_state فقط آخرین نسخه را دارد؛
+          </text>
+          <text
+            x={44}
+            y={194}
+            fontSize={8.3}
+            className="fill-slate-700 dark:fill-slate-200"
+          >
+            تاریخچه نسخه‌های قبلی را برای حسابرسی
+          </text>
+          <text
+            x={44}
+            y={216}
+            fontSize={8.3}
+            className="fill-slate-700 dark:fill-slate-200"
+          >
+            و بازپخش نگه می‌دارد.
+          </text>
+          <text
+            x={44}
+            y={238}
+            fontSize={8.1}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            جایگزینی آخرین نسخه ≠ داشتن تاریخچه.
+          </text>
+          <rect
+            x={28}
+            y={278}
+            width={624}
+            height={76}
+            rx={9}
+            strokeWidth={1.3}
+            className={boxClass('ok')}
+          />
+          <text
+            x={340}
+            y={306}
+            textAnchor="middle"
+            fontSize={8.6}
+            className="fill-slate-700 dark:fill-slate-200"
+          >
+            سیاست نگهداری و حذف دادهٔ حساس/قدیمی باید با مالک کسب‌وکار تعیین شود.
+          </text>
+          <text
+            x={340}
+            y={330}
+            textAnchor="middle"
+            fontSize={8.3}
+            className="fill-slate-600 dark:fill-slate-300"
+          >
+            تاریخچه منبع بازسازی همهٔ جدول‌های مشتق است.
           </text>
         </>
       ) : null}
@@ -892,7 +899,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
               mark: 'ok',
               title: 'Kafka · consumer lag',
               line1: 'lag = log-end-offset − committed offset',
-              line2: 'اینجا lag = 0 است؛ اگر پیوسته رشد کند، ظرفیت یا دسته‌بندی را بررسی کنید.',
+              line2: 'lag صفر یعنی عقب نیست؛ نه اینکه داده تکراری یا درست نیست.',
             },
             {
               mark: 'active',
@@ -903,7 +910,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             {
               mark: 'warn',
               title: 'Destination · تطبیق با منبع',
-              line1: 'جمع مبلغ یا تعداد ردیف PostgreSQL با ClickHouse در بازهٔ مشخص',
+              line1: 'جمع مبلغ یا تعداد ردیف PostgreSQL با tx_state در بازهٔ مشخص',
               line2: 'تنها سنجه‌ای که واقعاً می‌گوید داده درست است یا نه.',
             },
           ].map((item, index) => {
@@ -979,7 +986,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontWeight={700}
             className="fill-slate-800 dark:fill-slate-100"
           >
-            PostgreSQL · منبع
+            PostgreSQL · هستهٔ منبع
           </text>
           <text
             x={174}
@@ -988,7 +995,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.6}
             className="fill-slate-700 font-mono dark:fill-slate-200"
           >
-            روز کاری قبل · ۵ تراکنش
+            روز کاری قبل · ۵ تراکنش موفق
           </text>
           <text
             x={174}
@@ -1007,7 +1014,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            با پرس‌وجوی مستقیم روی جدول تراکنش
+            آخرین وضعیت معتبر · status = success
           </text>
           <rect
             x={360}
@@ -1026,7 +1033,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontWeight={700}
             className="fill-slate-800 dark:fill-slate-100"
           >
-            ClickHouse · مقصد با FINAL
+            ClickHouse · tx_state
           </text>
           <text
             x={506}
@@ -1035,7 +1042,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.6}
             className="fill-slate-700 font-mono dark:fill-slate-200"
           >
-            SELECT sum(amount) FROM tx FINAL
+            tx_day = yesterday · status = success
           </text>
           <text
             x={506}
@@ -1054,7 +1061,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            تکراری‌ها با کلید tx_id جمع شده‌اند
+            همان تعریف، همان منطقهٔ زمانی
           </text>
           <rect
             x={90}
@@ -1091,7 +1098,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.8}
             className="fill-slate-700 dark:fill-slate-200"
           >
-            اگر همین مقایسه بدون FINAL انجام می‌شد: 560 در برابر 400
+            اگر تعریف دو طرف یکی نباشد (بازه، وضعیت، حذف)، هشدار بی‌اعتبار می‌شود.
           </text>
           <text
             x={340}
@@ -1100,7 +1107,7 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
             fontSize={8.4}
             className="fill-slate-600 dark:fill-slate-300"
           >
-            تفاوت غیرصفر → بررسی جدول خطا و lag و تکراری‌ها
+            تفاوت غیرصفر → جدول خطا، lag، تعریف گزارش و بازسازی محدودهٔ متأثر
           </text>
           <text
             x={340}
@@ -1119,9 +1126,9 @@ export function Clickhouse2DeliveryMonitoringExplainer() {
           <Title>جمع‌بندی فصل پنجم</Title>
           {[
             'داده به سه شکل می‌رسد: دسته‌ای از فایل، درج ناهمگام، یا جریان از Kafka.',
-            'Materialized View روی درج، ستون فقرات تجمیع داده‌های جریانی است.',
-            'CDC مسیر کامل‌تری است، اما جدول مقصد باید نسخه‌پذیر و تکرارپذیر باشد.',
-            'در همهٔ مسیرها فرض «حداقل یک بار» و یک سنجهٔ تطبیق ساده، پایهٔ اعتماد است.',
+            'Materialized View روی درج، ستون فقرات تجمیع داده‌های جریانی است؛ نه تضمین رفع تکرار.',
+            'CDC مسیر کامل‌تری است، اما مقصد باید تاریخچهٔ نسخه‌دار و بازسازی کنترل‌شده باشد.',
+            'در همهٔ مسیرها فرض «حداقل یک بار» و یک سنجهٔ تطبیق با تعریف واحد، پایهٔ اعتماد است.',
           ].map((text, index) => {
             const y = 48 + index * 66
             return (

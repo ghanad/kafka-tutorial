@@ -32,8 +32,9 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         قانون اول: مبلغ را هرگز <Ltr>Float</Ltr> نگیرید. <Ltr>Decimal(18, 2)</Ltr>{' '}
-        دقیق است و جمع آن با دقت نهایی سازگار می‌ماند. <Ltr>Float32</Ltr> یا{' '}
-        <Ltr>Float64</Ltr> فقط برای محاسبات تقریبی مثل درصد و آماره مناسب‌اند.
+        دقت اعشاری ثابت دارد و گرد کردن دودویی <Ltr>Float</Ltr> را ندارد.{' '}
+        <Ltr>Float32</Ltr> یا <Ltr>Float64</Ltr> فقط برای محاسبات تقریبی مثل درصد و
+        آماره مناسب‌اند.
       </>
     ),
     mode: 'decimal',
@@ -41,9 +42,10 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        اعداد صحیح را باریک بگیرید. اگر شناسهٔ شعبه حداکثر یک عدد کوچک است،{' '}
-        <Ltr>UInt16</Ltr> کافی است نه <Ltr>UInt64</Ltr>. هر چه ستون باریک‌تر باشد،
-        دیسک کمتری خوانده می‌شود و فشرده‌سازی بهتر جواب می‌دهد.
+        کدهای عددی محدود را باریک بگیرید: اگر کد عددی شعبه سقف کوچکی دارد،{' '}
+        <Ltr>UInt16</Ltr> کافی است نه <Ltr>UInt64</Ltr>. برای شناسه‌های پایدار مثل{' '}
+        <Ltr>customer_id</Ltr> این کار را نکنید؛ ممکن است رشد کنند. ستون باریک‌تر
+        یعنی بایت خام کمتر و خواندن سبک‌تر.
       </>
     ),
     mode: 'narrow',
@@ -53,7 +55,9 @@ const SNAPSHOTS: Snapshot[] = [
       <>
         برای زمان، نوع را با دقت مورد نیاز انتخاب کنید: <Ltr>Date</Ltr> برای
         تاریخ بدون ساعت، <Ltr>DateTime</Ltr> وقتی دقت ثانیه کافی است و{' '}
-        <Ltr>DateTime64</Ltr> اگر میلی‌ثانیه یا میکروثانیه لازم دارید.
+        <Ltr>DateTime64</Ltr> اگر میلی‌ثانیه یا میکروثانیه لازم دارید. منطقهٔ زمانی
+        را هم صریح کنید؛ در بانک آرین گزارش‌ها بر اساس روز تهران‌اند، پس ستون‌ها{' '}
+        <Ltr>DateTime(&apos;Asia/Tehran&apos;)</Ltr> می‌گیرند.
       </>
     ),
     mode: 'time',
@@ -72,11 +76,11 @@ const SNAPSHOTS: Snapshot[] = [
   {
     caption: (
       <>
-        رشته‌های با طول ثابت مثل کد ملی یا شماره کارت می‌توانند{' '}
-        <Ltr>FixedString</Ltr> باشند، اما <Ltr>FixedString</Ltr> فضای ثابت مصرف
-        می‌کند و روی مقدارهای کوتاه اسراف است. برای بیشتر موارد{' '}
-        <Ltr>String</Ltr> انتخاب سالم‌تری است، چون <Ltr>ClickHouse</Ltr> رشته‌ها
-        را فشرده و کارآمد نگه می‌دارد.
+        <Ltr>FixedString(N)</Ltr> فقط برای رشته‌های با طول واقعاً ثابت و همیشه پر
+        مناسب است، چون دقیقاً <Ltr>N</Ltr> بایت مصرف می‌کند و روی مقدارهای کوتاه
+        اسراف است. برای بیشتر موارد <Ltr>String</Ltr> انتخاب سالم‌تری است. کد ملی
+        را هم در جدول تحلیلی تکرار نکنید؛ برای تحلیل مشتری از شناسهٔ داخلی{' '}
+        <Ltr>customer_id</Ltr> استفاده کنید.
       </>
     ),
     mode: 'fixed',
@@ -85,9 +89,9 @@ const SNAPSHOTS: Snapshot[] = [
     caption: (
       <>
         نوع داده فقط برچسب نیست، قرارداد است: مبلغ <Ltr>Decimal</Ltr> را عددی
-        بفرستید نه رشته با کاما؛ و برای <Ltr>DateTime</Ltr> از ابتدا تصمیم بگیرید
-        زمان را <Ltr>UTC</Ltr> ذخیره می‌کنید یا محلی. تغییر این تصمیم بعد از
-        میلیاردها ردیف پروژه‌ای جداگانه است.
+        بفرستید نه رشته با کاما؛ و برای <Ltr>DateTime</Ltr> منطقهٔ زمانی را از ابتدا
+        صریح مشخص کنید. تغییر این تصمیم بعد از میلیاردها ردیف معمولاً بازنویسی
+        سنگین می‌خواهد.
       </>
     ),
     mode: 'contract',
@@ -168,7 +172,7 @@ export function Clickhouse2TypesExplainer() {
 
   return (
     <ExplainerFrame
-      title="کدام نوع داده هم دقیق است و هم ارزان؟"
+      title="کدام نوع داده هم دقیق است و هم کم‌هزینه‌تر؟"
       step={step}
       total={SNAPSHOTS.length}
       caption={snapshot.caption}
@@ -180,11 +184,11 @@ export function Clickhouse2TypesExplainer() {
       minWidth={620}
       context={
         <span>
-          amount Decimal(18,2) · branch UInt16 · type LowCardinality(String) ·
-          ts DateTime
+          amount Decimal(18,2) · branch LowCardinality(String) · tx_time
+          DateTime('Asia/Tehran')
         </span>
       }
-      footnote="اندازه‌ها و نتیجه‌ها نمونه‌اند؛ نوع دقیق را بر اساس بازهٔ واقعی داده و دقت مورد نیاز انتخاب کنید."
+      footnote="اندازه‌ها و نتیجه‌ها نمونه‌اند؛ اعداد ۲ و ۸ گیگابایت بایت خام پیش از فشرده‌سازی‌اند. نوع دقیق را بر اساس بازهٔ واقعی داده و دقت مورد نیاز انتخاب کنید."
     >
       {snapshot.mode === 'float' ? (
         <>
@@ -325,7 +329,7 @@ export function Clickhouse2TypesExplainer() {
 
       {snapshot.mode === 'narrow' ? (
         <>
-          <PanelTitle>شناسهٔ شعبه — UInt16 در برابر UInt64</PanelTitle>
+          <PanelTitle>کد عددی شعبه — UInt16 در برابر UInt64</PanelTitle>
           <text
             x={32}
             y={92}
@@ -418,7 +422,7 @@ export function Clickhouse2TypesExplainer() {
             fontSize={9}
             className="fill-slate-500 dark:fill-slate-400"
           >
-            ستون باریک‌تر یعنی دیسک کمتر، خواندن کمتر و فشرده‌سازی بهتر.
+            عدد خام کمتر پیش از فشرده‌سازی؛ برای شناسه‌های پایدار UInt64 را نگه دارید.
           </text>
         </>
       ) : null}
@@ -441,7 +445,7 @@ export function Clickhouse2TypesExplainer() {
             width={196}
             height={118}
             title="DateTime"
-            lines={['دقت ثانیه', 'کافی برای بیشتر گزارش‌ها']}
+            lines={['دقت ثانیه', 'منطقهٔ زمانی صریح']}
             mark="active"
           />
           <OptionCard
@@ -469,7 +473,7 @@ export function Clickhouse2TypesExplainer() {
             fontSize={9.5}
             className="fill-slate-700 dark:fill-slate-200"
           >
-            دقت بیشتر یعنی فضای بیشتر؛ همان دقتی را بگیرید که کوئری‌ها لازم دارند.
+            دقت بیشتر یعنی فضای بیشتر؛ منطقهٔ زمانی را هم صریح ثبت کنید.
           </text>
           <text
             x={340}
@@ -625,7 +629,7 @@ export function Clickhouse2TypesExplainer() {
 
       {snapshot.mode === 'fixed' ? (
         <>
-          <PanelTitle>رشته با طول ثابت — FixedString در برابر String</PanelTitle>
+          <PanelTitle>رشتهٔ ثابت‌طول — FixedString در برابر String</PanelTitle>
           <OptionCard
             x={32}
             y={64}
@@ -660,7 +664,7 @@ export function Clickhouse2TypesExplainer() {
             fontWeight={700}
             className="fill-slate-900 dark:fill-slate-100"
           >
-            نمونه: کد ملی یا شمارهٔ کارت
+            نمونه: کد فنی ثابت‌طول (نه کد ملی در جدول تحلیلی)
           </text>
           <text
             x={48}
@@ -698,8 +702,8 @@ export function Clickhouse2TypesExplainer() {
             y={68}
             width={288}
             height={102}
-            title="ts DateTime"
-            lines={['از ابتدا UTC یا محلی؟', 'تصمیم را ثبت کنید']}
+            title="tx_time DateTime"
+            lines={['منطقهٔ زمانی صریح', 'مثل Asia/Tehran']}
             mark="active"
           />
           <rect
