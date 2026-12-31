@@ -4,7 +4,6 @@ import { ciliumCourse } from './cilium'
 import { dockerCourse } from './docker'
 import { redisCourse } from './redis'
 import { linuxCourse } from './linux'
-import { clickhouseCourse } from './clickhouse'
 import { clickhouse2Course } from './clickhouse2'
 import type { Course, CourseSection, LessonMeta } from './types'
 
@@ -17,7 +16,6 @@ export const courses: Course[] = [
   dockerCourse,
   redisCourse,
   linuxCourse,
-  clickhouseCourse,
   clickhouse2Course,
 ]
 
