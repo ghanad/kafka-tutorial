@@ -114,7 +114,38 @@ export type PersistedAppState = Pick<
 >
 
 export const STORAGE_KEY = 'kafka-tutorial-store'
-export const STORE_VERSION = 8
+export const STORE_VERSION = 9
+
+const CLICKHOUSE_LEGACY_PREFIX = 'clickhouse-2-'
+
+function mapLessonId(lessonId: string): string {
+  return lessonId.startsWith(CLICKHOUSE_LEGACY_PREFIX)
+    ? `clickhouse-${lessonId.slice(CLICKHOUSE_LEGACY_PREFIX.length)}`
+    : lessonId
+}
+
+function mapLegacyClickHouseIds(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value
+  const result: Record<string, unknown> = {}
+  for (const [key, val] of Object.entries(value)) {
+    const mapped = mapLessonId(key)
+    result[result[mapped] === undefined ? mapped : key] = val
+  }
+  return result
+}
+
+function migrateLegacyClickHouseState(state: PersistedAppState): PersistedAppState {
+  return {
+    ...state,
+    completedLessons: uniqueStrings(state.completedLessons.map(mapLessonId)),
+    bookmarks: uniqueStrings(state.bookmarks.map(mapLessonId)),
+    notes: mapLegacyClickHouseIds(state.notes) as Record<string, string>,
+    inlineNotes: mapLegacyClickHouseIds(state.inlineNotes) as Record<string, InlineNote[]>,
+    highlights: mapLegacyClickHouseIds(state.highlights) as Record<string, TextHighlight[]>,
+    lastVisitedLesson: state.lastVisitedLesson ? mapLessonId(state.lastVisitedLesson) : null,
+    collapsedSections: uniqueStrings(state.collapsedSections.map(mapLessonId)),
+  }
+}
 
 const fontSizes: FontSize[] = ['sm', 'md', 'lg', 'xl']
 
@@ -583,7 +614,8 @@ export const useAppStore = create<AppStore>()(
         sidebarCollapsed: state.sidebarCollapsed,
         tocCollapsed: state.tocCollapsed,
       }),
-      migrate: (persistedState) => sanitizePersistedState(persistedState),
+      migrate: (persistedState) =>
+        migrateLegacyClickHouseState(sanitizePersistedState(persistedState)),
     },
   ),
 )

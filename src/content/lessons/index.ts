@@ -831,208 +831,208 @@ export const lessonContents: Record<string, LessonContent> = {
       'LinuxMemoryTypesContent',
     ),
   },
-  'clickhouse-2-bank': {
+  'clickhouse-bank': {
     Content: lazyLesson(() => import('./clickhouse2Bank'), 'Clickhouse2BankContent'),
   },
-  'clickhouse-2-oltp-olap': {
+  'clickhouse-oltp-olap': {
     Content: lazyLesson(() => import('./clickhouse2OltpOlap'), 'Clickhouse2OltpOlapContent'),
   },
-  'clickhouse-2-columnar': {
+  'clickhouse-columnar': {
     Content: lazyLesson(() => import('./clickhouse2Columnar'), 'Clickhouse2ColumnarContent'),
   },
-  'clickhouse-2-architecture': {
+  'clickhouse-architecture': {
     Content: lazyLesson(
       () => import('./clickhouse2Architecture'),
       'Clickhouse2ArchitectureContent',
     ),
   },
-  'clickhouse-2-binary-install': {
+  'clickhouse-binary-install': {
     Content: lazyLesson(
       () => import('./clickhouse2BinaryInstall'),
       'Clickhouse2BinaryInstallContent',
     ),
   },
-  'clickhouse-2-docker-install': {
+  'clickhouse-docker-install': {
     Content: lazyLesson(
       () => import('./clickhouse2DockerInstall'),
       'Clickhouse2DockerInstallContent',
     ),
   },
-  'clickhouse-2-config-layout': {
+  'clickhouse-config-layout': {
     Content: lazyLesson(
       () => import('./clickhouse2ConfigLayout'),
       'Clickhouse2ConfigLayoutContent',
     ),
   },
-  'clickhouse-2-client': {
+  'clickhouse-client': {
     Content: lazyLesson(() => import('./clickhouse2Client'), 'Clickhouse2ClientContent'),
   },
-  'clickhouse-2-data-types': {
+  'clickhouse-data-types': {
     Content: lazyLesson(() => import('./clickhouse2DataTypes'), 'Clickhouse2DataTypesContent'),
   },
-  'clickhouse-2-nullable': {
+  'clickhouse-nullable': {
     Content: lazyLesson(() => import('./clickhouse2Nullable'), 'Clickhouse2NullableContent'),
   },
-  'clickhouse-2-order-by': {
+  'clickhouse-order-by': {
     Content: lazyLesson(() => import('./clickhouse2OrderBy'), 'Clickhouse2OrderByContent'),
   },
-  'clickhouse-2-partition': {
+  'clickhouse-partition': {
     Content: lazyLesson(() => import('./clickhouse2Partition'), 'Clickhouse2PartitionContent'),
   },
-  'clickhouse-2-first-table': {
+  'clickhouse-first-table': {
     Content: lazyLesson(
       () => import('./clickhouse2FirstTable'),
       'Clickhouse2FirstTableContent',
     ),
   },
-  'clickhouse-2-merge-tree': {
+  'clickhouse-merge-tree': {
     Content: lazyLesson(
       () => import('./clickhouse2MergeTree'),
       'Clickhouse2MergeTreeContent',
     ),
   },
-  'clickhouse-2-batching': {
+  'clickhouse-batching': {
     Content: lazyLesson(() => import('./clickhouse2Batching'), 'Clickhouse2BatchingContent'),
   },
-  'clickhouse-2-engines': {
+  'clickhouse-engines': {
     Content: lazyLesson(() => import('./clickhouse2Engines'), 'Clickhouse2EnginesContent'),
   },
-  'clickhouse-2-ttl-mutation': {
+  'clickhouse-ttl-mutation': {
     Content: lazyLesson(
       () => import('./clickhouse2TtlMutation'),
       'Clickhouse2TtlMutationContent',
     ),
   },
-  'clickhouse-2-observability': {
+  'clickhouse-observability': {
     Content: lazyLesson(
       () => import('./clickhouse2Observability'),
       'Clickhouse2ObservabilityContent',
     ),
   },
-  'clickhouse-2-ingestion-patterns': {
+  'clickhouse-ingestion-patterns': {
     Content: lazyLesson(
       () => import('./clickhouse2IngestionPatterns'),
       'Clickhouse2IngestionPatternsContent',
     ),
   },
-  'clickhouse-2-materialized-view': {
+  'clickhouse-materialized-view': {
     Content: lazyLesson(
       () => import('./clickhouse2MaterializedView'),
       'Clickhouse2MaterializedViewContent',
     ),
   },
-  'clickhouse-2-kafka-engine': {
+  'clickhouse-kafka-engine': {
     Content: lazyLesson(
       () => import('./clickhouse2KafkaEngine'),
       'Clickhouse2KafkaEngineContent',
     ),
   },
-  'clickhouse-2-cdc-postgres': {
+  'clickhouse-cdc-postgres': {
     Content: lazyLesson(
       () => import('./clickhouse2CdcPostgres'),
       'Clickhouse2CdcPostgresContent',
     ),
   },
-  'clickhouse-2-delivery-monitoring': {
+  'clickhouse-delivery-monitoring': {
     Content: lazyLesson(
       () => import('./clickhouse2DeliveryMonitoring'),
       'Clickhouse2DeliveryMonitoringContent',
     ),
   },
-  'clickhouse-2-query-reading': {
+  'clickhouse-query-reading': {
     Content: lazyLesson(
       () => import('./clickhouse2QueryReading'),
       'Clickhouse2QueryReadingContent',
     ),
   },
-  'clickhouse-2-star-metric': {
+  'clickhouse-star-metric': {
     Content: lazyLesson(() => import('./clickhouse2StarMetric'), 'Clickhouse2StarMetricContent'),
   },
-  'clickhouse-2-query-optimization': {
+  'clickhouse-query-optimization': {
     Content: lazyLesson(
       () => import('./clickhouse2QueryOptimization'),
       'Clickhouse2QueryOptimizationContent',
     ),
   },
-  'clickhouse-2-explain-plan': {
+  'clickhouse-explain-plan': {
     Content: lazyLesson(
       () => import('./clickhouse2ExplainPlan'),
       'Clickhouse2ExplainPlanContent',
     ),
   },
-  'clickhouse-2-table-optimization': {
+  'clickhouse-table-optimization': {
     Content: lazyLesson(
       () => import('./clickhouse2TableOptimization'),
       'Clickhouse2TableOptimizationContent',
     ),
   },
-  'clickhouse-2-operations': {
+  'clickhouse-operations': {
     Content: lazyLesson(
       () => import('./clickhouse2Operations'),
       'Clickhouse2OperationsContent',
     ),
   },
-  'clickhouse-2-monitoring': {
+  'clickhouse-monitoring': {
     Content: lazyLesson(
       () => import('./clickhouse2Monitoring'),
       'Clickhouse2MonitoringContent',
     ),
   },
-  'clickhouse-2-backup': {
+  'clickhouse-backup': {
     Content: lazyLesson(
       () => import('./clickhouse2Backup'),
       'Clickhouse2BackupContent',
     ),
   },
-  'clickhouse-2-scaling': {
+  'clickhouse-scaling': {
     Content: lazyLesson(
       () => import('./clickhouse2Scaling'),
       'Clickhouse2ScalingContent',
     ),
   },
-  'clickhouse-2-distributed-queries': {
+  'clickhouse-distributed-queries': {
     Content: lazyLesson(
       () => import('./clickhouse2DistributedQueries'),
       'Clickhouse2DistributedQueriesContent',
     ),
   },
-  'clickhouse-2-maintenance': {
+  'clickhouse-maintenance': {
     Content: lazyLesson(
       () => import('./clickhouse2Maintenance'),
       'Clickhouse2MaintenanceContent',
     ),
   },
-  'clickhouse-2-project-questions': {
+  'clickhouse-project-questions': {
     Content: lazyLesson(
       () => import('./clickhouse2ProjectQuestions'),
       'Clickhouse2ProjectQuestionsContent',
     ),
   },
-  'clickhouse-2-raw-table': {
+  'clickhouse-raw-table': {
     Content: lazyLesson(
       () => import('./clickhouse2RawTable'),
       'Clickhouse2RawTableContent',
     ),
   },
-  'clickhouse-2-pipeline': {
+  'clickhouse-pipeline': {
     Content: lazyLesson(
       () => import('./clickhouse2Pipeline'),
       'Clickhouse2PipelineContent',
     ),
   },
-  'clickhouse-2-aggregates': {
+  'clickhouse-aggregates': {
     Content: lazyLesson(
       () => import('./clickhouse2Aggregates'),
       'Clickhouse2AggregatesContent',
     ),
   },
-  'clickhouse-2-query-routes': {
+  'clickhouse-query-routes': {
     Content: lazyLesson(
       () => import('./clickhouse2QueryRoutes'),
       'Clickhouse2QueryRoutesContent',
     ),
   },
-  'clickhouse-2-runbook': {
+  'clickhouse-runbook': {
     Content: lazyLesson(
       () => import('./clickhouse2Runbook'),
       'Clickhouse2RunbookContent',
